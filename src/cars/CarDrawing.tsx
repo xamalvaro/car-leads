@@ -53,12 +53,21 @@ export function CarDrawing({
   use: CarUse;
   className?: string;
 }) {
+  return (
+    <svg className={className} viewBox="0 0 300 110" aria-hidden="true">
+      <CarShape use={use} />
+    </svg>
+  );
+}
+
+/** The car without its frame, to place in a larger drawing. */
+export function CarShape({ use }: { use: CarUse }) {
   const { body, windows, rearWheel, frontWheel } = SHAPES[use];
   const paint = `var(--color-car-${use})`;
   const darkPaint = `var(--color-car-${use}-dark)`;
 
   return (
-    <svg className={className} viewBox="0 0 300 110" aria-hidden="true">
+    <>
       <ellipse cx="150" cy="103" rx="140" ry="6" fill="var(--color-car-shadow)" />
       <path d={body} fill={paint} />
       <path d="M12 72h276v12H10z" fill={darkPaint} />
@@ -72,6 +81,6 @@ export function CarDrawing({
       />
       <Wheel x={rearWheel} />
       <Wheel x={frontWheel} />
-    </svg>
+    </>
   );
 }

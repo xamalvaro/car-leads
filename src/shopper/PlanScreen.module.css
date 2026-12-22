@@ -1,0 +1,142 @@
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.title {
+  font-size: var(--font-size-headline);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Sized to the panel, so $99,999 still fits */
+.amount {
+  display: block;
+  color: var(--color-action);
+  font-size: min(6.5rem, 23cqi);
+  font-weight: var(--font-weight-heading);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.short {
+  color: var(--color-error);
+}
+
+.meaning {
+  font-weight: var(--font-weight-button);
+}
+
+.sum {
+  border-top: var(--border) solid var(--color-text);
+}
+
+.sum div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.note {
+  font-size: var(--font-size-small);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 4px 0 4px 16px;
+  border-left: 6px solid var(--color-curb);
+}
+
+.warning {
+  border-color: var(--color-error);
+}
+
+.cardTitle {
+  font-size: var(--font-size-card);
+  font-weight: var(--font-weight-button);
+  line-height: 1.2;
+}
+
+.steps {
+  padding-left: 1.4em;
+}
+
+.steps li,
+.questions li,
+.checklist li {
+  margin: 5px 0;
+}
+
+.questions li,
+.checklist li {
+  position: relative;
+  padding-left: 26px;
+}
+
+.questions li::before {
+  content: "?" / "";
+  position: absolute;
+  left: 5px;
+  color: var(--color-action);
+  font-weight: var(--font-weight-button);
+}
+
+.checklist li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.35em;
+  width: 13px;
+  height: 6px;
+  border: solid var(--color-action);
+  border-width: 0 0 3px 3px;
+  transform: rotate(-45deg);
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.message {
+  font-weight: var(--font-weight-button);
+}
+
+.message:empty {
+  display: none;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.answer {
+  min-height: 54px;
+  padding: 6px 12px;
+  border: var(--border) solid var(--color-choice-border);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  font-size: var(--font-size-small);
+  line-height: 1.25;
+  text-align: left;
+}
+
+.answer strong {
+  display: block;
+}
+
+@media (hover: hover) {
+  .answer:hover {
+    border-color: var(--color-text);
+  }
+}

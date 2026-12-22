@@ -1,0 +1,152 @@
+.scene {
+  position: relative;
+  z-index: 1;
+  height: 158px;
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-scene-wall-dark);
+}
+
+.whole {
+  height: 132px;
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.world {
+  transition: transform var(--motion-camera) cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+.driving {
+  position: fixed;
+  transform-origin: 0 0;
+}
+
+.crease {
+  fill: none;
+  stroke: var(--color-car-crease);
+  stroke-width: 1.2;
+}
+
+.capHole {
+  fill: var(--color-car-tire);
+}
+
+.cap {
+  stroke: var(--color-car-crease);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition: transform var(--motion-answer);
+}
+
+.open {
+  transform: scaleX(0.25);
+}
+
+.answer {
+  opacity: 0;
+  transform: scale(0.2);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition:
+    transform calc(var(--motion-answer) * 0.65) cubic-bezier(0.3, 1.7, 0.5, 1),
+    opacity calc(var(--motion-answer) * 0.25);
+}
+
+.shown {
+  opacity: 1;
+  transform: none;
+}
+
+.tag {
+  fill: var(--color-panel);
+  stroke: var(--color-text);
+}
+
+.text {
+  fill: var(--color-text);
+  font-size: 7px;
+  font-weight: var(--font-weight-button);
+  text-anchor: middle;
+}
+
+.shield {
+  fill: var(--color-panel);
+  stroke: var(--color-action);
+  stroke-width: 1.8;
+}
+
+.hose {
+  fill: none;
+  stroke: var(--color-car-tire);
+  stroke-width: 4;
+}
+
+.nozzle {
+  fill: var(--color-action);
+}
+
+.key {
+  fill: none;
+  stroke: var(--color-panel);
+  stroke-width: 3;
+}
+
+.beam {
+  fill: var(--color-car-headlight);
+  opacity: 0.8;
+}
+
+/* Marks the part of the car this question is about, once the camera is there */
+.spot {
+  fill: none;
+  stroke: var(--color-painted-line);
+  stroke-width: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spot {
+    animation: blink 1.4s ease-in-out var(--motion-camera) 3 backwards;
+  }
+}
+
+@keyframes blink {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The whole car is too small on a phone to read amounts on it */
+@media (max-width: 899px) {
+  .whole .label {
+    display: none;
+  }
+}
+
+/* A phone held sideways: leave room for the question */
+@media (max-width: 899px) and (max-height: 500px) {
+  .scene {
+    height: 92px;
+  }
+}
+
+@media (min-width: 900px) {
+  .scene {
+    position: sticky;
+    top: 16px;
+    height: var(--scene-height);
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+}

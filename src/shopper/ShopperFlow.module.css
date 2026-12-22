@@ -1,0 +1,38 @@
+.flow {
+  margin-top: 8px;
+}
+
+.panel {
+  --color-focus: var(--color-text);
+  container-type: inline-size;
+  padding: 14px 18px 24px;
+  border-top: 12px solid var(--color-curb);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--color-panel);
+  color: var(--color-text);
+  animation: rise var(--motion-panel) ease-out;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(26px);
+    opacity: 0.2;
+  }
+}
+
+@media (min-width: 900px) {
+  .flow {
+    --scene-height: min(560px, calc(100vh - 110px));
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    margin-top: 16px;
+  }
+
+  .panel {
+    min-height: var(--scene-height);
+    padding: 28px 30px 30px;
+    border-top: 0;
+    border-left: 12px solid var(--color-curb);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+}

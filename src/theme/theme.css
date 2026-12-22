@@ -13,6 +13,10 @@
   --color-curb: #ffd338;
   --color-action: #0b7a5c;
   --color-error: #b3001b;
+  --color-choice: #f1f3f5;
+  --color-choice-border: #7d8794;
+  --color-line: #c4cad2;
+  --color-progress-track: #dfe3e8;
 
   --color-car-family: #e2553d;
   --color-car-family-dark: #9c2f1d;
@@ -27,6 +31,7 @@
   --color-car-tire: #14161f;
   --color-car-hubcap: #d5d9e2;
   --color-car-shadow: #0003;
+  --color-car-crease: #0005;
 
   /* rem, so text follows the shopper's own text size setting. The vw caps keep
      long Spanish words on a small phone's screen when that setting is large. */
@@ -37,6 +42,8 @@
   --font-size-question: 1.3125rem;
   --font-size-bay: min(1.375rem, 3.5vw);
   --font-size-bay-phone: min(1.125rem, 7vw);
+  --font-size-choice: min(1.1875rem, 7vw);
+  --font-size-card: min(1.25rem, 10vw);
   --font-size-headline: clamp(min(1.75rem, 10vw), 4vw, 2.625rem);
   --font-weight-body: 400;
   --font-weight-button: 700;
@@ -52,6 +59,7 @@
   --motion-car-fly: 520ms;
   --motion-camera: 750ms;
   --motion-answer: 620ms;
+  --motion-panel: 350ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -60,5 +68,6 @@
     --motion-car-fly: 0ms;
     --motion-camera: 0ms;
     --motion-answer: 0ms;
+    --motion-panel: 0ms;
   }
 }

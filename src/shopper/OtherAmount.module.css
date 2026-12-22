@@ -1,0 +1,38 @@
+.form {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 4px;
+}
+
+.form label {
+  font-weight: var(--font-weight-button);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.input {
+  flex: 1 1 6em;
+  width: 0;
+  min-height: 52px;
+  /* Keeps room on the screen for the message below */
+  scroll-margin-bottom: 5rem;
+  padding: 0 12px;
+  border: var(--border) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  font-size: var(--font-size-card);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.error {
+  color: var(--color-error);
+  font-weight: var(--font-weight-button);
+}

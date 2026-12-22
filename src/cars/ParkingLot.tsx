@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import { CarDrawing } from "./CarDrawing";
 import { CAR_USES, type CarUse } from "./carUse";
 import styles from "./ParkingLot.module.css";
@@ -9,12 +6,15 @@ import styles from "./ParkingLot.module.css";
 export function ParkingLot({
   question,
   useNames,
+  selected,
+  onChoose,
 }: {
   question: string;
   useNames: Record<CarUse, string>;
+  selected?: CarUse;
+  /** Also says where the car is on the screen, so it can drive on from there. */
+  onChoose: (use: CarUse, car: DOMRect) => void;
 }) {
-  const [selected, setSelected] = useState<CarUse | null>(null);
-
   return (
     <section
       role="group"
@@ -31,7 +31,10 @@ export function ParkingLot({
             type="button"
             className={styles.bay}
             aria-pressed={selected === use}
-            onClick={() => setSelected(use)}
+            onClick={({ currentTarget }) => {
+              const car = currentTarget.querySelector("svg") ?? currentTarget;
+              onChoose(use, car.getBoundingClientRect());
+            }}
           >
             <CarDrawing use={use} className={styles.car} />
             <span>{useNames[use]}</span>

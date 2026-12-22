@@ -1,0 +1,23 @@
+.button {
+  min-height: 52px;
+  padding: 8px 18px;
+  border: var(--border) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-weight: var(--font-weight-button);
+  line-height: 1.2;
+}
+
+.main {
+  min-height: 58px;
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-text-on-asphalt);
+  font-size: var(--font-size-choice);
+}
+
+/* The text color of whatever the button sits on */
+.button:focus-visible {
+  outline-color: var(--color-focus);
+}
