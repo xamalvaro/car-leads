@@ -36,6 +36,11 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-22: Ticket 3, dealers, sign-in and access rules
+- Done: tables for dealers, users, ZIP codes, languages and leads with access rules in the database; sign-in by link, written to the log for now; dealer page; admin page to add and pause a dealer; local database with made-up data (`npm run db`)
+- Evidence: tests run against a real Postgres and in the browser, in both languages at 320 and 1280 px
+- Merge danger: easy to undo, no hosted database and no real data. Access to personal data depends on it, so review it carefully
+- Notes: adr/0004. Leads still lack budget answers, contact method, car wanted, ad source and consent record (ticket 4). Admin cannot read leads; tickets 5 and 6 decide what the results need. Sending the link by email is ticket 5
 ### 2026-12-22: Ticket 1, skeleton and landing page
 - Done: Next.js app, `/en` and `/es`, `/` follows the browser language, EN/ES switch, words module, theme layer, landing page in the Parking lot look, checks on every push, plan documents copied into `docs/`
 - Evidence: 16 unit tests and 8 browser tests (2 languages at 320 and 1280 px). Removing one Spanish phrase stopped the build. Also looked at 390 to 1440 px, sideways phone, reduced motion, high contrast and double-size text

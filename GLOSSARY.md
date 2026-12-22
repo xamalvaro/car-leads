@@ -11,3 +11,8 @@ Draft terms, to be confirmed with Alvaro. Use these exact words in specs, code, 
 - **Lead tracker**: the small tool where a dealer sees the leads we sent and updates them. Never call it a "CRM"; that is the dealer's own system.
 - **Lead status**: new, reached, came in, or sold.
 - **Budget plan**: the instant result a shopper sees, built from their own numbers. Never call it an estimate, quote or approval.
+- **Dealer user**: a person who signs in for one dealer. In the database, a user whose role is dealer.
+- **Admin**: Alvaro. Adds and pauses dealers. Cannot open leads.
+- **Paused dealer**: gets no new leads. Its people can still sign in and see the leads they have.
+- **Sign-in link**: the emailed link that signs a user in. Works once, for 15 minutes.
+- **Session**: a signed-in browser. Lasts 30 days, or until signing out.

@@ -1,0 +1,154 @@
+/* White panels and form fields on the asphalt, for the dealer and admin screens. */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 640px;
+  margin: 24px auto 0;
+}
+
+.heading {
+  font-size: var(--font-size-headline);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.1;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px;
+  border-top: var(--curb) solid var(--color-curb);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+.title {
+  font-size: var(--font-size-question);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.2;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  font-weight: var(--font-weight-button);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: 8px 12px;
+  border: var(--border) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  color: inherit;
+  font: inherit;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-target);
+}
+
+.choice input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-action);
+}
+
+.hint {
+  font-size: var(--font-size-small);
+}
+
+.problem {
+  color: var(--color-error);
+  font-weight: var(--font-weight-button);
+}
+
+.mainButton,
+.quietButton {
+  justify-self: start;
+  max-width: 100%;
+  min-height: var(--tap-target);
+  padding: 8px 18px;
+  border: var(--border) solid var(--color-action);
+  border-radius: var(--radius);
+  background: var(--color-action);
+  color: var(--color-panel);
+  font-weight: var(--font-weight-button);
+}
+
+.quietButton {
+  border-color: currentColor;
+  background: none;
+  color: inherit;
+}
+
+.mainButton:disabled {
+  cursor: progress;
+}
+
+/* Kept on the page for screen readers, but without the gap around it. */
+.panel [role="status"]:empty {
+  position: absolute;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.bar > * {
+  min-width: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+
+.facts dt {
+  font-size: var(--font-size-small);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-button);
+}
+
+.number {
+  color: var(--color-action);
+  font-size: var(--font-size-headline);
+  line-height: 1.1;
+}
