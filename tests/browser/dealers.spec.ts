@@ -13,6 +13,8 @@ test.afterAll(() => owner.end());
 
 /** Nothing cut off, also with text at double size, and no accessibility problems. */
 async function expectGoodLayout(page: Page) {
+  // Moving between pages leaves no title for a moment.
+  await expect(page).toHaveTitle(/./);
   expect(await layoutProblems(page)).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   const largeText = await page.addStyleTag({ content: "html { font-size: 200% }" });
@@ -82,6 +84,16 @@ for (const language of LANGUAGES) {
     await page.getByRole("button", { name: words.signIn.confirm }).click();
     await expect(page.getByText(words.signIn.expired)).toBeVisible();
     await expectGoodLayout(page);
+  });
+
+  test.describe(() => {
+    test.use({ javaScriptEnabled: false });
+
+    test(`signing in works before scripts load in ${language}`, async ({ page }) => {
+      const { email } = await makeDealer(owner);
+      await signIn(page, language, email);
+      await expect(page).toHaveURL(`/${language}/dealer`);
+    });
   });
 
   test(`an unknown email gets the same answer and no link in ${language}`, async ({ page }) => {

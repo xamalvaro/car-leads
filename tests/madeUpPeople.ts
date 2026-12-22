@@ -4,8 +4,8 @@ import type { Pool } from "pg";
 const ZIP_CODE = "92553";
 
 /** A made-up dealer with one person and one lead. `owner` is not held back by the access rules. */
-export async function makeDealer(owner: Pool, name = "Test dealer") {
-  const email = `${randomUUID()}@example.com`;
+export async function makeDealer(owner: Pool, name = "Test dealer", person = "person") {
+  const email = `${person}-${randomUUID()}@example.com`;
   const { rows } = await owner.query<{ dealerId: string; leadId: string }>(
     `with dealer as (insert into app.dealers (name) values ($3) returning id),
        zip as (insert into app.dealer_zip_codes select id, $2 from dealer),

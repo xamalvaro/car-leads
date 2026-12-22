@@ -19,8 +19,8 @@ export async function requestSignInLink(language: Language, _: boolean, form: Fo
   // First, so that a missing setting also fails the same for every email.
   const send = signInLinkSender();
   const email = String(form.get("email"));
-  const token = await createSignInLink(email);
-  if (token) send(email, language, token);
+  const link = await createSignInLink(email);
+  if (link) send(link.email, language, link.token);
   return true;
 }
 

@@ -2,16 +2,22 @@ import { asSession, hashToken, newToken } from "@/database/database";
 
 export type User = { email: string; role: "admin" | "dealer" };
 
-/** The token for a new sign-in link, or null if this email should not get one. */
-export async function createSignInLink(email: string): Promise<string | null> {
+/**
+ * Makes a sign-in link, or null if this email should not get one. Send it only to
+ * the email returned here: what was typed can be a look-alike of someone else's.
+ */
+export async function createSignInLink(
+  typedEmail: string,
+): Promise<{ email: string; token: string } | null> {
   const token = newToken();
   const { rows } = await asSession(null, (database) =>
-    database.query<{ created: boolean }>(
-      "select app.create_sign_in_link($1, $2) as created",
-      [email, hashToken(token)],
+    database.query<{ email: string | null }>(
+      "select app.create_sign_in_link($1, $2) as email",
+      [typedEmail, hashToken(token)],
     ),
   );
-  return rows[0].created ? token : null;
+  const { email } = rows[0];
+  return email === null ? null : { email, token };
 }
 
 /** Swaps a link's token for a new session. Null if the link was used or is too old. */

@@ -17,7 +17,8 @@ export async function startLocalDatabase(port: number) {
     persistent: false,
     // Postgres refuses to run as root, which is who runs things in a cloud session.
     createPostgresUser: process.getuid?.() === 0,
-    initdbFlags: ["--encoding=UTF8", "--locale=C"],
+    // The same on every computer, and it knows letters beyond a to z, as a hosted one does.
+    initdbFlags: ["--encoding=UTF8", "--locale-provider=builtin", "--builtin-locale=C.UTF-8", "--locale=C"],
     onLog: (message) => messages.push(message),
     onError: (error) => messages.push(String(error)),
   });

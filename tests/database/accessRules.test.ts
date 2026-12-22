@@ -204,6 +204,11 @@ describe("the admin", () => {
     expect(await pausedNow()).toBe(false);
   });
 
+  it("cannot make another admin", async () => {
+    const sql = "insert into app.users (email, role) values ('second@example.com', 'admin')";
+    await expect(run(admin, sql)).rejects.toThrow(REFUSED);
+  });
+
   it("does not see shoppers' details", async () => {
     expect(await rowsRead(admin, "app.leads")).toBe(0);
   });

@@ -2,15 +2,19 @@
 
 import { useActionState } from "react";
 import forms from "@/forms/forms.module.css";
-import type { Language } from "@/language/language";
 import type { Words } from "@/words/words";
-import { requestSignInLink } from "./actions";
 
-type Props = { language: Language; words: Words["signIn"]; expired: boolean };
+type Props = {
+  words: Words["signIn"];
+  expired: boolean;
+  /** Must come from the page. Binding it in here hangs the server when a form is
+      sent before scripts load, because every render would make a new action. */
+  requestLink: (sent: boolean, form: FormData) => Promise<boolean>;
+};
 
 /** Asks for an email, then says to check it. The form stays, in case of a typing mistake. */
-export function SignInForm({ language, words, expired }: Props) {
-  const [sent, send, sending] = useActionState(requestSignInLink.bind(null, language), false);
+export function SignInForm({ words, expired, requestLink }: Props) {
+  const [sent, send, sending] = useActionState(requestLink, false);
 
   return (
     <div className={forms.panel}>

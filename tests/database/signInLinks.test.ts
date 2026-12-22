@@ -8,13 +8,21 @@ afterAll(() => owner.end());
 async function linkFor(email: string) {
   const link = await createSignInLink(email);
   if (!link) throw new Error("No link");
-  return link;
+  return link.token;
 }
 
 it("signs in the person the link was made for", async () => {
   const { email } = await makeDealer(owner);
   const session = await startSession(await linkFor(` ${email.toUpperCase()} `));
   expect(await userOf(session!)).toEqual({ email, role: "dealer" });
+});
+
+it("goes to the saved email, not to a look-alike that was typed", async () => {
+  const { email } = await makeDealer(owner, "Test dealer", "kim");
+  // The Kelvin sign. Postgres reads it as a k, but it makes a different address.
+  const lookAlike = email.replace("k", "\u212A");
+  expect(lookAlike).not.toBe(email);
+  expect((await createSignInLink(lookAlike))?.email).toBe(email);
 });
 
 it("works once", async () => {

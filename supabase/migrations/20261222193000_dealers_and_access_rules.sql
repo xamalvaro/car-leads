@@ -2,8 +2,11 @@
 --
 -- Everything is in the "app" schema, which Supabase does not put on its public API.
 -- The site always works as the role car_leads_app, which can only do what is
--- granted and allowed below. It proves who is signed in by handing over the hash
--- of a session token. It cannot simply claim to be a dealer.
+-- granted and allowed below. It says who is signed in by handing over the hash of
+-- a session token, so a forgotten filter in the site's code shows nothing extra.
+--
+-- These rules do not protect against someone who has the site's database password:
+-- the site can make sign-in links, so they could make one for themselves.
 
 create schema app;
 
@@ -83,28 +86,30 @@ create index on app.sessions (user_id);
 -- Signing in. These run with the owner's rights, because car_leads_app cannot
 -- touch users' links and sessions itself.
 
-/* Saves a new link. False if nobody has this email, or if they already have five
-   links that still work, so nobody's inbox can be flooded. */
-create function app.create_sign_in_link(for_email text, link_hash text) returns boolean
+/* Saves a new link and returns the email to send it to: the saved one, because
+   lower() can turn a look-alike address into it. Null if nobody has this email, or
+   if they already have five links that still work. */
+create function app.create_sign_in_link(typed_email text, link_hash text) returns text
 language plpgsql security definer set search_path = ''
 as $$
 declare
   found_user_id uuid;
+  found_email text;
 begin
   -- The lock makes requests for the same person wait for each other.
-  select id into found_user_id from app.users
-    where email = lower(btrim(for_email)) for update;
+  select id, email into found_user_id, found_email from app.users
+    where email = lower(btrim(typed_email)) for update;
   if not found then
-    return false;
+    return null;
   end if;
 
   delete from app.sign_in_links where user_id = found_user_id and expires_at <= now();
   if (select count(*) from app.sign_in_links where user_id = found_user_id) >= 5 then
-    return false;
+    return null;
   end if;
 
   insert into app.sign_in_links values (link_hash, found_user_id, now() + interval '15 minutes');
-  return true;
+  return found_email;
 end
 $$;
 
@@ -179,8 +184,10 @@ create policy "admin manages ZIP codes" on app.dealer_zip_codes to car_leads_app
   using ((select app.is_admin())) with check ((select app.is_admin()));
 create policy "admin manages languages" on app.dealer_languages to car_leads_app
   using ((select app.is_admin())) with check ((select app.is_admin()));
-create policy "admin manages users" on app.users to car_leads_app
-  using ((select app.is_admin())) with check ((select app.is_admin()));
+create policy "admin sees users" on app.users for select to car_leads_app
+  using ((select app.is_admin()));
+create policy "admin adds dealer users" on app.users for insert to car_leads_app
+  with check ((select app.is_admin()) and role = 'dealer');
 
 create policy "dealer sees itself" on app.dealers for select to car_leads_app
   using (id = (select app.signed_in_dealer_id()));

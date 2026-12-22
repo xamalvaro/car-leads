@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import forms from "@/forms/forms.module.css";
 import { isLanguage } from "@/language/language";
+import { requestSignInLink } from "@/signIn/actions";
 import { SignInForm } from "@/signIn/SignInForm";
 import { wordsFor } from "@/words/words";
 
@@ -23,7 +24,11 @@ export default async function SignInPage({ params, searchParams }: Props) {
   return (
     <main className={forms.page}>
       <h1 className={forms.heading}>{signIn.title}</h1>
-      <SignInForm language={language} words={signIn} expired={expired} />
+      <SignInForm
+        words={signIn}
+        expired={expired}
+        requestLink={requestSignInLink.bind(null, language)}
+      />
     </main>
   );
 }

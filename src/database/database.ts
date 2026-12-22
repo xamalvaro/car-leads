@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { Pool, type PoolClient } from "pg";
-import { requiredSetting } from "./settings";
+import { checkedDatabaseAddress, requiredSetting } from "./settings";
 
 /** The secret half of a sign-in link or session. The database only gets its hash. */
 export function newToken() {
@@ -15,7 +15,7 @@ let pool: Pool | undefined;
 
 function connections() {
   if (!pool) {
-    pool = new Pool({ connectionString: requiredSetting("DATABASE_URL") });
+    pool = new Pool({ connectionString: checkedDatabaseAddress(requiredSetting("DATABASE_URL")) });
     // Without this, losing an unused connection would stop the whole site.
     pool.on("error", (error) => console.error("Lost a database connection:", error.message));
   }
@@ -35,8 +35,8 @@ export async function asSession<T>(
   let failed = true;
   try {
     await database.query("begin");
-    // Taking the role here keeps the access rules on, even if DATABASE_URL is
-    // set to the database owner by mistake.
+    // Taking the role here means the access rules cannot be skipped. If DATABASE_URL
+    // is the owner's by mistake, they still apply, or the query is refused.
     await database.query(
       "select set_config('role', 'car_leads_app', true), set_config('app.session_hash', $1, true)",
       [session === null ? "" : hashToken(session)],

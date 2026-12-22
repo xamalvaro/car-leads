@@ -48,9 +48,18 @@ The first time, the browser tests need `npx playwright install chromium`. In a C
 
 | Setting | What it is |
 |---|---|
-| `DATABASE_URL` | The database address, signing in as `car_leads_app` and never as the owner |
+| `DATABASE_URL` | The database address, signing in as `car_leads_app` and never as the owner. Its password opens every lead, so keep it secret. Unless the database is on this computer, it must end in `sslmode=verify-full`, with the host's certificate if it uses its own (Supabase does) |
 | `SITE_ADDRESS` | The site's own address, used in sign-in links |
 | `SIGN_IN_LINKS` | `log` writes sign-in links to the server's log. Never use it on a public site: whoever reads the log can sign in. Ticket 5 adds email |
+
+## Setting up a hosted database
+
+Not done yet. When there is one, its owner does this once:
+
+1. Apply everything in `supabase/migrations`, in order. Never run `database/seed.sql` there.
+2. Let the site sign in: `alter role car_leads_app login password '…'`, with a new long password.
+3. Add the admin: `insert into app.users (email, role) values ('…', 'admin')`.
+4. Turn on "Enforce SSL" in Supabase.
 
 ## Where things are
 
