@@ -1,0 +1,92 @@
+# Spec: car lead site and lead tracker, version one
+
+Status: approved by Alvaro 2026-12-22. Shopper flow updated the same day after two simulated shopper reviews. Look: [design-system.md](design-system.md). Words follow [GLOSSARY.md](../GLOSSARY.md). Legal limits: [legal-ground-rules.md](legal-ground-rules.md).
+
+## Goal
+Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit and buy at a cost a dealer would pay for.
+
+## Decided by Alvaro
+- Own lead site plus a small lead tracker, serving many dealers.
+- Budget-first shoppers in Southern California, English and Spanish. Each ad opens the site in its own language.
+- Shoppers get a budget plan before sharing contact details.
+- Same flat monthly fee for every dealer, limited data, written consent naming the dealer.
+
+## Chosen by Claude because Alvaro asked for help (all can be changed)
+| Question | Choice | Why |
+|---|---|---|
+| Who picks the dealer? | Site suggests one, shopper can change it. Ties go to the dealer who has waited longest for a lead. | Fair when every dealer pays the same, and the dealer's name must be on the consent line. |
+| How does the dealer get a lead? | Email with a link that opens that lead. Text alerts once the sender registration is done. | Works on day one, no new habit to learn. |
+| How do dealers sign in? | A link sent to their email, no password. | Less friction, no passwords to protect. |
+| Which area first? | ZIP codes near Moreno Valley. Others see the budget plan and a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
+| First ad test? | Cap of $1,500, split evenly between English and Spanish. | About 25 usable leads in the model. Enough to test contact and visits, too few to prove sales or name a winning language. |
+| Pilot price? | Free for the pilot. | No results to sell yet. |
+
+No ad money is spent without Alvaro's separate OK.
+
+## Shopper flow
+1. **Landing** at `/en` or `/es`. EN/ES switch always visible. `/` uses the browser language.
+2. **Questions**, one per screen, answered by tapping: what the car is for, total monthly car money, insurance, gas, down payment, when they need it. Nothing is prefilled. Insurance, gas and down payment offer "I'm not sure", and money questions offer "Other amount".
+3. **Budget plan**: total minus insurance and gas, using only the shopper's own numbers, with what to do first, what to ask the dealer, advice on car type and what to bring. No vehicle prices, loan terms, approval wording or invented averages.
+   - If something is "I'm not sure", name what is missing and never present the whole total as car money.
+   - If insurance and gas use up the total, or $150 or less is left (Claude's cutoff), suggest no car and let them change their numbers.
+   - Any single answer can be changed from the plan. The plan can be copied without contact details.
+4. **ZIP code**, before any dealer is named. Outside the area: no contact form, and the plan still works.
+5. **Contact**: suggested dealer (can change), what happens next, preferred contact method, name, mobile or email to match that method, car they want (optional), consent box that starts unticked and resets if the dealer changes.
+6. **Confirmation**: only says the request was received and which dealer will call. No vehicle or price details.
+
+Language, budget answers and the ad that brought them are saved on the lead. All text, consent included, exists in both languages. A fluent Spanish speaker checks it before launch.
+
+## Lead tracker (dealer)
+- List of our leads for that dealer only, newest first, with language, budget answers, timing and contact details.
+- Lead status: new, reached, came in, sold. One tap to change, and to undo.
+- "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
+- "Asked us to stop" flags an opt-out, which reaches Alvaro.
+
+## Results (Alvaro)
+- Ad spend typed in by hand, by week and language.
+- Requests, usable leads, reached, came in, sold, and cost of each, by language and dealer.
+- Add or pause a dealer. See opt-outs.
+
+## Pilot targets (Claude's guesses, to compare against)
+Usable leads at $60 or less each, at least half reached, at least one in five coming in. Fewer than about 100 leads cannot give a reliable close rate.
+
+## Not in version one
+Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers, AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
+
+## Module shape
+- **budgetPlan**: answers in, plan out. No screen or database knowledge.
+- **matching**: ZIP and language in, dealer out.
+- **leads**: create, change status, opt out. The only code that writes leads. Saves the consent record in the same step as the lead.
+- **notify**: tells a dealer about a lead. Hides email or text details.
+- **results**: counts and costs.
+- **words**: every phrase in English and Spanish; a missing translation fails the build.
+
+Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Costs and plan limits get checked in ticket 1.
+
+## Rules the checks must enforce
+- A dealer can never open another dealer's lead (test at the database).
+- No lead without a consent record: exact wording, language, dealer name, date and time, form version. Kept five years.
+- Nothing asks for or stores a Social Security number, credit score or bank detail.
+- Works from 320 px wide, by keyboard, in both languages.
+- Spam protection on the form, and duplicate phone numbers flagged.
+
+## Before real shoppers see it
+- [ ] The Moreno Valley GM agrees to the pilot
+- [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration
+- [ ] The "only this dealer gets your details" and "may pay us" lines are true and checked by the lawyer
+- [ ] Privacy policy published
+- [ ] Brand name and web address chosen
+- [ ] Alvaro OKs the ad spend
+
+## Draft tickets (one thread each)
+| # | Ticket | Depends on | Risk |
+|---|---|---|---|
+| 1 | Skeleton: repo, database, automatic checks, deploy, English and Spanish landing | none | Easy to undo |
+| 2 | Questions and budget plan | 1 | Easy to undo |
+| 3 | Dealers, sign-in, access rules | 1 | Personal data: careful review |
+| 4 | Contact form, matching, consent record, confirmation | 2, 3 | Personal data: careful review |
+| 5 | Lead tracker and dealer email alerts | 4 | Sends email: careful review |
+| 6 | Results page and ad spend | 5 | Easy to undo |
+| 7 | Whole-app test in both languages, security review, fixes | 6 | Gate before launch |
+
+Waves: 1, then 2 and 3 together, then 4, 5, 6 and 7 in order.

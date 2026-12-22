@@ -1,0 +1,32 @@
+.switch {
+  display: flex;
+  gap: 6px;
+}
+
+.link {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: var(--tap-target);
+  border: var(--border) solid var(--color-text-on-asphalt);
+  border-radius: var(--radius);
+  color: inherit;
+  font-weight: var(--font-weight-button);
+  text-decoration: none;
+}
+
+.link[aria-current] {
+  border-color: var(--color-curb);
+  background: var(--color-curb);
+  color: var(--color-text);
+}
+
+.link:focus-visible {
+  outline-color: var(--color-text-on-asphalt);
+}
+
+@media (forced-colors: active) {
+  .link[aria-current] {
+    text-decoration: underline;
+  }
+}

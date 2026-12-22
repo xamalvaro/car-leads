@@ -1,0 +1,24 @@
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 14px 40px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  font-size: var(--font-size-brand);
+  font-weight: var(--font-weight-button);
+}
+
+@media (min-width: 701px) {
+  .page {
+    padding: 14px 24px 48px;
+  }
+}

@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { en } from "@/words/en";
+import { es } from "@/words/es";
+
+function phrases(value: unknown, path = ""): [string, string][] {
+  if (typeof value === "string") return [[path, value]];
+  return Object.entries(value as object).flatMap(([key, child]) =>
+    phrases(child, path ? `${path}.${key}` : key),
+  );
+}
+
+describe("words", () => {
+  it("has the same phrases in both languages, lists included", () => {
+    expect(phrases(es).map(([path]) => path)).toEqual(
+      phrases(en).map(([path]) => path),
+    );
+  });
+
+  it("has no empty phrase", () => {
+    const empty = [...phrases(en), ...phrases(es)].filter(
+      ([, phrase]) => !phrase.trim(),
+    );
+    expect(empty).toEqual([]);
+  });
+
+  it("has no Spanish phrase left in English", () => {
+    const sameInBoth = ["brand"];
+    const english = new Map(phrases(en));
+    const untranslated = phrases(es)
+      .filter(([path, phrase]) => english.get(path) === phrase)
+      .map(([path]) => path);
+    expect(untranslated).toEqual(sameInBoth);
+  });
+});
