@@ -1,0 +1,71 @@
+# Progress
+
+## Now
+- Runs in: Claude Projects (planner thread plans; other threads build)
+- In progress: ticket 1, thread "Build lead site landing page". Look: interactive Parking lot (adr/0003, design-system.md)
+- Research done: /mnt/project-files/research/combined-research-report.md
+- Next up: tickets 2 and 3 side by side, once the ticket 1 pull request is merged
+- Waiting on, before launch: GM's yes, lawyer, brand name, ad spend OK
+
+## Decisions
+- Look: interactive Parking lot (Alvaro, 2026-12-22): adr/0003, design-system.md
+- SPEC.md approved, start building (Alvaro, 2026-12-22)
+- Shopper's reward: a personal budget plan from their own numbers plus a what-to-bring checklist, shown before contact details, no prices or loan terms (Alvaro, 2026-12-22). A loan estimate is a later test, after lawyer approval.
+- First shoppers: budget-first buyers, English and Spanish. Weaker credit is welcome but never mentioned in ads (Alvaro, 2026-12-22)
+- Each ad opens the site in the ad's own language (Alvaro, 2026-12-22). Proposed with it: visible EN/ES switch; language saved on the lead; form, consent and confirmation in that language; results compared by language; Spanish checked by a fluent speaker.
+- Own site plus a small lead tracker (Alvaro, 2026-12-22): adr/0002
+- Serves many dealerships, not one (Alvaro, 2026-12-22)
+- Flat monthly fee, limited data and written consent naming the dealers (Alvaro, 2026-12-22): adr/0001. Details: legal-ground-rules.md (only those three points are approved; the finer details, including collecting ZIP code, are proposed).
+- Launch area: Southern California (Alvaro, 2026-12-22)
+- Warm contact: Alvaro's brother knows the GM of a dealership in Moreno Valley. Possible first pilot dealer; the GM has not been asked yet as far as we know.
+
+## What launching in California means (from the legal research, lawyer to confirm)
+- Flat monthly fee is the safest pricing, but no California rule expressly allows it. Gate: a California lawyer's written view before any dealer pays.
+- Proposed for version one: no specific cars, prices or loan terms on our pages; the confirmation message only says the request was received; pass the dealer the exact vehicle if the shopper named one (CARS Act, in force since 2026-10-01).
+- The state privacy law can apply even to a tiny business if half its revenue comes from selling personal data.
+- Data broker registration may be needed ($6,000 a year).
+- Nobody gets a cut or gift per lead, customer or sale, family and the GM included: California can treat that as unlicensed car sales.
+- Suggested path, not yet approved: free pilot first, then a flat monthly fee once a lawyer has checked it.
+- Pilot size (modeled): 20-30 usable leads, $1,200-$1,800 in ads, tests contact and visit rates only. About 100 leads, roughly $5,900, gives a useful read on sales.
+
+## Proposed by the research, not yet approved by Alvaro
+- Each lead goes to one dealer, with no promise of exclusive territories
+- Number to prove first: close rate. About 4-8% is needed, from a model that assumes 60% of leads are valid
+
+## Planning questions
+All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
+
+## Log
+### 2026-12-22: Ticket 1, skeleton and landing page
+- Done: Next.js app, `/en` and `/es`, `/` follows the browser language, EN/ES switch, words module, theme layer, landing page in the Parking lot look, checks on every push, plan documents copied into `docs/`
+- Evidence: 13 unit tests and 8 browser tests (2 languages at 320 and 1280 px). Removing one Spanish phrase stopped the build. Also looked at 390 to 1440 px, sideways phone, reduced motion, high contrast and double-size text
+- Merge danger: two-way door, nothing is public yet
+- Notes: tapping a car only marks it. Ticket 2 makes it open the next question. No database code yet; ticket 3 starts it
+- Not checked: real phones, screen readers, Spanish by a fluent speaker
+### 2026-12-22: Interactive Parking lot and Key tags
+- Asked by Alvaro: make the top looks feel interactive. Built lot2.html (camera moves around the tapped car) and keys2.html (answers fly onto hooks, tap one to change it)
+- Evidence: whole flow, 24 runs (2 looks, 6 widths, 2 languages), 0 findings after fixes. Movement is switched off for people whose device asks for less motion
+- Not checked: real phones, slow phones, a shopper review of the interactive versions
+- Merge danger: none, mock-ups only
+### 2026-12-22: Second shopper review
+- Ranking: Parking lot, Key tags, Owner's manual, Road trip, Window sticker, Dashboard, Fill-up, Freeway signs, Envelopes, Toy garage (Claude playing a shopper, no real shoppers)
+- Fixed: unsure answers no longer treat the whole budget as car money, no car suggested at $150 a month or less (our own cutoff, to confirm), single answers can be changed, dealership button near the top of the plan, Parking lot asks one question per screen
+- Evidence: 60 runs of the whole flow, 0 findings
+- Must be true before launch: "Only [dealer] gets your details", and the lawyer checks the "may pay us" and consent wording
+### 2026-12-22: Five more looks from the shopper review
+- Done: five new versions on a reworked flow (/mnt/project-files/mockups/looks/flow.js): tappable amounts, "I'm not sure", ZIP before dealer, plan uses every answer, plan can be copied without contact details. Freeway signs phone bug fixed
+- Evidence: whole flow run in 60 combinations (5 looks, 6 widths, 2 languages, phone emulation under 700 px), 0 findings
+- Not checked: real phones, screen readers, Spanish by a fluent speaker. The ZIP list for the area is a placeholder
+- Merge danger: none, mock-ups only
+### 2026-12-22: Five looks
+- Done: five working versions of the shopper flow, English and Spanish. Source: /mnt/project-files/mockups/looks/
+- Evidence: whole flow run in 50 combinations (5 looks, 5 widths from 320 to 1440 px, 2 languages): no clipped text, sums and form checks correct
+- Not checked: real phones, screen readers, night version, Spanish by a fluent speaker
+- Merge danger: none, mock-ups only
+### 2026-12-22: First plan and mock-up
+- Done: SPEC.md with seven draft tickets, 15 mock-up screens in English and Spanish
+- Evidence: screens viewed after publishing, no clipped text, links between screens checked
+- Merge danger: none, nothing built
+### 2026-12-22: Planning started
+- Done: glossary draft and this log. No code or repository yet.
+- Merge danger: none, documents only

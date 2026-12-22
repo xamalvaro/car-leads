@@ -1,0 +1,64 @@
+/* Every color, type and motion value. Source: docs/design-system.md */
+:root {
+  --color-asphalt: #4a515c;
+  --color-bay-hover: #5a626f;
+  --color-bay-selected: #626b78;
+  --color-scene-wall-light: #6f7986;
+  --color-scene-wall-dark: #626c79;
+  --color-scene-ground: #3b424c;
+  --color-panel: #ffffff;
+  --color-painted-line: #ffffff;
+  --color-text: #262b33;
+  --color-text-on-asphalt: #ffffff;
+  --color-curb: #ffd338;
+  --color-action: #0b7a5c;
+  --color-error: #b3001b;
+
+  --color-car-family: #e2553d;
+  --color-car-family-dark: #9c2f1d;
+  --color-car-work: #3f8fd9;
+  --color-car-work-dark: #235d96;
+  --color-car-school: #ffd338;
+  --color-car-school-dark: #c79a08;
+  --color-car-errands: #35b48e;
+  --color-car-errands-dark: #1c7559;
+  --color-car-glass: #dcecf5;
+  --color-car-headlight: #ffe9a8;
+  --color-car-tire: #14161f;
+  --color-car-hubcap: #d5d9e2;
+  --color-car-shadow: #0003;
+
+  /* rem, so text follows the shopper's own text size setting. The vw caps keep
+     long Spanish words on a small phone's screen when that setting is large. */
+  --font-family: var(--font-rubik), Arial, sans-serif;
+  --font-size-small: 1rem;
+  --font-size-body: 1.0625rem;
+  --font-size-brand: 1.25rem;
+  --font-size-question: 1.3125rem;
+  --font-size-bay: 1.375rem;
+  --font-size-bay-phone: min(1.125rem, 7vw);
+  --font-size-headline: clamp(min(1.75rem, 10vw), 4vw, 2.625rem);
+  --font-weight-body: 400;
+  --font-weight-button: 700;
+  --font-weight-heading: 800;
+
+  --radius: 6px;
+  --border: 2px;
+  --painted-line: 6px;
+  --curb: 8px;
+  --tap-target: 44px;
+
+  --motion-car-lift: 350ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  --motion-car-fly: 520ms;
+  --motion-camera: 750ms;
+  --motion-answer: 620ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-car-lift: 0ms;
+    --motion-car-fly: 0ms;
+    --motion-camera: 0ms;
+    --motion-answer: 0ms;
+  }
+}
