@@ -8,6 +8,12 @@ export function isLanguage(value: string): value is Language {
   return LANGUAGES.some((language) => language === value);
 }
 
+/** The address of the same page in another language. */
+export function samePageIn(language: Language, path: string, query: string) {
+  const page = path.replace(/^\/[^/]+/, "");
+  return `/${language}${page}${query && `?${query}`}`;
+}
+
 /** Picks the language a browser prefers, from its Accept-Language header. */
 export function preferredLanguage(acceptLanguage: string | null): Language {
   const accepted = (acceptLanguage ?? "")

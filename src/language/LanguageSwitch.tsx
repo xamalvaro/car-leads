@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { LANGUAGES, type Language } from "./language";
+import { LANGUAGES, samePageIn, type Language } from "./language";
 import styles from "./LanguageSwitch.module.css";
 
 // A language is always named in itself, so these are not translated.
@@ -26,14 +26,14 @@ function LanguageLinksWithQuery(props: Props) {
 }
 
 function LanguageLinks({ current, label, query }: Props & { query: string }) {
-  const page = usePathname().replace(/^\/[^/]+/, "");
+  const path = usePathname();
 
   return (
     <nav aria-label={label} className={styles.switch}>
       {LANGUAGES.map((language) => (
         <Link
           key={language}
-          href={`/${language}${page}${query && `?${query}`}`}
+          href={samePageIn(language, path, query)}
           lang={language}
           hrefLang={language}
           aria-label={`${language.toUpperCase()}, ${NAMES[language]}`}

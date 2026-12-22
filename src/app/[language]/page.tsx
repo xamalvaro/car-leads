@@ -14,7 +14,7 @@ export default async function LandingPage({ params }: PageProps<"/[language]">) 
       <h1 className={styles.headline}>{landing.headline}</h1>
       <p>{landing.intro}</p>
       <ul className={styles.promises}>
-        {landing.promises.map((promise) => (
+        {Object.values(landing.promises).map((promise) => (
           <li key={promise}>{promise}</li>
         ))}
       </ul>

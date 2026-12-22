@@ -64,9 +64,14 @@ for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
     expect(await layoutProblems(page)).toEqual([]);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-    // Still fits when the shopper's text size is doubled.
+    // Still fits when the shopper's text size is doubled, on this screen and at
+    // the width where the four cars are squeezed into one row.
+    const screen = page.viewportSize()!;
     const largeText = await page.addStyleTag({ content: "html { font-size: 200% }" });
     expect(await layoutProblems(page)).toEqual([]);
+    await page.setViewportSize({ width: 701, height: 800 });
+    expect(await layoutProblems(page)).toEqual([]);
+    await page.setViewportSize(screen);
     await largeText.evaluate((style) => style.parentNode?.removeChild(style));
 
     // By keyboard, then by tapping: one car is chosen at a time.

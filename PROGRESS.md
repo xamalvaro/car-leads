@@ -38,7 +38,7 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 ## Log
 ### 2026-12-22: Ticket 1, skeleton and landing page
 - Done: Next.js app, `/en` and `/es`, `/` follows the browser language, EN/ES switch, words module, theme layer, landing page in the Parking lot look, checks on every push, plan documents copied into `docs/`
-- Evidence: 13 unit tests and 8 browser tests (2 languages at 320 and 1280 px). Removing one Spanish phrase stopped the build. Also looked at 390 to 1440 px, sideways phone, reduced motion, high contrast and double-size text
+- Evidence: 16 unit tests and 8 browser tests (2 languages at 320 and 1280 px). Removing one Spanish phrase stopped the build. Also looked at 390 to 1440 px, sideways phone, reduced motion, high contrast and double-size text
 - Merge danger: two-way door, nothing is public yet
 - Notes: tapping a car only marks it. Ticket 2 makes it open the next question. No database code yet; ticket 3 starts it
 - Not checked: real phones, screen readers, Spanish by a fluent speaker

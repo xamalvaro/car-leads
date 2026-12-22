@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { preferredLanguage } from "@/language/language";
+import { preferredLanguage, samePageIn } from "@/language/language";
 
 describe("preferredLanguage", () => {
   it.each([
@@ -15,5 +15,15 @@ describe("preferredLanguage", () => {
     [null, "en"],
   ])("reads %j as %s", (header, language) => {
     expect(preferredLanguage(header)).toBe(language);
+  });
+});
+
+describe("samePageIn", () => {
+  it.each([
+    ["/en", "", "/es"],
+    ["/en/plan", "", "/es/plan"],
+    ["/en/plan/english", "utm_source=ad&a=1", "/es/plan/english?utm_source=ad&a=1"],
+  ])("moves %s with query %j to %s", (path, query, address) => {
+    expect(samePageIn("es", path, query)).toBe(address);
   });
 });
