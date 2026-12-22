@@ -36,6 +36,12 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-22: Ticket 2, questions, moving camera and budget plan
+- Done: tapping a car drives it into a scene where the camera moves to the part each question is about. Six questions, the budget plan, copying it and changing one answer. Answers stay in the browser tab, so switching language, reloading and the Back button keep them
+- Evidence: 61 unit tests and 68 browser tests (both languages at 320, 390, 768 and 1440 px, by keyboard, with reduced motion and with double-size text). Breaking the budget rules on purpose made the tests fail
+- Merge danger: two-way door, nothing is public yet
+- Notes: the plan has no "find a dealership" button yet, ticket 4 adds it with the ZIP step (offer it only when the plan's verdict is "enough"). With $150 or less left, the plan also leaves out advice about visiting a dealer. Ticket 4 also adds the car driving away
+- Not checked: real phones, screen readers, Spanish by a fluent speaker
 ### 2026-12-22: Ticket 1, skeleton and landing page
 - Done: Next.js app, `/en` and `/es`, `/` follows the browser language, EN/ES switch, words module, theme layer, landing page in the Parking lot look, checks on every push, plan documents copied into `docs/`
 - Evidence: 16 unit tests and 8 browser tests (2 languages at 320 and 1280 px). Removing one Spanish phrase stopped the build. Also looked at 390 to 1440 px, sideways phone, reduced motion, high contrast and double-size text

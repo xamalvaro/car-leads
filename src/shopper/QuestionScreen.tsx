@@ -22,6 +22,8 @@ type Props = {
   answers: Partial<Answers>;
   words: Words;
   onAnswer: <Q extends Question>(question: Q, answer: Answers[Q]) => void;
+  /** The shopper opened the box to type an amount. */
+  onTyping: () => void;
 };
 
 export function QuestionScreen({
@@ -104,6 +106,7 @@ function AmountChoices({
   answers,
   words,
   onAnswer,
+  onTyping,
 }: Props & { question: MoneyQuestion }) {
   const [typing, setTyping] = useState(false);
   const suggested = SUGGESTED_AMOUNTS[question];
@@ -149,7 +152,10 @@ function AmountChoices({
         <Choice
           label={typed === undefined ? words.questions.otherAmount : formatDollars(typed)}
           selected={typed !== undefined}
-          onClick={() => setTyping(true)}
+          onClick={() => {
+            onTyping();
+            setTyping(true);
+          }}
         />
       )}
     </div>

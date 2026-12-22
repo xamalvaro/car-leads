@@ -64,13 +64,13 @@ export const en = {
     note: "Worked out from your answers. This is not a loan offer.",
     missing: {
       title: "Still missing",
-      text: "Your car money will be less than {amount} a month. Find out what is missing, then change your answer.",
+      text: "This plan leaves out what you weren’t sure about, so there will be less for a car. Find out, then change your answer.",
       insurance: "Insurance: ask for a quote.",
       gas: "Gas: add up what you paid last month.",
     },
     overspent: {
       title: "These numbers leave nothing for a car",
-      text: "Try different numbers, or get another insurance quote.",
+      text: "Try different numbers, or compare insurance quotes.",
     },
     tooLittle: {
       title: "That is very little for a car",

@@ -13,6 +13,18 @@
   animation: rise var(--motion-panel) ease-out;
 }
 
+/* A double tap on one screen must not also answer the next one */
+.panel > * {
+  animation: ignore-taps 300ms;
+}
+
+@keyframes ignore-taps {
+  from,
+  99% {
+    pointer-events: none;
+  }
+}
+
 @keyframes rise {
   from {
     transform: translateY(26px);

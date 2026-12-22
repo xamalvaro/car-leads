@@ -104,6 +104,7 @@ function CopyButton({
   const [message, setMessage] = useState("");
 
   async function copy() {
+    setMessage(""); // So a second copy is read out too
     try {
       await navigator.clipboard.writeText(text);
       setMessage(words.copied);

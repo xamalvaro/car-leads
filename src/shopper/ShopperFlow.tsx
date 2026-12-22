@@ -40,7 +40,7 @@ function Steps({ language }: { language: Language }) {
   const words = wordsFor(language);
   const answers = useAnswers();
   const step = stepToShow(useSearchParams().get("step"), answers);
-  const { advance } = useStepChange(step);
+  const { advance, stay } = useStepChange(step);
   // Where the tapped car was on the landing page, until it has driven in
   const [drivingFrom, setDrivingFrom] = useState<DOMRect | null>(null);
 
@@ -87,6 +87,7 @@ function Steps({ language }: { language: Language }) {
             answers={answers}
             words={words}
             onAnswer={answer}
+            onTyping={stay}
             onBack={() => openStep(previousStep(step, answers))}
             onNext={() => openStep(nextStep(answers))}
           />
@@ -122,12 +123,17 @@ function useStepChange(step: Step) {
 
   /** Moves on once the answer has appeared on the car. A second tap restarts it. */
   function advance(delay: number) {
-    window.clearTimeout(waiting.current);
+    stay();
     waiting.current = window.setTimeout(
       () => openStep(nextStep(currentAnswers())),
       delay,
     );
   }
 
-  return { advance };
+  /** Stays here after all, because the shopper is still answering. */
+  function stay() {
+    window.clearTimeout(waiting.current);
+  }
+
+  return { advance, stay };
 }

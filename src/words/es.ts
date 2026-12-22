@@ -69,13 +69,13 @@ export const es: Words = {
     note: "Calculado con tus respuestas. No es una oferta de préstamo.",
     missing: {
       title: "Todavía falta",
-      text: "Para el auto te quedarán menos de {amount} al mes. Averigua lo que falta y luego cambia tu respuesta.",
+      text: "Este plan no incluye lo que no sabías, así que quedará menos para el auto. Averígualo y luego cambia tu respuesta.",
       insurance: "Seguro: pide una cotización.",
       gas: "Gasolina: suma lo que pagaste el mes pasado.",
     },
     overspent: {
       title: "Con estos números no queda nada para un auto",
-      text: "Prueba otros números o pide otra cotización de seguro.",
+      text: "Prueba otros números o compara cotizaciones de seguro.",
     },
     tooLittle: {
       title: "Es muy poco para un auto",

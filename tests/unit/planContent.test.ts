@@ -35,6 +35,13 @@ describe.each(LANGUAGES)("the copied plan in %s", (language) => {
     expect(text).toContain(plan.missing.gas);
   });
 
+  it("names an unknown cost even when the known one is already too much", () => {
+    const text = planAsText({ ...answers, total: 200, insurance: "unsure", gas: 250 }, words);
+    expect(text).toContain(`$50 ${plan.left.over}`);
+    expect(text).toContain(plan.missing.insurance);
+    expect(text).not.toContain(plan.missing.gas);
+  });
+
   it.each([
     [200, `$70 ${plan.left.over}`, plan.overspent.title],
     [270, `$0 ${plan.left.complete}`, plan.overspent.title],

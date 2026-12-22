@@ -39,14 +39,14 @@ export function planContent(answers: Answers, words: Words): PlanContent {
 }
 
 function cardsFor(
-  { left, missing, verdict }: BudgetPlan,
+  { missing, verdict }: BudgetPlan,
   answers: Answers,
   words: Words,
 ): PlanCard[] {
   const { plan } = words;
   const missingCard: PlanCard = {
     title: plan.missing.title,
-    text: fill(plan.missing.text, { amount: formatDollars(left) }),
+    text: plan.missing.text,
     list: {
       kind: "questions",
       items: (["insurance", "gas"] as const)
@@ -56,16 +56,17 @@ function cardsFor(
     warning: true,
   };
 
+  const missingCards = missing ? [missingCard] : [];
+
   // Without room for a car, advice about visiting a dealer would mislead.
-  if (verdict.kind === "overspent") return [{ ...plan.overspent, warning: true }];
-  if (verdict.kind === "tooLittle") {
-    return [{ ...plan.tooLittle, warning: true }, ...(missing ? [missingCard] : [])];
+  if (verdict.kind !== "enough") {
+    return [{ ...plan[verdict.kind], warning: true }, ...missingCards];
   }
 
   const { covers, amount } = verdict.tellDealer;
   const { title: bringTitle, ...documents } = plan.bring;
   return [
-    ...(missing ? [missingCard] : []),
+    ...missingCards,
     plan.carType[verdict.carUse],
     {
       title: plan.firstSteps.title,

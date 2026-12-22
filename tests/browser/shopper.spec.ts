@@ -181,3 +181,23 @@ for (const language of LANGUAGES) {
     }
   });
 }
+
+test("a hurried shopper only answers what they saw", async ({ page }) => {
+  const { carUse, questions } = wordsFor("en");
+  await page.goto("/en");
+
+  // Tapping twice on a car, where the next screen has an amount
+  const car = (await button(page, carUse.errands).boundingBox())!;
+  const spot = [car.x + car.width / 2, car.y + car.height / 2] as const;
+  await page.mouse.click(...spot);
+  await expect(heading(page)).toHaveText(questions.total.title);
+  await page.mouse.click(...spot);
+  await expect(page.locator("[aria-pressed=true]")).toHaveCount(0);
+
+  // Asking to type an amount cancels moving on after a wrong tap
+  await button(page, "$300").click();
+  await button(page, questions.otherAmount).click();
+  await page.waitForTimeout(800);
+  await expect(heading(page)).toHaveText(questions.total.title);
+  await expect(page.getByLabel(questions.typeAmount)).toBeVisible();
+});
