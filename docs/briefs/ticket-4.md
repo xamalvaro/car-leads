@@ -10,6 +10,7 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 - Contact form and confirmation as in SPEC steps 4 to 6. After the request is sent, the car drives away (skipped with reduced motion). Outside the area there is no form.
 - **Call or visit**: the shopper picks "Call me" or "I'd like to visit" (day in the next seven, plus morning, afternoon or evening). Saved on the lead. Word it as a request the dealership will confirm, never as a booked appointment. "Call me" needs a mobile number.
 - **Income range**: optional, tappable, with "I'd rather not say". Put it behind one server-side setting that is off by default. Alvaro wants the question; it turns on only after the GM and a lawyer agree.
+- **Footer** on the shopper pages: a small link to https://alvaroscustomsoftware.com, in both languages. The site's own brand name stays the placeholder.
 - **leads** module saves the lead and its consent record together: exact wording, language, dealer name, date and time, form version.
 - Spam protection, and a flag on duplicate phone numbers.
 

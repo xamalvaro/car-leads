@@ -13,6 +13,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 
 - Contact step lets the shopper ask for a call or a visit time (Alvaro, 2026-12-23).
 - Contact step can ask an income range, instead of a driver's license question (Alvaro, 2026-12-23). Built switched off until the GM and a lawyer agree.
+- Alvaro's business, alvaroscustomsoftware.com, appears as a footer link, not as the site's brand (Alvaro, 2026-12-23).
 
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
@@ -57,7 +58,7 @@ Usable leads at $60 or less each, at least half reached, at least one in five co
 
 ## Open: waiting for Alvaro
 - Confirming phone numbers with a texted code, and which service sends it. Not in ticket 4 until he decides.
-- A stronger reason to share details, the brand name, and what "about us" says. The line that the dealership will contact shoppers about cars that fit their plan also needs the GM's yes.
+- A stronger reason to share details, the site's own brand name, and the "about us" text. The line that the dealership will contact shoppers about cars that fit their plan also needs the GM's yes.
 
 ## Not in version one
 Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers, AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
