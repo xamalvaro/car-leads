@@ -35,17 +35,30 @@ Rubik. Headings 800, buttons 700, body 400 at 17px. Smallest text 16px, except a
 Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a car.
 
 ## Motion
-- Tapped car flies in: 520ms. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
-- Camera stops: total on the window, insurance on the front fender, gas on the fuel cap, down payment on the door, timing on the headlights. After the request is sent, the car drives away.
+- Tapped car flies in: 520ms. Leaving after the request is sent: 1.6s. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
+- The answers are things seen at a dealership (Alvaro's picks, 2026-12-22):
+  - Total: a new car's window sticker. It says "my monthly total", so it is never read as the car's price.
+  - Insurance: an insurance card taped to the hood.
+  - Gas: a pump nozzle in the fuel cap.
+  - Down payment: cash on the curb, one bundle for every $500, up to six.
+  - Timing: this month's calendar beside the car. The days they have left turn yellow.
+- The request to a dealer goes on in the same scene, with one thing standing beside the car for each question:
+  - Call or visit: a phone that rings, or the calendar, which then marks the day picked.
+  - Time of day: a street clock. Contact method: the phone shows a call, a text or an email.
+  - Trade-in: the camera moves back to a second car driving in, with its own window sticker.
+  - Way to pay: bills, a dealership, a bank or a question mark. Income: a pay slip that fills in.
+  - Name: a parking sign that spells the first name as it is typed.
+- The camera stops at each of these. After the request is sent, the cash is gone and the car drives away.
 - With reduced motion on, skip the waiting and the flying car.
 - The scene is hidden from screen readers. Every answer is a real button.
 
 ## Layout
-- Under 900px: scene above the questions, 158px high (132px on the plan, 92px on the contact form).
+- Under 900px: scene above the questions, 158px high (132px on the plan, 92px where there is something to type or agree to).
 - 900px and up: the parking lot fills the whole window, with no empty margins (Alvaro, 2026-12-22).
   - Landing page: the headline stands above the lot, with hills and palm trees behind its wall. The four cars park along the curb.
   - Questions: the street fills the window. The question is a white sign on a post at the right, and the camera centers on the space left of it.
   - Plan: the car with every answer on it, the result beside it, and the advice in columns across the full width below.
+- The footer is the last strip of the street, inside the window when the page is short.
 - Side margin on a computer: `--window-edge`, 24 to 96px.
 - Works from 320px wide. Buttons at least 44px high.
 
@@ -59,4 +72,4 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 - Signed-out screens: a parked car on one side, the form on the other.
 
 ## Still open
-Brand name, Spanish checked by a fluent speaker, speed on a real phone.
+Final brand name (Lot Ready for now), Spanish checked by a fluent speaker, speed on a real phone.

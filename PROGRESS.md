@@ -15,7 +15,7 @@
 - Each ad opens the site in the ad's own language (Alvaro, 2026-12-22). Proposed with it: visible EN/ES switch; language saved on the lead; form, consent and confirmation in that language; results compared by language; Spanish checked by a fluent speaker.
 - Own site plus a small lead tracker (Alvaro, 2026-12-22): adr/0002
 - Serves many dealerships, not one (Alvaro, 2026-12-22)
-- Flat monthly fee, limited data and written consent naming the dealers (Alvaro, 2026-12-22): adr/0001. Details: legal-ground-rules.md (only those three points are approved; the finer details, including collecting ZIP code, are proposed).
+- Flat monthly fee, limited data and written consent (Alvaro, 2026-12-22), which no longer names the dealer (Alvaro, 2026-12-22; a lawyer must confirm): adr/0001. Details: legal-ground-rules.md (only those three points are approved; the finer details, including collecting ZIP code, are proposed).
 - Launch area: Southern California (Alvaro, 2026-12-22)
 - Warm contact: Alvaro's brother knows the GM of a dealership in Moreno Valley. Possible first pilot dealer; the GM has not been asked yet as far as we know.
 
@@ -36,6 +36,13 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-22: Ticket 4, ZIP code, matching, contact form and consent
+- Done: "Find a dealership near me" on the plan, ZIP code, matching, the request as one question per screen in the car scene (call or visit, best time to call, trade-in, way to pay), texted code, confirmation with the car driving away, "About us", footer, and the working name Lot Ready (`src/words/names.ts`). Each lead is saved with its consent record, or not at all: the database itself refuses a lead without one
+- Switched off until someone turns them on (README, Settings): the income questions (range, source, for how long) and texted codes. While codes are off, a mobile number is saved as not confirmed
+- Claude's choices, easy to change: visits start tomorrow, not today; dealers match only in the shopper's language; five requests a day per number or email and twenty an hour per internet address; "duplicate" compares only with the same dealer's leads, so no dealer learns that a shopper asked another one; contact details stay in the page's memory, never in the browser's storage
+- Notes for ticket 5: the lead list does not show the new details yet (request, visit day, best time to call, contact method, car wanted, budget answers, trade-in, way to pay, income answers, `mobile_confirmed`, `duplicate_mobile`). Nobody can read consent records through the site yet
+- Merge danger: easy to undo while there is no hosted database. It handles personal data and consent, so review it carefully
+- Not checked: real Twilio (tested against made-up answers), real phones, screen readers, Spanish by a fluent speaker, consent wording by a lawyer. The limit per internet address trusts the host to report it: check that when the host is chosen
 ### 2026-12-22: Ticket 3, dealers, sign-in and access rules
 - Done: tables for dealers, users, ZIP codes, languages and leads with access rules in the database; sign-in by link, written to the log for now; dealer page with its leads, a bar graph by lead status and one of leads per week; admin page to add and pause a dealer; local database with made-up data (`npm run db`)
 - Evidence: tests run against a real Postgres and in the browser, in both languages at 320, 390, 768, 1024 and 1440 px, by day and by night
@@ -67,7 +74,7 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 - Ranking: Parking lot, Key tags, Owner's manual, Road trip, Window sticker, Dashboard, Fill-up, Freeway signs, Envelopes, Toy garage (Claude playing a shopper, no real shoppers)
 - Fixed: unsure answers no longer treat the whole budget as car money, no car suggested at $150 a month or less (our own cutoff, to confirm), single answers can be changed, dealership button near the top of the plan, Parking lot asks one question per screen
 - Evidence: 60 runs of the whole flow, 0 findings
-- Must be true before launch: "Only [dealer] gets your details", and the lawyer checks the "may pay us" and consent wording
+- Must be true before launch: "Only one dealership near you gets your details", and the lawyer checks the "may pay us" and consent wording
 ### 2026-12-22: Five more looks from the shopper review
 - Done: five new versions on a reworked flow (/mnt/project-files/mockups/looks/flow.js): tappable amounts, "I'm not sure", ZIP before dealer, plan uses every answer, plan can be copied without contact details. Freeway signs phone bug fixed
 - Evidence: whole flow run in 60 combinations (5 looks, 6 widths, 2 languages, phone emulation under 700 px), 0 findings

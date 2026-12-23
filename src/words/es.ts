@@ -1,7 +1,6 @@
 import type { Words } from "./words";
 
 export const es: Words = {
-  brand: "[Brand name]",
   languageSwitch: "Idioma",
   signIn: {
     title: "Acceso para concesionarios",
@@ -105,7 +104,7 @@ export const es: Words = {
       help: "Una sola vez, el día que compras.",
     },
     timing: {
-      title: "¿Cuándo lo necesitas?",
+      title: "¿Qué tan pronto necesitas un auto?",
       help: "Tus primeros pasos dependen de esto.",
     },
     progress: "{number} de {count}",
@@ -128,7 +127,20 @@ export const es: Words = {
   timing: {
     thisWeek: "Esta semana",
     thisMonth: "Este mes",
-    justLooking: "Solo estoy viendo",
+    justLooking: "Sin prisa, solo estoy viendo",
+  },
+  onTheCar: {
+    myMonthlyTotal: "MI TOTAL AL MES",
+    everythingTogether: "auto + seguranza + gasolina",
+    myInsurance: "MI SEGURANZA",
+    everyMonth: "cada mes",
+    noRush: "Sin prisa",
+    myTradeIn: "MI AUTO A CUENTA",
+    tradeIns: { paidOff: "Ya pagado", stillPaying: "Todavía lo debo" },
+    myIncome: "MIS INGRESOS",
+    dealership: "LOTE",
+    bank: "BANCO",
+    parkingFor: "LUGAR PARA",
   },
   noDownPayment: "Nada todavía",
   plan: {
@@ -221,10 +233,162 @@ export const es: Words = {
       address: "Prueba de domicilio",
       insurance: "Prueba de seguranza, si tienes. Si no, lleva una cotización.",
     },
+    findDealer: "Buscar un concesionario cerca de mí",
     copy: "Copiar mi plan para compartir",
     copied: "Copiado. Pégalo en un mensaje.",
     copyFailed: "No se pudo copiar aquí. Toma una captura de pantalla.",
     changeNumbers: "Cambiar mis números",
     changeOne: "Cambiar una respuesta",
   },
+  zipCode: {
+    title: "¿Cuál es tu código postal?",
+    help: "Revisamos si participa un concesionario cerca de ti.",
+    label: "Código postal",
+    check: "Revisar mi zona",
+    problem: "Escribe un código postal de 5 números.",
+    outsideTitle: "Todavía no estamos en tu zona",
+    outside:
+      "No te pediremos tus datos, porque ningún concesionario cerca de ti participa. Tu plan sirve en cualquier lugar.",
+    backToPlan: "Volver a mi plan",
+  },
+  contact: {
+    title: "¿Enviamos tu solicitud?",
+    next: {
+      only: "Solo un concesionario cerca de ti recibe tus datos.",
+      start: "Empiezan por el medio que elijas.",
+      stop: "Puedes pedirles que paren en cualquier momento.",
+    },
+    steps: {
+      request: {
+        title: "¿Prefieres una llamada o una visita?",
+        help: "Enviamos tu solicitud a un solo concesionario cerca de ti.",
+      },
+      callTime: { title: "¿A qué hora es mejor llamarte?", help: "Opcional. Así es más fácil encontrarte." },
+      visitDay: {
+        title: "¿Qué día quieres ir?",
+        help: "Es una solicitud, no una cita. El concesionario la confirmará contigo.",
+      },
+      visitTime: { title: "¿A qué hora del día?", help: "El concesionario confirmará la hora exacta." },
+      contactMethod: {
+        title: "¿Cómo deben contactarte primero?",
+        help: "Puedes pedirles que paren en cualquier momento.",
+      },
+      tradeIn: {
+        title: "¿Tienes un auto para dejar a cuenta?",
+        help: "Opcional. Les ayuda a prepararse para ti.",
+      },
+      payment: { title: "¿Cómo piensas pagar?", help: "Opcional. Puedes cambiar de idea después." },
+      incomeRange: {
+        title: "¿Cuánto ganas al mes antes de impuestos?",
+        help: "Opcional. No cambia tu plan ni tu solicitud.",
+      },
+      incomeSource: {
+        title: "¿De dónde vienen tus ingresos?",
+        help: "Opcional. No cambia tu plan ni tu solicitud.",
+      },
+      incomeTime: {
+        title: "¿Desde hace cuánto tienes ese ingreso?",
+        help: "Opcional. Un cálculo aproximado está bien.",
+      },
+      details: { title: "¿Por quién deben preguntar?", help: "Solo un concesionario cerca de ti recibe esto." },
+    },
+    skip: "Omitir",
+    requests: { call: "Que me llamen", visit: "Quiero ir a verlos" },
+    timesOfDay: { morning: "Mañana", afternoon: "Tarde", evening: "Noche" },
+    contactMethods: { call: "Llamada", text: "Mensaje de texto", email: "Correo" },
+    name: "Tu nombre",
+    mobile: "Teléfono celular",
+    mobileHelp:
+      "Te enviamos un código por mensaje para revisar el número. Tu compañía de teléfono puede cobrarte el mensaje.",
+    email: "Correo electrónico",
+    wantedCar: "¿Tienes un auto en mente? (opcional)",
+    tradeIns: {
+      paidOff: "Sí, ya está pagado",
+      stillPaying: "Sí, todavía lo debo",
+      none: "No tengo",
+    },
+    payments: {
+      cash: "De contado",
+      dealerFinancing: "A pagos en el lote",
+      ownBank: "Con mi propio banco",
+      notSure: "Todavía no sé",
+    },
+    incomeRanges: {
+      under2000: "Menos de $2,000",
+      from2000: "$2,000 a $2,999",
+      from3000: "$3,000 a $3,999",
+      from4000: "$4,000 a $5,999",
+      from6000: "$6,000 o más",
+    },
+    incomeSources: {
+      job: "De un trabajo",
+      ownBusiness: "De mi propio negocio",
+      other: "De otra parte",
+    },
+    incomeTimes: {
+      under6months: "Menos de 6 meses",
+      from6months: "De 6 meses a 2 años",
+      from2years: "Más de 2 años",
+    },
+    noIncome: "Prefiero no decirlo",
+    consent:
+      "Acepto que un concesionario cerca de mí me llame, me mande mensajes de texto y me escriba por correo sobre mi solicitud, y que mis datos se compartan con ellos. No es necesario aceptar para comprar un auto.",
+    send: "Enviar mi solicitud",
+    problems: {
+      request: "Elige una llamada o una visita.",
+      visitDay: "Elige uno de estos días.",
+      visitTime: "Elige una hora del día.",
+      contactMethod: "Elige cómo deben contactarte.",
+      name: "Escribe tu nombre, de hasta 100 letras.",
+      mobile: "Escribe un número de celular de 10 números.",
+      cannotText:
+        "No pudimos enviar un mensaje a ese número. Revísalo, o pide una visita y elige correo.",
+      email: "Escribe un correo, como nombre@example.com.",
+      wantedCar: "Usa hasta 200 letras.",
+      consent: "Marca la casilla para que puedan contactarte.",
+      dealerGone:
+        "Este concesionario no recibe solicitudes ahora. Regresa y revisa otra vez tu código postal.",
+      formChanged: "Esta página cambió desde que la abriste. Vuelve a cargarla e intenta otra vez.",
+      tooMany: "Son muchas solicitudes en poco tiempo. Intenta otra vez mañana.",
+    },
+    failed: "No funcionó. Revisa tu conexión e intenta otra vez.",
+  },
+  code: {
+    title: "Revisa tus mensajes",
+    help: "Enviamos un código de 6 números al {mobile}. Tu solicitud se envía cuando lo escribas.",
+    noText: "¿No llegó? Pide otro código, o regresa para cambiar el número o elegir correo.",
+    label: "Código",
+    confirm: "Confirmar y enviar",
+    again: "Enviarme otro código",
+    sentAgain: "Enviamos un código nuevo.",
+    wrong: "Ese código es incorrecto o muy viejo. Intenta otra vez o pide uno nuevo.",
+    changed: "Hay que revisar tu solicitud. Regresa para ver qué corregir.",
+  },
+  sent: {
+    title: "Recibimos tu solicitud",
+    call: "Un concesionario cerca de ti te llamará.",
+    visit: "Un concesionario cerca de ti te contactará para confirmar la hora de tu visita.",
+    seePlan: "Ver mi plan",
+  },
+  about: {
+    link: "Quiénes somos",
+    title: "Conoce tu número antes de pisar el lote.",
+    why: "Comprar un auto casi siempre empieza con otra persona diciéndote cuánto puedes pagar. Creemos que debe empezar contigo.",
+    plan: "Contesta unas preguntas rápidas y recibe gratis un plan de presupuesto que cuenta la seguranza y la gasolina, no solo el auto. Es tuyo, aunque nunca nos des tu nombre.",
+    dealer:
+      "¿Quieres ayuda para encontrar el auto? Te conectamos con un solo concesionario local, y solo si tú lo pides. Nunca te pedimos tu número de Seguro Social.",
+    moneyTitle: "Cómo ganamos dinero:",
+    money:
+      "No somos un concesionario ni prestamos dinero. Los concesionarios pueden pagarnos por estar en este sitio. Tú nunca pagas.",
+    questions: "¿Tienes preguntas o quieres que dejemos de contactarte?",
+    start: "Ir a mi plan",
+  },
+  dealerships: {
+    title: "Concesionarios con los que trabajamos",
+    help: "Si pides una llamada o una visita, tu solicitud le llega a uno de estos, y solo si estás de acuerdo.",
+    money:
+      "Los concesionarios pueden pagarnos por estar en este sitio y por recibir solicitudes como la tuya. Tú nunca nos pagas.",
+    none: "Ahora no hay concesionarios en la lista.",
+  },
+  footer: { builtBy: "Hecho por" },
 };

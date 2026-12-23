@@ -17,14 +17,16 @@ export const test = base.extend<{ failOnPageErrors: void }>({
   ],
 });
 
-/** On a computer, the page uses the whole window: no empty margins around it. */
+/** On a computer, the page and its footer use the whole window: no empty margins around them. */
 export async function expectToFillWindow(page: Page) {
   const { width, height } = page.viewportSize()!;
   if (width < 900) return;
   const main = (await page.getByRole("main").boundingBox())!;
   expect(main.x).toBe(0);
   expect(main.width).toBe(width);
-  expect(main.y + main.height).toBeGreaterThanOrEqual(height);
+  const footer = (await page.getByRole("contentinfo").boundingBox())!;
+  expect(footer.y).toBeCloseTo(main.y + main.height, 0);
+  expect(footer.y + footer.height).toBeGreaterThanOrEqual(height);
 }
 
 /**
@@ -41,7 +43,8 @@ export function layoutProblems(page: Page) {
       const { left, right, height } = element.getBoundingClientRect();
       const name = `${element.tagName} "${element.textContent?.trim().slice(0, 30)}"`;
       if (left < 0 || right > root.clientWidth) problems.push(`off screen: ${name}`);
-      if (element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0) {
+      // What someone types may be longer than its field
+      if (!element.matches("input") && element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0) {
         problems.push(`text does not fit: ${name}`);
       }
       if (element.matches("a, button") && height < 44) problems.push(`hard to tap: ${name}`);

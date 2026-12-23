@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { asSession } from "@/database/database";
 import { addDealer, listDealers, ownDealer, setPaused } from "@/dealers/dealers";
+import { allowRequest } from "@/leads/attempts";
 import { listLeads } from "@/leads/leads";
 import { createSignInLink, endSession } from "@/signIn/signIn";
 import { makeAdmin, makeDealer } from "../madeUpPeople";
@@ -21,8 +22,9 @@ beforeAll(async () => {
   dealerA = await signedInDealer();
   dealerB = await signedInDealer();
   admin = await signInAs((await makeAdmin(owner)).email);
-  // One link that nobody uses, so that no table is empty.
+  // One link that nobody uses and one counted request, so that no table is empty.
   await createSignInLink(dealerB.email);
+  await allowRequest("192.0.2.1", "951-555-0100");
 });
 
 afterAll(() => owner.end());

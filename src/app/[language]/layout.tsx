@@ -5,6 +5,7 @@ import { DaylightButton } from "@/daylight/DaylightButton";
 import { DaylightScript } from "@/daylight/DaylightScript";
 import { isLanguage, LANGUAGES } from "@/language/language";
 import { LanguageSwitch } from "@/language/LanguageSwitch";
+import { BRAND } from "@/words/names";
 import { wordsFor } from "@/words/words";
 import "@/theme/theme.css";
 import "@/theme/base.css";
@@ -43,7 +44,7 @@ export default async function LanguageLayout({
       <body>
         <div className={styles.page}>
           <header className={styles.header}>
-            <span className={styles.brand}>{words.brand}</span>
+            <span className={styles.brand}>{BRAND}</span>
             <div className={styles.switches}>
               <DaylightButton label={words.nightView} />
               <LanguageSwitch current={language} label={words.languageSwitch} />

@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { PORTS, siteAddress } from "./database/addresses.mts";
-import { SERVER_LOG } from "./tests/browser/serverLog";
+import { INCOME_PORT, INCOME_SERVER_LOG, INCOME_SITE, SERVER_LOG } from "./tests/browser/serverLog";
 
 const PORT = 3100;
 const phone = { hasTouch: true, isMobile: true };
@@ -37,6 +37,18 @@ export default defineConfig({
         DATABASE_URL: siteAddress(PORTS.browserTests),
         SITE_ADDRESS: `http://localhost:${PORT}`,
         SIGN_IN_LINKS: "log",
+        PHONE_CODES: "log",
+      },
+    },
+    {
+      // The same site with the income question switched on.
+      command: `npm run start -- --port ${INCOME_PORT} > "${INCOME_SERVER_LOG}"`,
+      url: `${INCOME_SITE}/en`,
+      reuseExistingServer: false,
+      env: {
+        DATABASE_URL: siteAddress(PORTS.browserTests),
+        PHONE_CODES: "log",
+        INCOME_QUESTION: "on",
       },
     },
   ],

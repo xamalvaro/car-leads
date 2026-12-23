@@ -1,0 +1,158 @@
+.phone {
+  fill: var(--color-text);
+  stroke: var(--color-panel);
+}
+
+.phoneScreen {
+  fill: var(--color-car-glass);
+}
+
+.phoneButton {
+  fill: var(--color-car-hubcap);
+}
+
+.callButton {
+  fill: var(--color-action);
+}
+
+.onColor {
+  fill: var(--color-panel);
+}
+
+.ringing {
+  fill: none;
+  stroke: var(--color-curb);
+  stroke-width: 3;
+  stroke-linecap: round;
+  paint-order: stroke;
+}
+
+.bubble {
+  fill: var(--color-panel);
+  stroke: var(--color-text);
+}
+
+.bubbleText {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.6;
+}
+
+.reply {
+  fill: var(--color-action);
+}
+
+.post {
+  fill: none;
+  stroke: var(--color-choice-border);
+  stroke-width: 4;
+}
+
+.face,
+.nightFace {
+  fill: var(--color-panel);
+  stroke: var(--color-text);
+  stroke-width: 4;
+  transition: fill calc(var(--motion-answer) * 0.6);
+}
+
+.nightFace {
+  fill: var(--color-car-work-dark);
+}
+
+.tick {
+  stroke: var(--color-choice-border);
+  stroke-width: 1.6;
+}
+
+.hands,
+.nightHands {
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.nightHands {
+  stroke: var(--color-panel);
+}
+
+.hourHand {
+  stroke-width: 5;
+  transform-origin: 44px 36px;
+  transition: transform calc(var(--motion-answer) * 0.9) cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.pin {
+  fill: var(--color-car-family);
+}
+
+.billMiddle {
+  fill: var(--color-tag-came-in);
+}
+
+.billHolder {
+  fill: var(--color-car-headlight);
+  stroke: var(--color-text);
+}
+
+.building {
+  fill: var(--color-panel);
+  stroke: var(--color-text);
+}
+
+.glass {
+  fill: var(--color-car-glass);
+  stroke: var(--color-text);
+}
+
+.door {
+  fill: var(--color-car-work-dark);
+  stroke: var(--color-text);
+}
+
+.dealerSign {
+  fill: var(--color-car-family-dark);
+  stroke: var(--color-text);
+}
+
+.pennants {
+  fill: var(--color-curb);
+}
+
+.column {
+  fill: var(--color-car-hubcap);
+  stroke: var(--color-text);
+}
+
+.coin {
+  fill: var(--color-curb);
+  stroke: var(--color-text);
+}
+
+.parkingSign {
+  fill: var(--color-action);
+  stroke: var(--color-text);
+}
+
+.parkingLine {
+  fill: none;
+  stroke: var(--color-panel);
+  stroke-width: 1.4;
+}
+
+.name {
+  fill: var(--color-curb);
+}
+
+.tradeIn {
+  opacity: 0;
+  transform: translateX(-420px);
+  transition:
+    transform var(--motion-answer) cubic-bezier(0.3, 0.9, 0.3, 1),
+    opacity calc(var(--motion-answer) * 0.2);
+}
+
+.parked {
+  opacity: 1;
+  transform: none;
+}

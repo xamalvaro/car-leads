@@ -11,6 +11,10 @@
   height: 132px;
 }
 
+.small {
+  height: 92px;
+}
+
 .drawing {
   display: block;
   width: 100%;
@@ -52,21 +56,6 @@
   transform: scaleX(0.25);
 }
 
-.answer {
-  opacity: 0;
-  transform: scale(0.2);
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  transition:
-    transform calc(var(--motion-answer) * 0.65) cubic-bezier(0.3, 1.7, 0.5, 1),
-    opacity calc(var(--motion-answer) * 0.25);
-}
-
-.shown {
-  opacity: 1;
-  transform: none;
-}
-
 .tag {
   fill: var(--color-panel);
   stroke: var(--color-text);
@@ -79,12 +68,6 @@
   text-anchor: middle;
 }
 
-.shield {
-  fill: var(--color-panel);
-  stroke: var(--color-action);
-  stroke-width: 1.8;
-}
-
 .hose {
   fill: none;
   stroke: var(--color-car-tire);
@@ -95,15 +78,17 @@
   fill: var(--color-action);
 }
 
-.key {
-  fill: none;
-  stroke: var(--color-panel);
-  stroke-width: 3;
+.stand {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: stand-up calc(var(--motion-answer) * 0.65) cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
-.beam {
-  fill: var(--color-car-headlight);
-  opacity: 0.8;
+@keyframes stand-up {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
 }
 
 /* Marks the part of the car this question is about, once the camera is there */
@@ -116,6 +101,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .spot {
     animation: blink 1.4s ease-in-out var(--motion-camera) 3 backwards;
+  }
+
+  .leaving {
+    animation: leave var(--motion-car-leave) ease-in 200ms forwards;
+  }
+}
+
+/* Far enough to be out of sight on the widest screen */
+@keyframes leave {
+  to {
+    transform: translateX(1000px);
   }
 }
 

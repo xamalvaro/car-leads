@@ -24,12 +24,11 @@ describe("words", () => {
   });
 
   it("has no Spanish phrase left in English", () => {
-    const sameInBoth = ["brand"];
     const english = new Map(phrases(en));
     const untranslated = phrases(es)
       .filter(([path, phrase]) => english.get(path) === phrase)
       .map(([path]) => path);
-    expect(untranslated).toEqual(sameInBoth);
+    expect(untranslated).toEqual([]);
   });
 
   it("has the same {gaps} in both languages", () => {

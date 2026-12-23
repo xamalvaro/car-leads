@@ -46,7 +46,8 @@
       transparent 400px,
       var(--color-scene-ground) 400px
     );
-    overflow: hidden;
+    /* Not hidden, which lets a jump to a field scroll the street under the header */
+    overflow: clip;
   }
 
   .panel {

@@ -1,0 +1,54 @@
+.next {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 6px solid var(--color-curb);
+}
+
+.next li + li {
+  margin-top: 4px;
+}
+
+.consent {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: var(--border) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-panel-soft);
+}
+
+.consent[data-wrong] {
+  border-color: var(--color-error);
+}
+
+.agree {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  min-height: var(--tap-target);
+}
+
+/* Drops below the box when large text leaves no room for its longest word beside it */
+.agree span {
+  flex: 1 1 min(100%, 11em);
+  min-width: 0;
+}
+
+.agree input {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--color-action);
+  /* Never drawn dark, which would look ticked */
+  color-scheme: light;
+}
+
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
