@@ -87,7 +87,9 @@ export function CarScene({
     timing: { at: [269, 51], zoom: 1.1 },
   };
   const target = drivingFrom ? null : lookAt;
-  const hasCalendar = target === "timing" || answers.timing !== undefined;
+  // Not at the other stops, where it would stand behind the question
+  const hasCalendar =
+    target === "timing" || (!target && answers.timing !== undefined);
   const wholeCar = hasCalendar ? CAR_AND_CALENDAR : WHOLE_CAR;
   const scene = [styles.scene, !lookAt && styles.whole, small && styles.small];
 
