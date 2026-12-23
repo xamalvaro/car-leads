@@ -10,7 +10,8 @@
 ## Decisions
 - Look: interactive Parking lot (Alvaro, 2026-12-22): adr/0003, design-system.md
 - SPEC.md approved, start building (Alvaro, 2026-12-22)
-- Shopper's reward: a personal budget plan from their own numbers plus a what-to-bring checklist, shown before contact details, no prices or loan terms (Alvaro, 2026-12-22). A loan estimate is a later test, after lawyer approval.
+- No budget questions and no budget plan (Alvaro, 2026-12-22). Replaces the next line.
+- Replaced: Shopper's reward: a personal budget plan from their own numbers plus a what-to-bring checklist, shown before contact details, no prices or loan terms (Alvaro, 2026-12-22). A loan estimate is a later test, after lawyer approval.
 - First shoppers: budget-first buyers, English and Spanish. Weaker credit is welcome but never mentioned in ads (Alvaro, 2026-12-22)
 - Each ad opens the site in the ad's own language (Alvaro, 2026-12-22). Proposed with it: visible EN/ES switch; language saved on the lead; form, consent and confirmation in that language; results compared by language; Spanish checked by a fluent speaker.
 - Own site plus a small lead tracker (Alvaro, 2026-12-22): adr/0002
@@ -36,6 +37,14 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-22: No budget steps, road trip on phones, 60 frames a second
+- Asked by Alvaro: take out the first six steps, 60 frames a second on phone and computer, and a better background on phones (picked "Road trip" from three mockups)
+- Done: picking a car leads straight to the ZIP code. The budget questions, the plan and their code are gone, and a new migration drops their columns. New words for the landing page and "About us"
+- Waiting for Alvaro: whether how soon and the down payment stay as optional questions (built that way), and the new "About us" text
+- Reloading the page starts over, because nothing the shopper types is kept in the browser's storage
+- Speed, on a simulated phone with a processor slowed down four times: 57 to 60 frames a second on every question, against 40 to 59 before. One short hitch of about a tenth of a second when the scene first opens
+- Merge danger: easy to undo while there is no hosted database
+- Not checked: a real phone, screen readers, Spanish by a fluent speaker
 ### 2026-12-22: Ticket 4, ZIP code, matching, contact form and consent
 - Done: "Find a dealership near me" on the plan, ZIP code, matching, the request as one question per screen in the car scene (call or visit, best time to call, trade-in, way to pay), texted code, confirmation with the car driving away, "About us", footer, and the working name Lot Ready (`src/words/names.ts`). Each lead is saved with its consent record, or not at all: the database itself refuses a lead without one
 - Switched off until someone turns them on (README, Settings): the income questions (range, source, for how long) and texted codes. While codes are off, a mobile number is saved as not confirmed

@@ -1,29 +1,80 @@
+/* Not passed on to everything inside, which would all be styled again at each step */
+@property --x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 150;
+}
+
+@property --y {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 55;
+}
+
+@property --zoom {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --phone-x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 150;
+}
+
+@property --phone-zoom {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/* On a phone it reaches from the top of the page, behind the header, to the curb */
 .scene {
-  position: relative;
+  /* One step of the 300 by 132 measure the car is drawn in, on the screen */
+  --unit: min(100cqw / 300, 100cqh / 230);
+  /* How much of the ground shows, in that measure */
+  --below-curb: 14;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 1;
-  height: 158px;
+  height: var(--scene-height);
   overflow: hidden;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--color-sky-low);
+  container-type: size;
 }
 
-.whole {
-  height: 132px;
+.view {
+  position: absolute;
+  inset: 0;
 }
 
-.small {
-  height: 92px;
+/* The wheels stay on the curb, however close the car is */
+.world {
+  position: absolute;
+  bottom: calc((var(--below-curb) - 30) * var(--unit));
+  left: calc(50% - 150 * var(--unit));
+  width: calc(300 * var(--unit));
+  height: calc(132 * var(--unit));
+  transform: translateX(calc((150 - var(--phone-x)) * var(--phone-zoom) * var(--unit)))
+    scale(var(--phone-zoom));
+  transform-origin: 50% calc(102 * var(--unit));
+  transition: transform var(--motion-camera) cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 
-.drawing {
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
-.world {
-  transition: transform var(--motion-camera) cubic-bezier(0.3, 0.9, 0.3, 1);
+@media (max-width: 899px) {
+  .street {
+    display: none;
+  }
 }
 
 .hidden {
@@ -41,43 +92,6 @@
   stroke-width: 1.2;
 }
 
-.capHole {
-  fill: var(--color-car-tire);
-}
-
-.cap {
-  stroke: var(--color-car-crease);
-  transform-box: fill-box;
-  transform-origin: 0 50%;
-  transition: transform var(--motion-answer);
-}
-
-.open {
-  transform: scaleX(0.25);
-}
-
-.tag {
-  fill: var(--color-panel);
-  stroke: var(--color-text);
-}
-
-.text {
-  fill: var(--color-text);
-  font-size: 7px;
-  font-weight: var(--font-weight-button);
-  text-anchor: middle;
-}
-
-.hose {
-  fill: none;
-  stroke: var(--color-car-tire);
-  stroke-width: 4;
-}
-
-.nozzle {
-  fill: var(--color-action);
-}
-
 .stand {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -91,18 +105,7 @@
   }
 }
 
-/* Marks the part of the car this question is about, once the camera is there */
-.spot {
-  fill: none;
-  stroke: var(--color-text-on-wall);
-  stroke-width: 1.6;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .spot {
-    animation: blink 1.4s ease-in-out var(--motion-camera) 3 backwards;
-  }
-
   .leaving {
     animation: leave var(--motion-car-leave) ease-in 200ms forwards;
   }
@@ -115,52 +118,32 @@
   }
 }
 
-@keyframes blink {
-  0% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-/* The whole car is too small on a phone to read amounts on it */
-@media (max-width: 899px) {
-  .whole .label {
-    display: none;
-  }
-}
-
-/* A phone held sideways: leave room for the question */
-@media (max-width: 899px) and (max-height: 500px) {
-  .scene {
-    height: 92px;
-  }
-}
-
-@media (min-width: 701px) and (max-width: 899px) and (min-height: 800px) {
-  .scene {
-    height: 280px;
-  }
-}
-
 /* On a computer the street fills the window, behind the panel. The car stays in
    the part the panel leaves free. */
 @media (min-width: 900px) {
   .scene {
-    position: absolute;
     inset: 0;
     height: auto;
-    border-radius: 0;
-    background: none;
+    container-type: normal;
   }
 
   .whole {
     bottom: auto;
-    height: var(--plan-scene-height);
+    height: var(--whole-scene-height);
   }
 
-  .drawing {
-    width: calc(100% - var(--panel-space));
+  .view {
+    --unit: min(100cqw / 300, 100cqh / 132);
+    right: var(--panel-space);
+    container-type: size;
+  }
+
+  .world {
+    --to-center: calc((150 - var(--x)) * var(--unit)), calc((66 - var(--y)) * var(--unit));
+    inset: 0;
+    width: auto;
+    height: auto;
+    transform: scale(var(--zoom)) translate(var(--to-center));
+    transform-origin: 50% 50%;
   }
 }

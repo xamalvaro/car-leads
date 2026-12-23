@@ -2,12 +2,14 @@ import { detailProblems, type Details, type Problem } from "@/leads/newLead";
 
 /** What we ask, one screen each, to send a request to a dealer. */
 export type RequestStep =
+  | "timing"
   | "request"
   | "callTime"
   | "visitDay"
   | "visitTime"
   | "contactMethod"
   | "tradeIn"
+  | "downPayment"
   | "payment"
   | "incomeRange"
   | "incomeSource"
@@ -21,10 +23,12 @@ export function requestSteps(
   askIncome: boolean,
 ): RequestStep[] {
   return [
+    "timing",
     "request",
     ...(request === "visit" ? (["visitDay", "visitTime"] as const) : (["callTime"] as const)),
     "contactMethod",
     "tradeIn",
+    "downPayment",
     "payment",
     ...(askIncome ? (["incomeRange", "incomeSource"] as const) : []),
     ...(askIncome && incomeSource ? (["incomeTime"] as const) : []),

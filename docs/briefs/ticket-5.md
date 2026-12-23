@@ -6,7 +6,7 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 
 **Build**
 - Dealer's lead list and lead page as in SPEC, designed for a phone first. One tap to change a lead status, and to undo. Show the call or visit request near the top, and best time to call, trade-in, way to pay and the income answers only when the shopper gave them.
-- A **one-line summary** at the top of each lead, to read before calling (example in SPEC). Test that skipped answers and "I'm not sure" leave no gap or guess in it.
+- A **one-line summary** at the top of each lead, to read before calling (example in SPEC). Test that skipped answers leave no gap or guess in it.
 - "Bad lead" with a reason, and "Asked us to stop", which shows up for Alvaro.
 - **notify** module: an email with a link that opens the lead. Keep the shopper's details out of the email itself. In development, write emails to a log.
 

@@ -1,4 +1,3 @@
-import { UNSURE, type Amount } from "@/budgetPlan/budgetPlan";
 import { asSession } from "@/database/database";
 import type { Language } from "@/language/language";
 import type { NewLead } from "./newLead";
@@ -42,8 +41,7 @@ export async function createLead(
   consent: Consent,
   mobileConfirmed: boolean,
 ): Promise<boolean> {
-  const { answers, ad } = lead;
-  const dollars = (amount: Amount) => (amount === UNSURE ? null : amount);
+  const { ad } = lead;
   const row = {
     dealer_id: lead.dealerId,
     language,
@@ -63,12 +61,9 @@ export async function createLead(
     income_range: lead.incomeRange,
     income_source: lead.incomeSource,
     income_time: lead.incomeTime,
-    car_use: answers.carUse,
-    total: answers.total,
-    insurance: dollars(answers.insurance),
-    gas: dollars(answers.gas),
-    down_payment: dollars(answers.downPayment),
-    timing: answers.timing,
+    car_use: lead.carUse,
+    down_payment: lead.downPayment,
+    timing: lead.timing,
     ad_source: ad.source,
     ad_campaign: ad.campaign,
     ad_content: ad.content,

@@ -41,10 +41,10 @@ with made_up (dealer_id, status, language, name, mobile, email, zip_code, create
 ), saved as (
   insert into app.leads
     (dealer_id, status, language, name, mobile, email, zip_code, created_at,
-     car_use, total, insurance, gas, down_payment, timing, contact_method, request,
+     car_use, down_payment, timing, contact_method, request,
      visit_day, visit_time)
   select dealer_id::uuid, status, language, name, mobile, email, zip_code, created_at,
-    'family', 600, 150, null, 1000, 'thisMonth',
+    'family', 1000, 'thisMonth',
     case when mobile is null then 'email' else 'call' end,
     case when mobile is null then 'visit' else 'call' end,
     case when mobile is null then created_at::date + 2 end,

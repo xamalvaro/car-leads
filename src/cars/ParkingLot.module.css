@@ -1,14 +1,25 @@
+/* The wall of the lot, from one edge of the screen to the other */
 .lot {
   display: grid;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .skyline {
-  display: none;
+  height: 50px;
+  overflow: clip;
+}
+
+.skyline svg {
+  display: block;
+  width: 620px;
+  height: 100%;
+  margin-left: calc(50% - 310px);
   overflow: visible;
 }
 
 .question {
+  padding: 8px var(--page-padding);
+  background: var(--color-scene-wall-light);
   color: var(--color-text-on-wall);
   font-size: var(--font-size-question);
   font-weight: var(--font-weight-heading);
@@ -19,9 +30,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   position: relative;
+  padding: 0 var(--page-padding);
   border-bottom: var(--curb) solid var(--color-curb);
   background: var(--color-scene-wall-dark);
-  /* The ground beside and below the bays. A shadow never makes the page scroll. */
+  /* The ground below the bays. A shadow never makes the page scroll. */
   box-shadow: 0 0 0 200vmax var(--color-scene-ground);
   clip-path: inset(0 -100vw -200vmax);
 }
@@ -131,13 +143,19 @@
     position: absolute;
     bottom: 100%;
     z-index: -1;
-    display: block;
     width: 100%;
     height: var(--skyline);
+    overflow: visible;
+  }
+
+  .skyline svg {
+    width: 100%;
+    margin: 0;
   }
 
   .question {
     padding: 0 var(--window-edge);
+    background: none;
     font-size: min(1.75rem, 4vw);
   }
 

@@ -10,10 +10,10 @@ type Props = { title: string; language: Language; words: Words; children: ReactN
 /** A page to read, on the same sign in the same street as the questions. */
 export function StreetSign({ title, language, words, children }: Props) {
   return (
-    <main className={flow.flow} data-fills-window data-under-sky>
+    <main className={flow.flow} data-fills-window data-under-sky data-road-trip>
       <CarScene
         use="school"
-        answers={{}}
+        at="carUse"
         language={language}
         words={words}
         lookAt={null}

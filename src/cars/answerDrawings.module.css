@@ -23,18 +23,10 @@
   fill: var(--color-panel);
 }
 
-.atEnd {
-  text-anchor: end;
-}
-
 .paper,
 .tag {
   fill: var(--color-panel);
   stroke: var(--color-text);
-}
-
-.ink {
-  fill: var(--color-text);
 }
 
 .thinLine {
@@ -48,12 +40,6 @@
 
 .cardHead {
   fill: var(--color-action);
-}
-
-.tape {
-  fill: var(--color-curb);
-  stroke: var(--color-text);
-  stroke-width: 0.6;
 }
 
 .emptySpot {

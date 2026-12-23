@@ -12,9 +12,9 @@ export async function makeDealer(owner: Pool, name = "Test dealer", person = "pe
        spoken as (insert into app.dealer_languages select id, 'en' from dealer),
        person as (insert into app.users (email, role, dealer_id) select $1, 'dealer', id from dealer),
        lead as (insert into app.leads (dealer_id, language, name, mobile, zip_code,
-                  car_use, total, timing, contact_method, request)
+                  car_use, timing, contact_method, request)
                 select id, 'en', 'Test Shopper', '951-555-0100', $2,
-                  'family', 600, 'thisWeek', 'call', 'call' from dealer returning id),
+                  'family', 'thisWeek', 'call', 'call' from dealer returning id),
        consent as (insert into app.consent_records
                      (lead_id, wording, language, dealer_name, form_version)
                    select id, 'Made-up consent for ' || $3, 'en', $3, 'made-up' from lead)

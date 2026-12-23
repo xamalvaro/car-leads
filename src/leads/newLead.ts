@@ -1,13 +1,16 @@
-import type { Answers } from "@/budgetPlan/budgetPlan";
-import { isComplete, validAnswers } from "@/budgetPlan/questions";
+import { CAR_USES, type CarUse } from "@/cars/carUse";
 import type { Words } from "@/words/words";
 import { visitDays } from "./californiaDay";
 
+/** How soon the shopper needs a car. */
+export const TIMINGS = ["thisWeek", "thisMonth", "justLooking"] as const;
 export const REQUESTS = ["call", "visit"] as const;
 export const TIMES_OF_DAY = ["morning", "afternoon", "evening"] as const;
 export const CONTACT_METHODS = ["call", "text", "email"] as const;
 /** A car the shopper would trade in, and whether they still owe on it. */
 export const TRADE_INS = ["paidOff", "stillPaying", "none"] as const;
+/** Whole dollars the shopper could pay on the day they buy. The last one means "or more". */
+export const DOWN_PAYMENTS = [0, 500, 1000, 2000, 3000, 5000] as const;
 export const PAYMENTS = ["cash", "dealerFinancing", "ownBank", "notSure"] as const;
 /** Monthly income before tax. Each range is named after where it starts. */
 export const INCOME_RANGES = ["under2000", "from2000", "from3000", "from4000", "from6000"] as const;
@@ -16,10 +19,13 @@ export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
 export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
-export const FORM_VERSION = "2026-12-23";
+export const FORM_VERSION = "2026-12-23.2";
+
+export type Timing = (typeof TIMINGS)[number];
 
 /** What the shopper filled in. Nothing is chosen for them, so choices start empty. */
 export type Details = {
+  timing: Timing | null;
   request: (typeof REQUESTS)[number] | null;
   visitDay: string | null;
   visitTime: (typeof TIMES_OF_DAY)[number] | null;
@@ -31,6 +37,7 @@ export type Details = {
   email: string;
   wantedCar: string;
   tradeIn: (typeof TRADE_INS)[number] | null;
+  downPayment: (typeof DOWN_PAYMENTS)[number] | null;
   payment: (typeof PAYMENTS)[number] | null;
   // The income answers are null when not asked, not answered, or "I'd rather not say"
   incomeRange: (typeof INCOME_RANGES)[number] | null;
@@ -45,8 +52,9 @@ export type Ad = { source?: string; campaign?: string; content?: string };
 export type TypedRequest = {
   zipCode: string;
   dealerId: string;
+  /** What the car is for. */
+  carUse: CarUse;
   details: Details;
-  answers: Answers;
   ad: Ad;
   agreed: boolean;
   /** The words next to the consent box, as they were on the screen. */
@@ -61,7 +69,7 @@ export type Problem = keyof Words["contact"]["problems"];
 export type NewLead = {
   zipCode: string;
   dealerId: string;
-  answers: Answers;
+  carUse: CarUse;
   ad: Ad;
   name: string;
   contactMethod: (typeof CONTACT_METHODS)[number];
@@ -71,7 +79,17 @@ export type NewLead = {
   request: (typeof REQUESTS)[number];
   visitDay: string | null;
   visitTime: (typeof TIMES_OF_DAY)[number] | null;
-} & Pick<Details, "callTime" | "tradeIn" | "payment" | "incomeRange" | "incomeSource" | "incomeTime">;
+} & Pick<
+  Details,
+  | "timing"
+  | "callTime"
+  | "tradeIn"
+  | "downPayment"
+  | "payment"
+  | "incomeRange"
+  | "incomeSource"
+  | "incomeTime"
+>;
 
 /** Whether this request needs a mobile number, and whether it needs an email. */
 export function needs({ request, contactMethod }: Pick<Details, "request" | "contactMethod">) {
@@ -94,7 +112,7 @@ export function readMobile(typed: string): string | null {
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
-function oneOf<T extends string>(options: readonly T[], value: unknown): T | null {
+function oneOf<T extends string | number>(options: readonly T[], value: unknown): T | null {
   return options.find((option) => option === value) ?? null;
 }
 
@@ -147,9 +165,9 @@ export function checkNewLead(
   { askIncome, now }: { askIncome: boolean; now?: Date },
 ): { lead: NewLead; problems: [] } | { lead: null; problems: Problem[] } {
   const { details } = typed;
-  const answers = validAnswers(typed.answers);
+  const carUse = oneOf(CAR_USES, typed.carUse);
   // The form cannot send these, so there is nobody to explain it to.
-  if (!isComplete(answers) || !isZipCode(typed.zipCode)) throw new Error("Not from the form");
+  if (!carUse || !isZipCode(typed.zipCode)) throw new Error("Not from the form");
 
   const { request, contactMethod, visitDay, visitTime, name, mobile, email, wantedCar } =
     readDetails(details, now);
@@ -162,7 +180,7 @@ export function checkNewLead(
     lead: {
       zipCode: typed.zipCode,
       dealerId: text(typed.dealerId),
-      answers,
+      carUse,
       ad: {
         source: adText(typed.ad?.source),
         campaign: adText(typed.ad?.campaign),
@@ -176,8 +194,10 @@ export function checkNewLead(
       request,
       visitDay,
       visitTime,
+      timing: oneOf(TIMINGS, details.timing),
       callTime: request === "call" ? oneOf(TIMES_OF_DAY, details.callTime) : null,
       tradeIn: oneOf(TRADE_INS, details.tradeIn),
+      downPayment: oneOf(DOWN_PAYMENTS, details.downPayment),
       payment: oneOf(PAYMENTS, details.payment),
       incomeRange: askIncome ? oneOf(INCOME_RANGES, details.incomeRange) : null,
       incomeSource,

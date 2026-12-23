@@ -1,4 +1,4 @@
-import type { Timing } from "@/budgetPlan/budgetPlan";
+import type { Timing } from "@/leads/newLead";
 
 const DAY = 24 * 60 * 60 * 1000;
 const DAYS_LEFT: Record<Timing, number> = { thisWeek: 7, thisMonth: 30, justLooking: 0 };

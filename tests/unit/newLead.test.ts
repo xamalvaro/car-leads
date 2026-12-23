@@ -96,8 +96,15 @@ describe("checkNewLead", () => {
     expect(check({ tradeIn: "a boat" as never }).lead?.tradeIn).toBeNull();
   });
 
-  it("refuses answers and ZIP codes the form cannot send", () => {
-    expect(() => check({}, { answers: {} as never })).toThrow();
+  it("keeps how soon and a down payment, and needs neither", () => {
+    const answers = { timing: "thisMonth", downPayment: 0 } as const;
+    expect(check(answers).lead).toMatchObject(answers);
+    expect(check({}).lead).toMatchObject({ timing: null, downPayment: null });
+    expect(check({ downPayment: 750 as never }).lead?.downPayment).toBeNull();
+  });
+
+  it("refuses cars and ZIP codes the form cannot send", () => {
+    expect(() => check({}, { carUse: "racing" as never })).toThrow();
     expect(() => check({}, { zipCode: "9255" })).toThrow();
   });
 });

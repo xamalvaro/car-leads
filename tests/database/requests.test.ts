@@ -116,7 +116,7 @@ describe("a request", () => {
       dealerId,
       consentShown: consent("es"),
       ad: { source: "facebook", campaign: "x".repeat(300) },
-      details: { mobile, wantedCar: " Honda Civic ", callTime: "evening", tradeIn: "paidOff", payment: "dealerFinancing" },
+      details: { mobile, wantedCar: " Honda Civic ", callTime: "evening", tradeIn: "paidOff", timing: "thisWeek", downPayment: 1000, payment: "dealerFinancing" },
     });
     expect(await sendWithCode(typed, "es")).toEqual({ status: "saved" });
 
@@ -124,7 +124,7 @@ describe("a request", () => {
     expect(others).toEqual([]);
     expect(lead).toMatchObject({
       status: "new", language: "es", name: "Test Shopper", mobile, email: null, zip_code: zipCode,
-      car_use: "family", total: 600, insurance: 150, gas: null, down_payment: 0, timing: "thisWeek",
+      car_use: "family", down_payment: 1000, timing: "thisWeek",
       contact_method: "call", request: "call", wanted_car: "Honda Civic",
       call_time: "evening", trade_in: "paidOff", payment: "dealerFinancing", income_range: null, income_source: null, income_time: null,
       ad_source: "facebook", ad_campaign: "x".repeat(100), ad_content: null, mobile_confirmed: true, duplicate_mobile: false,
@@ -282,8 +282,8 @@ describe("the database", () => {
     await sendWithCode(typed);
     const [{ id }] = await leadsOf(typed.dealerId);
     const copy = `insert into app.leads
-      (dealer_id, language, name, mobile, zip_code, car_use, total, timing, contact_method, request)
-      select dealer_id, language, name, mobile, zip_code, car_use, total, timing, contact_method, request
+      (dealer_id, language, name, mobile, zip_code, car_use, timing, contact_method, request)
+      select dealer_id, language, name, mobile, zip_code, car_use, timing, contact_method, request
       from app.leads where id = $1`;
     await expect(owner.query(copy, [id])).rejects.toThrow("leads_have_consent");
     await expect(

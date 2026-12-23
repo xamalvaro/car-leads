@@ -1,0 +1,103 @@
+/* Not passed on to everything inside, which would all be styled again at each step */
+@property --stop {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --trip {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.trip,
+.sunset,
+.sky,
+.road {
+  position: absolute;
+  inset: 0;
+}
+
+.trip {
+  overflow: hidden;
+  background: linear-gradient(
+    var(--color-sky-high),
+    var(--color-sky-middle) 60%,
+    var(--color-sky-low)
+  );
+}
+
+/* The day ends at the car lot */
+.sunset {
+  background: linear-gradient(
+    var(--color-sunset-high),
+    var(--color-sunset-middle) 60%,
+    var(--color-sunset-low)
+  );
+  opacity: 0;
+  transition: opacity var(--motion-camera);
+}
+
+.on {
+  opacity: var(--day-only);
+}
+
+.sky,
+.road {
+  transition: transform var(--motion-drive) cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+/* Far away, so it hardly moves. The sun is low by the end of the day. */
+.sky {
+  transform: translate(calc(var(--trip) * -12 * var(--unit)), calc(var(--trip) * 34 * var(--unit)));
+}
+
+.road {
+  transform: translateX(calc(var(--stop) * -400 * var(--unit)));
+}
+
+.layer {
+  position: absolute;
+  bottom: calc(var(--below-curb) * var(--unit));
+  left: calc(50% - 150 * var(--unit));
+  display: block;
+  width: calc(300 * var(--unit));
+  height: calc(250 * var(--unit));
+  overflow: visible;
+}
+
+.day {
+  opacity: var(--day-only);
+}
+
+.night {
+  opacity: var(--night-only);
+}
+
+.palm {
+  fill: none;
+  stroke: var(--color-scene-palms);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.waves {
+  fill: none;
+  stroke: var(--color-panel);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.sign {
+  font-weight: var(--font-weight-heading);
+  text-anchor: middle;
+}
+
+/* A computer has room for the whole street instead */
+@media (min-width: 900px) {
+  .trip {
+    display: none;
+  }
+}
