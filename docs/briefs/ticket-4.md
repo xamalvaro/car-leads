@@ -25,6 +25,6 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 - A visit request without a day and time of day, or with a day outside the next seven, is refused with a clear message in both languages.
 - With phone confirmation on, a wrong, old or missing code cannot create a lead, even by calling the server directly. Too many code requests are refused. A shopper who gives only an email is not asked for a code.
 
-**Do not**: build phone confirmation by text or the stronger reason to share details (both still open, see SPEC), use real personal data, spend money, send messages to real people, or open the site to the public.
+**Do not**: build the stronger reason to share details (still open, see SPEC), use real personal data, spend money, send messages to real people, or open the site to the public.
 
 **Done when**: checks pass, and the pull request has evidence, merge danger and "After merging, you need to". Add only your own dated entry to PROGRESS.md.
