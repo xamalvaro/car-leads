@@ -259,6 +259,9 @@
     top: 0;
     gap: 24px;
     min-height: calc(100vh - var(--header-height));
+    /* Scrolls by itself when the graphs are taller than a small laptop */
+    max-height: 100vh;
+    overflow-y: auto;
     /* The bars have 10px of their own, so their text lines up with the header. */
     padding: 20px 14px 20px calc(var(--window-edge) - 10px);
   }
