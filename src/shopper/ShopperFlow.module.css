@@ -1,0 +1,81 @@
+.flow {
+  margin-top: 8px;
+}
+
+.panel {
+  --color-focus: var(--color-text);
+  padding: 14px 18px 24px;
+  border-top: 12px solid var(--color-curb);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--color-panel);
+  color: var(--color-text);
+  animation: rise var(--motion-panel) ease-out;
+}
+
+/* A double tap on one screen must not also answer the next one */
+.panel > * {
+  animation: ignore-taps 300ms;
+}
+
+@keyframes ignore-taps {
+  from,
+  99% {
+    pointer-events: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(26px);
+    opacity: 0.2;
+  }
+}
+
+/* On a computer the panel is a sign standing in the street */
+@media (min-width: 900px) {
+  .flow {
+    --panel-width: clamp(400px, 34vw, 600px);
+    --panel-space: calc(var(--panel-width) + var(--window-edge));
+    --plan-scene-height: calc(max(560px, 74vh) + var(--header-height));
+    position: relative;
+    display: grid;
+    /* The street goes on behind the header */
+    margin-top: calc(-1 * var(--header-height));
+    padding-top: var(--header-height);
+    background: linear-gradient(
+      transparent 400px,
+      var(--color-scene-ground) 400px
+    );
+    overflow: hidden;
+  }
+
+  .panel {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    justify-self: end;
+    width: var(--panel-width);
+    margin: 12px var(--window-edge) clamp(16px, 5vh, 48px) 0;
+    padding: clamp(16px, 3vh, 28px) 32px;
+    border-radius: var(--radius);
+  }
+
+  .panel:not(.plan)::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 18px;
+    height: 100vh;
+    background: var(--color-car-hubcap);
+  }
+
+  .plan {
+    align-self: stretch;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}

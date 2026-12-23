@@ -21,7 +21,10 @@ body {
 h1,
 h2,
 p,
-ul {
+ul,
+ol,
+dl,
+dd {
   margin: 0;
   padding: 0;
 }
@@ -35,13 +38,22 @@ ul {
   list-style: none;
 }
 
-button {
+button,
+input {
   font: inherit;
   color: inherit;
+}
+
+button {
   cursor: pointer;
 }
 
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
+}
+
+/* Headings take focus when the screen changes, so screen readers read them */
+[tabindex="-1"]:focus-visible {
+  outline: none;
 }

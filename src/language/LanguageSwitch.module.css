@@ -8,9 +8,9 @@
   place-items: center;
   min-width: 46px;
   min-height: var(--tap-target);
-  border: var(--border) solid var(--color-text-on-asphalt);
+  border: var(--border) solid var(--color-on-page);
   border-radius: var(--radius);
-  color: inherit;
+  color: var(--color-on-page);
   font-weight: var(--font-weight-button);
   text-decoration: none;
 }
@@ -22,7 +22,7 @@
 }
 
 .link:focus-visible {
-  outline-color: var(--color-text-on-asphalt);
+  outline-color: var(--color-on-page);
 }
 
 @media (forced-colors: active) {

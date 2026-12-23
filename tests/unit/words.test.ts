@@ -31,4 +31,17 @@ describe("words", () => {
       .map(([path]) => path);
     expect(untranslated).toEqual(sameInBoth);
   });
+
+  it("has the same {gaps} in both languages", () => {
+    const gaps = (words: unknown) =>
+      phrases(words).map(([path, phrase]) => [path, (phrase.match(/\{\w+\}/g) ?? []).sort()]);
+    expect(gaps(es)).toEqual(gaps(en));
+  });
+
+  it("calls insurance seguranza in Spanish", () => {
+    const wrong = phrases(es)
+      .map(([, phrase]) => phrase.replace("Seguro Social", ""))
+      .filter((phrase) => /\bseguros?\b/i.test(phrase));
+    expect(wrong).toEqual([]);
+  });
 });
