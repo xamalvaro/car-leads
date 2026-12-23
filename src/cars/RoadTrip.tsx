@@ -9,6 +9,7 @@ const PLACE_OF: Record<Step, Place> = {
   carUse: "home",
   zipCode: "home",
   timing: "beach",
+  priceRange: "beach",
   request: "diner",
   callTime: "park",
   visitDay: "park",

@@ -28,7 +28,7 @@ export async function makeDealer(name = "Test dealer", person = "person") {
   await people().doc(email).set({ role: "dealer", dealerId, createdAt });
   const { id: leadId } = await leadsOf(dealers().doc(dealerId)).add({
     language: "en", status: "new", name: "Test Shopper", mobile: "951-555-0100", email: null,
-    zipCode: "92553", carUse: "family", timing: "thisWeek", contactMethod: "call", request: "call",
+    zipCode: "92553", carUse: "family", timing: "thisWeek", priceRange: null, contactMethod: "call", request: "call",
     visitDay: null, visitTime: null, callTime: null, wantedCar: null, tradeIn: null,
     downPayment: null, payment: null, incomeRange: null, incomeSource: null, incomeTime: null,
     ad: { source: null, campaign: null, content: null },

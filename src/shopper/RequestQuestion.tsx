@@ -8,6 +8,7 @@ import {
   INCOME_SOURCES,
   INCOME_TIMES,
   PAYMENTS,
+  PRICE_RANGES,
   REQUESTS,
   TIMES_OF_DAY,
   TIMINGS,
@@ -113,6 +114,8 @@ function choicesFor(
   switch (step) {
     case "timing":
       return TIMINGS.map((value) => [value, words.timings[value]]);
+    case "priceRange":
+      return PRICE_RANGES.map((value) => [value, words.priceRanges[value]]);
     case "request":
       return REQUESTS.map((value) => [value, words.requests[value]]);
     case "visitDay":

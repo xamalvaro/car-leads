@@ -14,6 +14,7 @@ import {
   PaymentSign,
   PaySlip,
   Phone,
+  PriceTag,
   StreetClock,
   TradeInCar,
 } from "./requestDrawings";
@@ -106,6 +107,11 @@ export function CarScene({
     switch (stop) {
       case "timing":
         return calendar();
+      case "priceRange":
+        return {
+          key: "price",
+          drawing: <PriceTag priceRange={details.priceRange} words={words} />,
+        };
       case "request":
         return details.request === "visit" ? calendar(null) : phone(details.request);
       case "visitDay":

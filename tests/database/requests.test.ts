@@ -100,7 +100,7 @@ describe("a request", () => {
       dealerId,
       consentShown: consent("es"),
       ad: { source: "facebook", campaign: "x".repeat(300) },
-      details: { mobile, wantedCar: " Honda Civic ", callTime: "evening", tradeIn: "paidOff", timing: "thisWeek", downPayment: 1000, payment: "dealerFinancing" },
+      details: { mobile, wantedCar: " Honda Civic ", callTime: "evening", tradeIn: "paidOff", timing: "thisWeek", priceRange: "from10000", downPayment: 1000, payment: "dealerFinancing" },
     });
     expect(await sendWithCode(typed, "es")).toEqual({ status: "saved" });
 
@@ -108,7 +108,7 @@ describe("a request", () => {
     expect(others).toEqual([]);
     expect(lead).toMatchObject({
       status: "new", language: "es", name: "Test Shopper", mobile, email: null, zipCode,
-      carUse: "family", downPayment: 1000, timing: "thisWeek",
+      carUse: "family", downPayment: 1000, timing: "thisWeek", priceRange: "from10000",
       contactMethod: "call", request: "call", wantedCar: "Honda Civic",
       callTime: "evening", tradeIn: "paidOff", payment: "dealerFinancing", incomeRange: null, incomeSource: null, incomeTime: null,
       ad: { source: "facebook", campaign: "x".repeat(100), content: null }, mobileConfirmed: true, duplicateMobile: false,

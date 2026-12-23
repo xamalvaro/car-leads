@@ -38,6 +38,7 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 - Tapped car flies in: 520ms. Leaving after the request is sent: 1.6s. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
 - One thing stands beside the car for each question, like something seen at a dealership (Alvaro's picks, 2026-12-22):
   - How soon: this month's calendar. The days they have left turn yellow.
+  - Price range: a yellow price tag on a stand, with the range they pick.
   - Down payment: cash on the curb, one bundle for every $500, up to six.
   - Call or visit: a phone that rings, or the calendar, which then marks the day picked.
   - Time of day: a street clock. Contact method: the phone shows a call, a text or an email.

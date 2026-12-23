@@ -77,8 +77,9 @@ export const es: Words = {
   },
   nightView: "Vista de noche",
   landing: {
-    headline: "Te conectamos con un concesionario cerca de ti",
-    intro: "Dinos qué necesitas con unos toques. Te contactan como tú elijas.",
+    headline: "Recibe hasta 3 autos a tu medida, con el precio por escrito",
+    intro:
+      "Dinos qué necesitas. Un concesionario cerca de ti te manda tus opciones antes de que vayas. Impuestos y cargos del gobierno aparte.",
     promises: {
       noSocialSecurity: "Sin número de Seguro Social",
       noCreditCheck: "Sin revisión de crédito",
@@ -96,6 +97,7 @@ export const es: Words = {
   onTheCar: {
     signs: { coffee: "CAFÉ", mail: "CORREO", gas: "GASOLINA" },
     noRush: "Sin prisa",
+    myPrice: "MI PRECIO",
     myTradeIn: "MI AUTO A CUENTA",
     tradeIns: { paidOff: "Ya pagado", stillPaying: "Todavía lo debo" },
     myIncome: "MIS INGRESOS",
@@ -116,6 +118,7 @@ export const es: Words = {
   contact: {
     title: "¿Enviamos tu solicitud?",
     next: {
+      offer: "Te mandan hasta 3 autos a tu medida, con el precio por escrito.",
       only: "Solo un concesionario cerca de ti recibe tus datos.",
       start: "Empiezan por el medio que elijas.",
       stop: "Puedes pedirles que paren en cualquier momento.",
@@ -124,6 +127,10 @@ export const es: Words = {
       timing: {
         title: "¿Qué tan pronto necesitas un auto?",
         help: "Opcional. Les ayuda a prepararse para ti.",
+      },
+      priceRange: {
+        title: "¿Qué rango de precio tienes en mente?",
+        help: "Opcional. Les ayuda a elegir autos a tu medida.",
       },
       request: {
         title: "¿Prefieres una llamada o una visita?",
@@ -167,6 +174,13 @@ export const es: Words = {
       thisWeek: "Esta semana",
       thisMonth: "Este mes",
       justLooking: "Sin prisa, solo estoy viendo",
+    },
+    priceRanges: {
+      under10000: "Menos de $10,000",
+      from10000: "$10,000 a $14,999",
+      from15000: "$15,000 a $19,999",
+      from20000: "$20,000 a $29,999",
+      from30000: "$30,000 o más",
     },
     noDownPayment: "Nada todavía",
     orMore: "{amount} o más",

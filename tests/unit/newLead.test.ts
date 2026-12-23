@@ -103,6 +103,12 @@ describe("checkNewLead", () => {
     expect(check({ downPayment: 750 as never }).lead?.downPayment).toBeNull();
   });
 
+  it("keeps a price range, and does not need one", () => {
+    expect(check({ priceRange: "from15000" }).lead?.priceRange).toBe("from15000");
+    expect(check({}).lead?.priceRange).toBeNull();
+    expect(check({ priceRange: "$17,500" as never }).lead?.priceRange).toBeNull();
+  });
+
   it("refuses cars and ZIP codes the form cannot send", () => {
     expect(() => check({}, { carUse: "racing" as never })).toThrow();
     expect(() => check({}, { zipCode: "9255" })).toThrow();

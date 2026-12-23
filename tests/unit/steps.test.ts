@@ -47,7 +47,7 @@ describe("the steps of a request", () => {
   it("asks for a day only for a visit, and about income only while that is on", () => {
     const call = requestSteps({ request: "call", incomeSource: "job" }, false);
     expect(call).toEqual([
-      "timing", "request", "callTime", "contactMethod", "tradeIn", "downPayment", "payment",
+      "timing", "priceRange", "request", "callTime", "contactMethod", "tradeIn", "downPayment", "payment",
       "details", "send",
     ]);
     const visit = requestSteps({ request: "visit", incomeSource: null }, true);

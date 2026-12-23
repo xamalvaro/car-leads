@@ -8,6 +8,7 @@
 - Waiting on, before launch: GM's yes, lawyer, brand name, ad spend OK
 
 ## Decisions
+- What shoppers get: up to 3 cars that fit, with the price in writing, before a visit (Alvaro, 2026-12-23). The dealership picks and sends them. Not to go live before the GM agrees and a lawyer has checked it
 - Backend on Firebase (Alvaro, 2026-12-23): adr/0005, which replaces adr/0004
 - Look: interactive Parking lot (Alvaro, 2026-12-22): adr/0003, design-system.md
 - SPEC.md approved, start building (Alvaro, 2026-12-22)
@@ -38,6 +39,13 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-23: The "up to 3 cars that fit" offer
+- Asked by Alvaro. The first page leads with the offer, and the last screen before sending repeats it. One new question, the price range, comes after how soon, is optional and is saved on the lead as `priceRange`
+- Claude's choices, easy to change: the wording, the five ranges, the place of the question, and "Taxes and government fees are extra" on the first page
+- Not changed: the consent wording, "About us", and the confirmation, which still only says that the request was received
+- Notes for ticket 5: the lead list does not show the price range yet
+- Merge danger: easy to undo. The site must not open to the public with this promise before the GM and a lawyer have agreed (SPEC, "Before real shoppers see it")
+- Not checked: a real phone, screen readers, Spanish by a fluent speaker
 ### 2026-12-23: Backend moved to Firebase
 - Asked by Alvaro. Dealers, people, leads, consent records, sign-in links, sessions and the spam limits are now in Firestore instead of Postgres. The screens did not change
 - Not set up yet: the Firebase project itself, and hosting. The steps are in the README, "Setting up Firebase"

@@ -54,7 +54,7 @@ export async function addMadeUpData(host: string, project: string) {
     const visitDay = new Date(now - ago + 2 * DAY).toISOString().slice(0, 10);
     batch.create(lead, {
       status, language, name, mobile, email, zipCode, createdAt: cameIn,
-      carUse: "family", downPayment: 1000, timing: "thisMonth",
+      carUse: "family", downPayment: 1000, timing: "thisMonth", priceRange: "from10000",
       contactMethod: mobile ? "call" : "email", request: mobile ? "call" : "visit",
       visitDay: mobile ? null : visitDay, visitTime: mobile ? null : "morning",
       callTime: null, tradeIn: null, payment: null, wantedCar: null,

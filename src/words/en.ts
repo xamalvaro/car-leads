@@ -75,8 +75,9 @@ export const en = {
   },
   nightView: "Night view",
   landing: {
-    headline: "We connect you with one dealership near you",
-    intro: "Tell us what you need in a few taps. They contact you the way you choose.",
+    headline: "Get up to 3 cars that fit, with the price in writing",
+    intro:
+      "Tell us what you need. One dealership near you sends your options before you drive over. Taxes and government fees are extra.",
     promises: {
       noSocialSecurity: "No Social Security number",
       noCreditCheck: "No credit check",
@@ -94,6 +95,7 @@ export const en = {
   onTheCar: {
     signs: { coffee: "COFFEE", mail: "MAIL", gas: "GAS" },
     noRush: "No rush",
+    myPrice: "MY PRICE",
     myTradeIn: "MY TRADE-IN",
     tradeIns: { paidOff: "Paid off", stillPaying: "Still paying" },
     myIncome: "MY INCOME",
@@ -114,12 +116,17 @@ export const en = {
   contact: {
     title: "Ready to send your request?",
     next: {
+      offer: "They send you up to 3 cars that fit, with the price in writing.",
       only: "Only one dealership near you gets your details.",
       start: "They start with the way you choose.",
       stop: "You can ask them to stop at any time.",
     },
     steps: {
       timing: { title: "How soon do you need a car?", help: "Optional. It helps them get ready for you." },
+      priceRange: {
+        title: "What price range do you have in mind?",
+        help: "Optional. It helps them pick cars that fit.",
+      },
       request: {
         title: "Would you like a call or a visit?",
         help: "We send your request to one dealership near you.",
@@ -156,6 +163,13 @@ export const en = {
       thisWeek: "This week",
       thisMonth: "This month",
       justLooking: "No rush, just looking",
+    },
+    priceRanges: {
+      under10000: "Less than $10,000",
+      from10000: "$10,000 to $14,999",
+      from15000: "$15,000 to $19,999",
+      from20000: "$20,000 to $29,999",
+      from30000: "$30,000 or more",
     },
     noDownPayment: "Nothing yet",
     orMore: "{amount} or more",

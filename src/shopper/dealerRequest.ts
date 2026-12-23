@@ -25,6 +25,7 @@ const NOTHING: DealerRequest = {
   found: null,
   details: {
     timing: null,
+    priceRange: null,
     request: null,
     visitDay: null,
     visitTime: null,

@@ -4,6 +4,8 @@ import { visitDays } from "./californiaDay";
 
 /** How soon the shopper needs a car. */
 export const TIMINGS = ["thisWeek", "thisMonth", "justLooking"] as const;
+/** The price the shopper has in mind. A hint for the dealer, who picks the cars. */
+export const PRICE_RANGES = ["under10000", "from10000", "from15000", "from20000", "from30000"] as const;
 export const REQUESTS = ["call", "visit"] as const;
 export const TIMES_OF_DAY = ["morning", "afternoon", "evening"] as const;
 export const CONTACT_METHODS = ["call", "text", "email"] as const;
@@ -19,13 +21,14 @@ export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
 export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
-export const FORM_VERSION = "2026-12-23.2";
+export const FORM_VERSION = "2026-12-23.3";
 
 export type Timing = (typeof TIMINGS)[number];
 
 /** What the shopper filled in. Nothing is chosen for them, so choices start empty. */
 export type Details = {
   timing: Timing | null;
+  priceRange: (typeof PRICE_RANGES)[number] | null;
   request: (typeof REQUESTS)[number] | null;
   visitDay: string | null;
   visitTime: (typeof TIMES_OF_DAY)[number] | null;
@@ -82,6 +85,7 @@ export type NewLead = {
 } & Pick<
   Details,
   | "timing"
+  | "priceRange"
   | "callTime"
   | "tradeIn"
   | "downPayment"
@@ -195,6 +199,7 @@ export function checkNewLead(
       visitDay,
       visitTime,
       timing: oneOf(TIMINGS, details.timing),
+      priceRange: oneOf(PRICE_RANGES, details.priceRange),
       callTime: request === "call" ? oneOf(TIMES_OF_DAY, details.callTime) : null,
       tradeIn: oneOf(TRADE_INS, details.tradeIn),
       downPayment: oneOf(DOWN_PAYMENTS, details.downPayment),

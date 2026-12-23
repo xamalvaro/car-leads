@@ -3,6 +3,7 @@ import { detailProblems, type Details, type Problem } from "@/leads/newLead";
 /** What we ask, one screen each, to send a request to a dealer. */
 export type RequestStep =
   | "timing"
+  | "priceRange"
   | "request"
   | "callTime"
   | "visitDay"
@@ -24,6 +25,7 @@ export function requestSteps(
 ): RequestStep[] {
   return [
     "timing",
+    "priceRange",
     "request",
     ...(request === "visit" ? (["visitDay", "visitTime"] as const) : (["callTime"] as const)),
     "contactMethod",

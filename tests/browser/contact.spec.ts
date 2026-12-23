@@ -26,6 +26,7 @@ for (const language of LANGUAGES) {
     await openRequest(page, language, zipCode);
     await tapThrough(page, words, [
       ["timing", contact.timings.thisWeek],
+      ["priceRange", contact.priceRanges.from15000],
       ["request", contact.requests.call],
       ["callTime", contact.timesOfDay.evening],
       ["contactMethod", contact.contactMethods.text],
@@ -66,6 +67,7 @@ for (const language of LANGUAGES) {
     const box = page.getByRole("checkbox");
     await expect(box).not.toBeChecked();
     await expect(box).toHaveAccessibleName(contact.consent);
+    await expect(page.getByText(contact.next.offer)).toBeVisible();
     for (const name of names) await expect(page.getByText(name)).toHaveCount(0);
     await button(page, contact.send).click();
     await expect(page.getByText(consent)).toBeVisible();
@@ -102,7 +104,7 @@ for (const language of LANGUAGES) {
     expect(await savedLeads(ids[0])).toMatchObject([
       {
         language, mobile, request: "call", callTime: "evening", contactMethod: "text",
-        tradeIn: null, payment: "cash", carUse: "family", timing: "thisWeek", downPayment: 1000,
+        tradeIn: null, payment: "cash", carUse: "family", timing: "thisWeek", priceRange: "from15000", downPayment: 1000,
         ad: { source: "ad" }, consent: { wording: contact.consent },
       },
     ]);
@@ -120,6 +122,8 @@ for (const language of LANGUAGES) {
   test(`a shopper asks for a visit by email in ${language}`, async ({ page }) => {
     const { zipCode, ids } = await twoDealers();
     await openRequest(page, language, zipCode);
+    await button(page, contact.skip).click();
+    await expect(heading(page)).toHaveText(contact.steps.priceRange.title);
     await button(page, contact.skip).click();
     await button(page, contact.requests.visit).click();
     await expect(heading(page)).toHaveText(contact.steps.visitDay.title);
@@ -162,7 +166,7 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(sent.title);
     await expect(page.getByText(sent.visit)).toBeVisible();
     expect(await savedLeads(ids[0])).toMatchObject([
-      { email: address, mobile: null, timing: null, downPayment: null, visitDay: visitDays()[6], visitTime: "evening" },
+      { email: address, mobile: null, timing: null, priceRange: null, downPayment: null, visitDay: visitDays()[6], visitTime: "evening" },
     ]);
   });
 
@@ -188,6 +192,7 @@ for (const language of LANGUAGES) {
     await openRequest(page, language, zipCode, INCOME_SITE);
     await tapThrough(page, words, [
       ["timing", contact.timings.thisWeek],
+      ["priceRange", contact.priceRanges.from30000],
       ["request", contact.requests.call],
       ["callTime", contact.skip],
       ["contactMethod", contact.contactMethods.call],
@@ -258,6 +263,7 @@ test.describe(() => {
     await openRequest(page, "en", zipCode);
     await tapThrough(page, wordsFor("en"), [
       ["timing", contact.timings.thisWeek],
+      ["priceRange", contact.skip],
       ["request", contact.requests.call],
       ["callTime", contact.skip],
       ["contactMethod", contact.contactMethods.text],
