@@ -1,0 +1,28 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  min-height: var(--tap-target);
+  padding: 0;
+  border: var(--border) solid var(--color-on-page);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-on-page);
+}
+
+.button svg {
+  grid-area: 1 / 1;
+  width: 24px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.moon {
+  opacity: var(--day-only);
+}
+
+.sun {
+  opacity: var(--night-only);
+}

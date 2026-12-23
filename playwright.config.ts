@@ -3,6 +3,7 @@ import { PORTS, siteAddress } from "./database/addresses.mts";
 import { SERVER_LOG } from "./tests/browser/serverLog";
 
 const PORT = 3100;
+const phone = { hasTouch: true, isMobile: true };
 
 // Runs against the real build: run `npm run build` first.
 export default defineConfig({
@@ -15,11 +16,11 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    {
-      name: "phone",
-      use: { viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true },
-    },
-    { name: "computer", use: { viewport: { width: 1280, height: 800 } } },
+    { name: "small phone", use: { ...phone, viewport: { width: 320, height: 640 } } },
+    { name: "phone", use: { ...phone, viewport: { width: 390, height: 664 } } },
+    { name: "tablet", use: { ...phone, viewport: { width: 768, height: 1024 } } },
+    { name: "small laptop", use: { viewport: { width: 1024, height: 700 } } },
+    { name: "computer", use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: [
     {

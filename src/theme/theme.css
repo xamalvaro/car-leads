@@ -1,11 +1,26 @@
 /* Every color, type and motion value. Source: docs/design-system.md */
 :root {
   --color-asphalt: #4a515c;
-  --color-bay-hover: #5a626f;
-  --color-bay-selected: #626b78;
-  --color-scene-wall-light: #6f7986;
-  --color-scene-wall-dark: #626c79;
-  --color-scene-ground: #3b424c;
+  --color-bay-hover: #ffffff26;
+  --color-bay-selected: #ffffff33;
+  --color-bay-ring: #1d2b45;
+  --color-sky-high: #5cc0f2;
+  --color-sky-middle: #a9e0fb;
+  --color-sky-low: #dff4fd;
+  --color-text-on-sky: #1d2b45;
+  --color-tick-on-sky: #0b7a5c;
+  --color-text-on-wall: #1d2b45;
+  --color-scene-wall-light: #fdf0da;
+  --color-scene-wall-dark: #f3cfa4;
+  --color-scene-ground: #59606b;
+  --color-scene-far-hills: #8fb98a;
+  --color-scene-near-hills: #e0b659;
+  --color-scene-palms: #3f7d4f;
+  --color-scene-sun: #ffd338;
+  --color-scene-moon: #fdf3cf;
+  --color-scene-bulb: #ffe7a3;
+  --color-scene-bulb-glow: #ffd87a;
+  --color-scene-wire: #0f1238;
   --color-panel: #ffffff;
   --color-painted-line: #ffffff;
   --color-text: #262b33;
@@ -19,6 +34,10 @@
   --color-tag-reached: #cfe3f7;
   --color-tag-came-in: #c9ecdf;
   --color-tag-paused: #e4e7eb;
+  --color-choice: #f1f3f5;
+  --color-choice-border: #7d8794;
+  --color-line: #c4cad2;
+  --color-progress-track: #dfe3e8;
 
   --color-car-family: #e2553d;
   --color-car-family-dark: #9c2f1d;
@@ -33,6 +52,7 @@
   --color-car-tire: #14161f;
   --color-car-hubcap: #d5d9e2;
   --color-car-shadow: #0003;
+  --color-car-crease: #0005;
 
   /* rem, so text follows the shopper's own text size setting. The vw caps keep
      long Spanish words on a small phone's screen when that setting is large. */
@@ -43,12 +63,20 @@
   --font-size-question: 1.3125rem;
   --font-size-bay: min(1.375rem, 3.5vw);
   --font-size-bay-phone: min(1.125rem, 7vw);
+  --font-size-column-count: min(1rem, max(16px, 1.9vw));
   --font-size-count: min(2.25rem, 10vw);
   --font-size-claim: clamp(2rem, 3.8vw, 4.25rem);
+  --font-size-choice: min(1.1875rem, 7vw);
+  --font-size-card: min(1.25rem, 10vw);
   --font-size-headline: clamp(min(1.75rem, 10vw), 4vw, 2.625rem);
+  --font-size-billboard: clamp(2.625rem, min(5.2vw, 9.5vh), 6rem);
   --font-weight-body: 400;
   --font-weight-button: 700;
   --font-weight-heading: 800;
+
+  /* Opacity of what shows only by day or only by night */
+  --day-only: 1;
+  --night-only: 0;
 
   --radius: 6px;
   --border: 2px;
@@ -61,6 +89,27 @@
   --motion-car-fly: 520ms;
   --motion-camera: 750ms;
   --motion-answer: 620ms;
+  --motion-panel: 350ms;
+}
+
+/* Set by src/daylight, from the device's dark mode or the shopper's choice */
+:root[data-daylight="night"] {
+  --color-asphalt: #171c48;
+  --color-bay-ring: #ffd338;
+  --color-sky-high: #0f1440;
+  --color-sky-middle: #2a2a78;
+  --color-sky-low: #5a44a8;
+  --color-text-on-sky: #ffffff;
+  --color-tick-on-sky: #ffd338;
+  --color-text-on-wall: #ffffff;
+  --color-scene-wall-light: #3a4aa3;
+  --color-scene-wall-dark: #2f3d8d;
+  --color-scene-ground: #171c48;
+  --color-scene-far-hills: #2b2f7a;
+  --color-scene-near-hills: #232766;
+  --color-scene-palms: #0f1238;
+  --night-only: 1;
+  --day-only: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -69,5 +118,6 @@
     --motion-car-fly: 0ms;
     --motion-camera: 0ms;
     --motion-answer: 0ms;
+    --motion-panel: 0ms;
   }
 }

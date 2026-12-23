@@ -4,15 +4,29 @@ Reference build, in the project files: mockups/looks/lot2.html (made by mk3.py, 
 ## Colors
 | Role | Value |
 |---|---|
-| Asphalt, page background | #4a515c |
-| Scene wall, light and dark | #6f7986, #626c79 |
-| Scene ground | #3b424c |
+| Asphalt, background of pages without a sky | #4a515c, at night #171c48 |
 | Panel, painted lines | #ffffff |
 | Text on white | #262b33 |
 | Curb yellow: selected answers, language switch, panel edge | #ffd338 |
 | Green: main buttons, progress, plan number | #0b7a5c |
 | Error text | #b3001b |
 | Family, work, school, errands car | #e2553d, #3f8fd9, #ffd338, #35b48e |
+
+### Day and night
+Sunny day and Lights at night (Alvaro, 2026-12-22). The page starts with the device's light or dark setting, and a button in the header switches it. The choice is remembered on that device.
+
+| Role | Day | Night |
+|---|---|---|
+| Sky, top to bottom | #5cc0f2, #a9e0fb, #dff4fd | #0f1440, #2a2a78, #5a44a8 |
+| Text on the sky and the wall | #1d2b45 | #ffffff |
+| Check marks on the sky | #0b7a5c | #ffd338 |
+| Wall, light and dark | #fdf0da, #f3cfa4 | #3a4aa3, #2f3d8d |
+| Ground | #59606b | #171c48 |
+| Hills, far and near, and palms | #8fb98a, #e0b659, #3f7d4f | #2b2f7a, #232766, #0f1238 |
+| Only by day or by night | Sun #ffd338 | Moon and stars #fdf3cf, string lights #ffe7a3 |
+
+- Panels stay white at night. Cars keep their colors.
+- A page gets the sky by putting `data-under-sky` on its `main`. Other pages stay on asphalt.
 
 ## Type
 Rubik. Headings 800, buttons 700, body 400 at 17px. Smallest text 16px, except amounts drawn on the car.
@@ -28,7 +42,11 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 
 ## Layout
 - Under 900px: scene above the questions, 158px high (132px on the plan, 92px on the contact form).
-- 900px and up: scene on the left and stays in view, questions on the right.
+- 900px and up: the parking lot fills the whole window, with no empty margins (Alvaro, 2026-12-22).
+  - Landing page: the headline stands above the lot, with hills and palm trees behind its wall. The four cars park along the curb.
+  - Questions: the street fills the window. The question is a white sign on a post at the right, and the camera centers on the space left of it.
+  - Plan: the car with every answer on it, the result beside it, and the advice in columns across the full width below.
+- Side margin on a computer: `--window-edge`, 24 to 96px.
 - Works from 320px wide. Buttons at least 44px high.
 
 ## Dealer and admin screens: "Front office"
@@ -41,4 +59,4 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 - Signed-out screens: a parked car on one side, the form on the other.
 
 ## Still open
-Night version, brand name, Spanish checked by a fluent speaker, speed on a real phone.
+Brand name, Spanish checked by a fluent speaker, speed on a real phone.

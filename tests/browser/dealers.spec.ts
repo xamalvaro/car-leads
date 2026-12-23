@@ -16,7 +16,10 @@ async function expectGoodLayout(page: Page) {
   // Moving between pages leaves no title for a moment.
   await expect(page).toHaveTitle(/./);
   expect(await layoutProblems(page)).toEqual([]);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  for (const daylight of ["day", "night"]) {
+    await page.evaluate((now) => (document.documentElement.dataset.daylight = now), daylight);
+    expect((await new AxeBuilder({ page }).analyze()).violations, daylight).toEqual([]);
+  }
   // Between the phone and computer layouts, and on a large screen.
   const screen = page.viewportSize()!;
   for (const width of [768, 900, 1100, 1920]) {
@@ -130,7 +133,8 @@ for (const language of LANGUAGES) {
   });
 
   test(`an unknown email gets the same answer and no link in ${language}`, async ({ page }) => {
-    const email = `unknown-${language}-${test.info().project.name}@example.com`;
+    const project = test.info().project.name.replace(" ", "-");
+    const email = `unknown-${language}-${project}@example.com`;
     await askForLink(page, language, email);
     expect(await signInLinks(email)).toEqual([]);
   });

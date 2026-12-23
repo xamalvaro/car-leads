@@ -17,13 +17,27 @@ export const test = base.extend<{ failOnPageErrors: void }>({
   ],
 });
 
-/** Names every element that is cut off, too small to tap, or too small to read. */
+/** On a computer, the page uses the whole window: no empty margins around it. */
+export async function expectToFillWindow(page: Page) {
+  const { width, height } = page.viewportSize()!;
+  if (width < 900) return;
+  const main = (await page.getByRole("main").boundingBox())!;
+  expect(main.x).toBe(0);
+  expect(main.width).toBe(width);
+  expect(main.y + main.height).toBeGreaterThanOrEqual(height);
+}
+
+/**
+ * Names every element that is cut off, too small to tap, or too small to read.
+ * Skips decoration, which is hidden from screen readers.
+ */
 export function layoutProblems(page: Page) {
   return page.evaluate(() => {
     const problems: string[] = [];
     const root = document.documentElement;
     if (root.scrollWidth > root.clientWidth) problems.push("page scrolls sideways");
     for (const element of document.querySelectorAll<HTMLElement>("body *")) {
+      if (element.closest("[aria-hidden=true]")) continue;
       const { left, right, height } = element.getBoundingClientRect();
       const name = `${element.tagName} "${element.textContent?.trim().slice(0, 30)}"`;
       if (left < 0 || right > root.clientWidth) problems.push(`off screen: ${name}`);

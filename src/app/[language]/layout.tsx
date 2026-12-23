@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
 import { notFound } from "next/navigation";
+import { DaylightButton } from "@/daylight/DaylightButton";
+import { DaylightScript } from "@/daylight/DaylightScript";
 import { isLanguage, LANGUAGES } from "@/language/language";
 import { LanguageSwitch } from "@/language/LanguageSwitch";
 import { wordsFor } from "@/words/words";
@@ -34,12 +36,18 @@ export default async function LanguageLayout({
   const words = wordsFor(language);
 
   return (
-    <html lang={language} className={rubik.variable}>
+    <html lang={language} className={rubik.variable} suppressHydrationWarning>
+      <head>
+        <DaylightScript />
+      </head>
       <body>
         <div className={styles.page}>
           <header className={styles.header}>
             <span className={styles.brand}>{words.brand}</span>
-            <LanguageSwitch current={language} label={words.languageSwitch} />
+            <div className={styles.switches}>
+              <DaylightButton label={words.nightView} />
+              <LanguageSwitch current={language} label={words.languageSwitch} />
+            </div>
           </header>
           {children}
         </div>

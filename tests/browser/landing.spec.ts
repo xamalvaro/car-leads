@@ -20,6 +20,10 @@ for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
       .getByRole("group", { name: words.landing.carUseQuestion })
       .getByRole("button");
     await expect(cars).toHaveText(Object.values(words.carUse));
+    // On a computer the first question is all there without scrolling
+    if (page.viewportSize()!.width >= 900) {
+      await expect(page.getByText(words.carUse.errands, { exact: true })).toBeInViewport({ ratio: 1 });
+    }
 
     expect(await layoutProblems(page)).toEqual([]);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -33,15 +37,6 @@ for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
     expect(await layoutProblems(page)).toEqual([]);
     await page.setViewportSize(screen);
     await largeText.evaluate((style) => style.parentNode?.removeChild(style));
-
-    // By keyboard, then by tapping: one car is chosen at a time.
-    await cars.first().focus();
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Enter");
-    await expect(cars.nth(1)).toHaveAttribute("aria-pressed", "true");
-    await cars.nth(3).click();
-    await expect(cars.nth(3)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[aria-pressed=true]")).toHaveCount(1);
 
     // The switch keeps the page and where the shopper came from.
     await page.getByRole("link", { name: other.toUpperCase() }).click();

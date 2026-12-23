@@ -10,6 +10,7 @@ Draft terms, to be confirmed with Alvaro. Use these exact words in specs, code, 
 - **Consent record**: proof of what the shopper agreed to, when, and the exact wording shown.
 - **Lead tracker**: the small tool where a dealer sees the leads we sent and updates them. Never call it a "CRM"; that is the dealer's own system.
 - **Lead status**: new, reached, came in, or sold.
+- **Insurance** is **seguranza** in Spanish, the word our shoppers use. "Seguro" stays only in "Seguro Social".
 - **Budget plan**: the instant result a shopper sees, built from their own numbers. Never call it an estimate, quote or approval.
 - **Dealer user**: a person who signs in for one dealer. In the database, a user whose role is dealer.
 - **Admin**: Alvaro. Adds and pauses dealers. Has no way to open leads yet; tickets 5 and 6 decide what the results need.

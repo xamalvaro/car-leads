@@ -38,7 +38,7 @@ GitHub runs all of these on every push.
 | `npm run typecheck` | Types, and that no translation is missing |
 | `npm run lint` | Code mistakes |
 | `npm test` | Unit tests, and the access rules and sign-in links in a real database that starts and stops by itself |
-| `npm run build`, then `npm run test:browser` | The real pages, in both languages, at 320 and 1280 px |
+| `npm run build`, then `npm run test:browser` | The real pages, in both languages, at 320, 390, 768, 1024 and 1440 px |
 
 The first time, the browser tests need `npx playwright install chromium`. In a Claude cloud session it is already there, for the exact Playwright version in `package.json`.
 
@@ -65,7 +65,10 @@ Not done yet. When there is one, its owner does this once:
 
 - `src/words`: every phrase, in English and Spanish
 - `src/theme/theme.css`: every color, type and motion value
-- `src/cars`: the car drawings and the parking lot
+- `src/shopper`: the six questions and the plan screen
+- `src/budgetPlan`: works out the plan from the answers, with no screen code
+- `src/cars`: the car drawings, the parking lot and the scene with the moving camera
+- `src/money`: reading and writing dollar amounts
 - `src/language`: picking and switching language
 - `src/signIn`: sign-in links, sessions and signing out
 - `src/dealers`: adding, pausing and listing dealers

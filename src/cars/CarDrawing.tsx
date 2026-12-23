@@ -23,7 +23,7 @@ const SHAPES: Record<CarUse, Shape> = {
     frontWheel: 238,
   },
   school: {
-    body: "M22 84V58l18-32q6-10 20-10h82q14 0 24 8l34 26 52 7q18 3 19 17v10z",
+    body: "M12 84V58l28-32q6-10 20-10h82q14 0 24 8l34 26 68 7q18 3 20 17v10z",
     windows: "M46 48l10-20q2-3 7-3h33v23zM102 25h40q8 0 15 5l23 18h-78z",
     rearWheel: 68,
     frontWheel: 222,
@@ -53,13 +53,28 @@ export function CarDrawing({
   use: CarUse;
   className?: string;
 }) {
+  return (
+    <svg className={className} viewBox="0 0 300 110" aria-hidden="true">
+      <CarShape use={use} />
+    </svg>
+  );
+}
+
+/** The car without its frame, to place in a larger drawing. */
+export function CarShape({ use }: { use: CarUse }) {
   const { body, windows, rearWheel, frontWheel } = SHAPES[use];
   const paint = `var(--color-car-${use})`;
   const darkPaint = `var(--color-car-${use}-dark)`;
 
   return (
-    <svg className={className} viewBox="0 0 300 110" aria-hidden="true">
-      <ellipse cx="150" cy="103" rx="140" ry="6" fill="var(--color-car-shadow)" />
+    <>
+      <ellipse
+        cx="150"
+        cy="103"
+        rx="140"
+        ry="6"
+        fill="var(--color-car-shadow)"
+      />
       <path d={body} fill={paint} />
       <path d="M12 72h276v12H10z" fill={darkPaint} />
       <path d={windows} fill="var(--color-car-glass)" />
@@ -72,6 +87,6 @@ export function CarDrawing({
       />
       <Wheel x={rearWheel} />
       <Wheel x={frontWheel} />
-    </svg>
+    </>
   );
 }

@@ -244,6 +244,7 @@
   .office {
     display: grid;
     grid-template-columns: clamp(270px, 25vw, 440px) minmax(0, 1fr);
+    min-height: 0;
     margin: 0;
   }
 
@@ -257,7 +258,7 @@
     position: sticky;
     top: 0;
     gap: 24px;
-    min-height: calc(100vh - 72px);
+    min-height: calc(100vh - var(--header-height));
     /* The bars have 10px of their own, so their text lines up with the header. */
     padding: 20px 14px 20px calc(var(--window-edge) - 10px);
   }
