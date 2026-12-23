@@ -95,6 +95,8 @@ function Steps({ language }: { language: Language }) {
       <CarScene
         use={answers.carUse}
         answers={answers}
+        language={language}
+        words={words}
         lookAt={isAsking(step) ? step : null}
         small={step === "contact"}
         leaving={step === "sent"}

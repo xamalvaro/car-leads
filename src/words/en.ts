@@ -101,7 +101,7 @@ export const en = {
       title: "How much could you put down?",
       help: "One time, on the day you buy.",
     },
-    timing: { title: "When do you need it?", help: "Your first steps depend on this." },
+    timing: { title: "How soon do you need a car?", help: "Your first steps depend on this." },
     progress: "{number} of {count}",
     unsure: "I’m not sure",
     otherAmount: "Other amount",
@@ -122,7 +122,14 @@ export const en = {
   timing: {
     thisWeek: "This week",
     thisMonth: "This month",
-    justLooking: "Just looking",
+    justLooking: "No rush, just looking",
+  },
+  onTheCar: {
+    myMonthlyTotal: "MY MONTHLY TOTAL",
+    everythingTogether: "car + insurance + gas",
+    myInsurance: "MY INSURANCE",
+    everyMonth: "every month",
+    noRush: "No rush",
   },
   noDownPayment: "Nothing yet",
   plan: {

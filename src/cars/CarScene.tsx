@@ -1,21 +1,38 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { UNSURE, type Amount, type Answers } from "@/budgetPlan/budgetPlan";
-import { formatDollars } from "@/money/dollars";
+import { useLayoutEffect, useRef } from "react";
+import type { Answers } from "@/budgetPlan/budgetPlan";
+import type { Language } from "@/language/language";
 import { motionTime } from "@/theme/motion";
+import type { Words } from "@/words/words";
+import {
+  amountText,
+  Appearing,
+  Calendar,
+  CashStack,
+  InsuranceCard,
+  WindowSticker,
+} from "./answerDrawings";
 import { CarDrawing, CarShape } from "./CarDrawing";
 import styles from "./CarScene.module.css";
 import type { CarUse } from "./carUse";
 import { Skyline } from "./Skyline";
 
 type Point = readonly [x: number, y: number];
+type Camera = { at: Point; zoom: number };
 type Stop = Exclude<keyof Answers, "carUse">;
 
 // Where things sit on each car, in the 300 by 110 box it is drawn in
-const WINDOW: Record<CarUse, Point> = {
-  family: [178, 33],
-  work: [176, 35],
-  school: [143, 37],
-  errands: [176, 40],
+const STICKER: Record<CarUse, Point> = {
+  family: [96, 21],
+  work: [122, 20],
+  school: [107, 20],
+  errands: [92, 29],
+};
+const CARD: Point = [228, 38];
+const CASH: Record<CarUse, number> = {
+  family: 178,
+  work: 178,
+  school: 172,
+  errands: 178,
 };
 const DOOR_HANDLE: Record<CarUse, number> = {
   family: 186,
@@ -23,9 +40,11 @@ const DOOR_HANDLE: Record<CarUse, number> = {
   school: 170,
   errands: 190,
 };
-const FENDER: Point = [258, 58];
 const FUEL_CAP: Point = [31, 64];
-const HEADLIGHT: Point = [279, 66];
+const CALENDAR: Point = [306, 2];
+
+const WHOLE_CAR: Camera = { at: [150, 55], zoom: 0.93 };
+const CAR_AND_CALENDAR: Camera = { at: [201, 55], zoom: 0.74 };
 
 /**
  * The shopper's car. The camera moves to the part each question is about, and
@@ -34,6 +53,8 @@ const HEADLIGHT: Point = [279, 66];
 export function CarScene({
   use,
   answers,
+  language,
+  words,
   lookAt,
   small = false,
   leaving = false,
@@ -42,6 +63,8 @@ export function CarScene({
 }: {
   use: CarUse;
   answers: Partial<Answers>;
+  language: Language;
+  words: Words;
   /** The question being asked. Null shows the whole car. */
   lookAt: Stop | null;
   /** Leaves more of a phone's screen to a long form. */
@@ -54,15 +77,18 @@ export function CarScene({
 }) {
   const parkingSpot = useRef<SVGRectElement>(null);
   const handle = DOOR_HANDLE[use];
-  const stops: Record<Stop, Point> = {
-    total: WINDOW[use],
-    insurance: FENDER,
-    gas: FUEL_CAP,
-    downPayment: [handle, 58],
-    timing: HEADLIGHT,
+  const [stickerX, stickerY] = STICKER[use];
+  const [cardX, cardY] = CARD;
+  const cameras: Record<Stop, Camera> = {
+    total: { at: [stickerX + 26, stickerY + 18], zoom: 2.2 },
+    insurance: { at: [cardX + 23, cardY + 20], zoom: 2.4 },
+    gas: { at: FUEL_CAP, zoom: 2.4 },
+    downPayment: { at: [CASH[use], 78], zoom: 1.7 },
+    timing: { at: [269, 51], zoom: 1.1 },
   };
   const target = drivingFrom ? null : lookAt;
-  const [windowX, windowY] = WINDOW[use];
+  const hasCalendar = target === "timing" || answers.timing !== undefined;
+  const wholeCar = hasCalendar ? CAR_AND_CALENDAR : WHOLE_CAR;
   const scene = [styles.scene, !lookAt && styles.whole, small && styles.small];
 
   return (
@@ -73,7 +99,7 @@ export function CarScene({
       <svg className={styles.drawing} viewBox="0 0 300 132">
         <g
           className={styles.world}
-          style={{ transform: cameraOn(target && stops[target]) }}
+          style={{ transform: cameraOn(target ? cameras[target] : wholeCar) }}
         >
           <Street />
           <g className={drivingFrom ? styles.hidden : leaving ? styles.leaving : undefined}>
@@ -102,22 +128,20 @@ export function CarScene({
                 target === "gas" ? `${styles.cap} ${styles.open}` : styles.cap
               }
             />
-            {target && <Spot key={target} at={stops[target]} />}
-            <OnCar shown={answers.total !== undefined}>
-              <Label x={windowX - 15} y={windowY - 7} width={30} height={14}>
-                {amountText(answers.total)}
-              </Label>
-            </OnCar>
-            <OnCar shown={answers.insurance !== undefined}>
-              <path
-                d="M243 48q8 1 15-4 7 5 15 4 1 19-15 26-16-7-15-26z"
-                className={styles.shield}
-              />
-              <text x="258" y="61" className={styles.text}>
-                {amountText(answers.insurance)}
-              </text>
-            </OnCar>
-            <OnCar shown={answers.gas !== undefined}>
+            {hasSpot(target) && answers[target] === undefined && (
+              <Spot key={target} at={cameras[target].at} />
+            )}
+            <g transform={`translate(${stickerX} ${stickerY})`}>
+              <Appearing shown={answers.total !== undefined}>
+                <WindowSticker amount={answers.total} words={words.onTheCar} />
+              </Appearing>
+            </g>
+            <g transform={`translate(${cardX} ${cardY}) rotate(-5 23 15)`}>
+              <Appearing shown={answers.insurance !== undefined}>
+                <InsuranceCard amount={answers.insurance} words={words.onTheCar} />
+              </Appearing>
+            </g>
+            <Appearing shown={answers.gas !== undefined}>
               <path d="M31 64H14q-6 0-6 7v30" className={styles.hose} />
               <rect
                 x="8"
@@ -130,17 +154,20 @@ export function CarScene({
               <Label x={1} y={40} width={32} height={13}>
                 {amountText(answers.gas)}
               </Label>
-            </OnCar>
-            <OnCar shown={answers.downPayment !== undefined}>
-              <circle cx={handle} cy="63" r="5" className={styles.key} />
-              <path d={`M${handle} 68v12h5m-5-4h4`} className={styles.key} />
-              <Label x={handle - 40} y={60} width={32} height={13}>
-                {amountText(answers.downPayment)}
-              </Label>
-            </OnCar>
-            <OnCar shown={answers.timing !== undefined}>
-              <path d="M284 62 400 34v74L284 70z" className={styles.beam} />
-            </OnCar>
+            </Appearing>
+          </g>
+          {/* The cash is spent and the calendar stays when the car leaves */}
+          <CashStack
+            x={CASH[use]}
+            asked={target === "downPayment"}
+            amount={leaving ? undefined : answers.downPayment}
+          />
+          <g transform={`translate(${CALENDAR.join(" ")})`}>
+            <Appearing shown={hasCalendar}>
+              {hasCalendar && (
+                <Calendar timing={answers.timing} language={language} words={words.onTheCar} />
+              )}
+            </Appearing>
           </g>
         </g>
       </svg>
@@ -156,16 +183,14 @@ export function CarScene({
   );
 }
 
-/** Centers a point of the car in the 300 by 132 picture. */
-function cameraOn(point: Point | null) {
-  const [x, y] = point ?? [150, 55];
-  const zoom = point ? 2.4 : 0.93;
+/** Centers a point of the lot in the 300 by 132 picture. */
+function cameraOn({ at: [x, y], zoom }: Camera) {
   return `translate(150px, 66px) scale(${zoom}) translate(${-x}px, ${-y}px)`;
 }
 
-function amountText(amount: Amount | undefined) {
-  if (amount === undefined) return "";
-  return amount === UNSURE ? "?" : formatDollars(amount);
+/** The other two show an empty place for the cash, and the calendar itself. */
+function hasSpot(stop: Stop | null) {
+  return stop === "total" || stop === "insurance" || stop === "gas";
 }
 
 function Street() {
@@ -191,15 +216,6 @@ function Street() {
 
 function Spot({ at: [x, y] }: { at: Point }) {
   return <circle cx={x} cy={y} r="12" className={styles.spot} />;
-}
-
-/** Something that appears on the car once its question is answered. */
-function OnCar({ shown, children }: { shown: boolean; children: ReactNode }) {
-  return (
-    <g className={shown ? `${styles.answer} ${styles.shown}` : styles.answer}>
-      {children}
-    </g>
-  );
 }
 
 function Label({

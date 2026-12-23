@@ -10,10 +10,20 @@ import screen from "./QuestionScreen.module.css";
 import flow from "./ShopperFlow.module.css";
 
 /** Who we are, on the same sign in the same street as the questions. */
-export function About({ language, words: { about } }: { language: Language; words: Words }) {
+export function About({ language, words }: { language: Language; words: Words }) {
+  const { about } = words;
+
   return (
     <main className={flow.flow} data-fills-window data-under-sky>
-      <CarScene use="school" answers={{}} lookAt={null} drivingFrom={null} onArrived={() => {}} />
+      <CarScene
+        use="school"
+        answers={{}}
+        language={language}
+        words={words}
+        lookAt={null}
+        drivingFrom={null}
+        onArrived={() => {}}
+      />
       <div className={flow.panel}>
         <div className={screen.screen}>
           <h1 className={screen.question}>{about.title}</h1>

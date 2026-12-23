@@ -56,21 +56,6 @@
   transform: scaleX(0.25);
 }
 
-.answer {
-  opacity: 0;
-  transform: scale(0.2);
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  transition:
-    transform calc(var(--motion-answer) * 0.65) cubic-bezier(0.3, 1.7, 0.5, 1),
-    opacity calc(var(--motion-answer) * 0.25);
-}
-
-.shown {
-  opacity: 1;
-  transform: none;
-}
-
 .tag {
   fill: var(--color-panel);
   stroke: var(--color-text);
@@ -83,12 +68,6 @@
   text-anchor: middle;
 }
 
-.shield {
-  fill: var(--color-panel);
-  stroke: var(--color-action);
-  stroke-width: 1.8;
-}
-
 .hose {
   fill: none;
   stroke: var(--color-car-tire);
@@ -97,17 +76,6 @@
 
 .nozzle {
   fill: var(--color-action);
-}
-
-.key {
-  fill: none;
-  stroke: var(--color-panel);
-  stroke-width: 3;
-}
-
-.beam {
-  fill: var(--color-car-headlight);
-  opacity: 0.8;
 }
 
 /* Marks the part of the car this question is about, once the camera is there */

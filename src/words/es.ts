@@ -104,7 +104,7 @@ export const es: Words = {
       help: "Una sola vez, el día que compras.",
     },
     timing: {
-      title: "¿Cuándo lo necesitas?",
+      title: "¿Qué tan pronto necesitas un auto?",
       help: "Tus primeros pasos dependen de esto.",
     },
     progress: "{number} de {count}",
@@ -127,7 +127,14 @@ export const es: Words = {
   timing: {
     thisWeek: "Esta semana",
     thisMonth: "Este mes",
-    justLooking: "Solo estoy viendo",
+    justLooking: "Sin prisa, solo estoy viendo",
+  },
+  onTheCar: {
+    myMonthlyTotal: "MI TOTAL AL MES",
+    everythingTogether: "auto + seguranza + gasolina",
+    myInsurance: "MI SEGURANZA",
+    everyMonth: "cada mes",
+    noRush: "Sin prisa",
   },
   noDownPayment: "Nada todavía",
   plan: {

@@ -36,7 +36,13 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 
 ## Motion
 - Tapped car flies in: 520ms. Leaving after the request is sent: 1.6s. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
-- Camera stops: total on the window, insurance on the front fender, gas on the fuel cap, down payment on the door, timing on the headlights. After the request is sent, the car drives away.
+- The answers are things seen at a dealership (Alvaro's picks, 2026-12-22):
+  - Total: a new car's window sticker. It says "my monthly total", so it is never read as the car's price.
+  - Insurance: an insurance card taped to the hood.
+  - Gas: a pump nozzle in the fuel cap.
+  - Down payment: cash on the curb, one bundle for every $500, up to six.
+  - Timing: this month's calendar beside the car. The days they have left turn yellow.
+- The camera stops at each of these. After the request is sent, the cash is gone and the car drives away.
 - With reduced motion on, skip the waiting and the flying car.
 - The scene is hidden from screen readers. Every answer is a real button.
 
