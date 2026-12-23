@@ -1,11 +1,11 @@
+import { californiaDay } from "./californiaDay";
+
 const WEEKS = 8;
 const DAY = 24 * 60 * 60 * 1000;
 
-const calendarDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" });
-
 /** Counts Mondays, so every day of one week in Southern California gives the same number. */
 function weekOf(moment: Date) {
-  const day = Date.parse(calendarDay.format(moment)) / DAY;
+  const day = Date.parse(californiaDay(moment)) / DAY;
   // Day 0, in 1970, was a Thursday.
   return Math.floor((day + 3) / 7);
 }

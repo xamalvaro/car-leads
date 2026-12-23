@@ -35,6 +35,8 @@ export function CarScene({
   use,
   answers,
   lookAt,
+  small = false,
+  leaving = false,
   drivingFrom,
   onArrived,
 }: {
@@ -42,6 +44,10 @@ export function CarScene({
   answers: Partial<Answers>;
   /** The question being asked. Null shows the whole car. */
   lookAt: Stop | null;
+  /** Leaves more of a phone's screen to a long form. */
+  small?: boolean;
+  /** The car drives away, because the request was sent. */
+  leaving?: boolean;
   /** Where on the screen the car drives in from, if it is not here yet. */
   drivingFrom: DOMRect | null;
   onArrived: () => void;
@@ -57,10 +63,11 @@ export function CarScene({
   };
   const target = drivingFrom ? null : lookAt;
   const [windowX, windowY] = WINDOW[use];
+  const scene = [styles.scene, !lookAt && styles.whole, small && styles.small];
 
   return (
     <div
-      className={lookAt ? styles.scene : `${styles.scene} ${styles.whole}`}
+      className={scene.filter(Boolean).join(" ")}
       aria-hidden="true"
     >
       <svg className={styles.drawing} viewBox="0 0 300 132">
@@ -69,7 +76,7 @@ export function CarScene({
           style={{ transform: cameraOn(target && stops[target]) }}
         >
           <Street />
-          <g className={drivingFrom ? styles.hidden : undefined}>
+          <g className={drivingFrom ? styles.hidden : leaving ? styles.leaving : undefined}>
             <rect ref={parkingSpot} width="300" height="110" fill="none" />
             <CarShape use={use} />
             <path

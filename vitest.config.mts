@@ -6,6 +6,6 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts", "tests/database/**/*.test.ts"],
     globalSetup: "tests/database/startDatabase.ts",
-    env: { DATABASE_URL: siteAddress(PORTS.databaseTests) },
+    env: { DATABASE_URL: siteAddress(PORTS.databaseTests), PHONE_CODES: "log" },
   },
 });

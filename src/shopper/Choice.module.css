@@ -1,0 +1,56 @@
+.choices {
+  display: grid;
+  /* Two in a row, or one where large text needs the width */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5rem, 34%)), 1fr));
+  gap: 10px;
+}
+
+.stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.choice {
+  min-height: 50px;
+  padding: 8px 10px;
+  border: var(--border) solid var(--color-choice-border);
+  border-radius: var(--radius);
+  background: var(--color-choice);
+  font-size: var(--font-size-choice);
+  line-height: 1.15;
+}
+
+.choice[aria-pressed="true"] {
+  border-color: var(--color-text);
+  background: var(--color-curb);
+  font-weight: var(--font-weight-button);
+}
+
+/* An odd one out at the end fills its row */
+.choices:not(.stacked) .choice:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (hover: hover) {
+  .choice:hover {
+    border-color: var(--color-text);
+  }
+}
+
+@media (min-width: 900px) {
+  .choice {
+    min-height: 60px;
+  }
+}
+
+/* A small laptop: the whole question fits without scrolling */
+@media (min-width: 900px) and (max-height: 760px) {
+  .choice {
+    min-height: 50px;
+  }
+}
+
+@media (forced-colors: active) {
+  .choice[aria-pressed="true"] {
+    border-width: 6px;
+  }
+}

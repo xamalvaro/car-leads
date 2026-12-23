@@ -21,3 +21,7 @@
 .button:focus-visible {
   outline-color: var(--color-focus);
 }
+
+.button[aria-disabled="true"] {
+  cursor: progress;
+}

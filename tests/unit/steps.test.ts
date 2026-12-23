@@ -12,6 +12,8 @@ const all: Answers = {
   timing: "thisWeek",
 };
 
+const NOTHING_YET = { dealersFound: false, codeSent: false, sent: false };
+
 describe("steps", () => {
   it("asks the questions in order, then shows the plan", () => {
     expect(nextStep({})).toBe("carUse");
@@ -25,12 +27,31 @@ describe("steps", () => {
   });
 
   it("never skips a question, whatever the address says", () => {
-    expect(stepToShow("plan", {})).toBe("carUse");
-    expect(stepToShow("plan", { carUse: "work" })).toBe("total");
-    expect(stepToShow("total", all)).toBe("total");
-    expect(stepToShow("plan", all)).toBe("plan");
-    expect(stepToShow("nonsense", all)).toBe("carUse");
-    expect(stepToShow(null, all)).toBe("carUse");
+    expect(stepToShow("plan", {}, NOTHING_YET)).toBe("carUse");
+    expect(stepToShow("plan", { carUse: "work" }, NOTHING_YET)).toBe("total");
+    expect(stepToShow("total", all, NOTHING_YET)).toBe("total");
+    expect(stepToShow("plan", all, NOTHING_YET)).toBe("plan");
+    expect(stepToShow("nonsense", all, NOTHING_YET)).toBe("carUse");
+    expect(stepToShow(null, all, NOTHING_YET)).toBe("carUse");
+  });
+
+  it("asks for the ZIP code, then contact details, then the code", () => {
+    const found = { ...NOTHING_YET, dealersFound: true };
+    expect(stepToShow("sent", all, NOTHING_YET)).toBe("zipCode");
+    expect(stepToShow("sent", all, found)).toBe("contact");
+    expect(stepToShow("sent", all, { ...found, codeSent: true })).toBe("code");
+    expect(stepToShow("contact", all, { ...found, codeSent: true })).toBe("contact");
+  });
+
+  it("offers no dealer without room for a car", () => {
+    const found = { ...NOTHING_YET, dealersFound: true };
+    expect(stepToShow("contact", { ...all, total: 150 }, found)).toBe("plan");
+  });
+
+  it("does not go back to the form once the request is sent", () => {
+    const sent = { ...NOTHING_YET, sent: true };
+    expect(stepToShow("contact", all, sent)).toBe("sent");
+    expect(stepToShow("plan", all, sent)).toBe("plan");
   });
 });
 

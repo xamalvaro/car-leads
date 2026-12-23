@@ -5,9 +5,9 @@ import {
   type Answers,
   type BudgetPlan,
 } from "@/budgetPlan/budgetPlan";
+import { QUESTIONS, type Question } from "@/budgetPlan/questions";
 import { formatDollars } from "@/money/dollars";
 import { fill, type Words } from "@/words/words";
-import { QUESTIONS, type Question } from "./steps";
 
 export type PlanCard = {
   title: string;

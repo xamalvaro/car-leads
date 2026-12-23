@@ -35,7 +35,7 @@ Rubik. Headings 800, buttons 700, body 400 at 17px. Smallest text 16px, except a
 Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a car.
 
 ## Motion
-- Tapped car flies in: 520ms. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
+- Tapped car flies in: 520ms. Leaving after the request is sent: 1.6s. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
 - Camera stops: total on the window, insurance on the front fender, gas on the fuel cap, down payment on the door, timing on the headlights. After the request is sent, the car drives away.
 - With reduced motion on, skip the waiting and the flying car.
 - The scene is hidden from screen readers. Every answer is a real button.
@@ -46,6 +46,8 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
   - Landing page: the headline stands above the lot, with hills and palm trees behind its wall. The four cars park along the curb.
   - Questions: the street fills the window. The question is a white sign on a post at the right, and the camera centers on the space left of it.
   - Plan: the car with every answer on it, the result beside it, and the advice in columns across the full width below.
+- Contact form on a computer: a wider sign with fields side by side, so the street beside it does not run empty.
+- The footer is the last strip of the street, inside the window when the page is short.
 - Side margin on a computer: `--window-edge`, 24 to 96px.
 - Works from 320px wide. Buttons at least 44px high.
 
@@ -59,4 +61,4 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 - Signed-out screens: a parked car on one side, the form on the other.
 
 ## Still open
-Brand name, Spanish checked by a fluent speaker, speed on a real phone.
+Final brand name (Lot Ready for now), Spanish checked by a fluent speaker, speed on a real phone.

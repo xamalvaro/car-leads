@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { visitDays } from "@/leads/californiaDay";
+import { checkNewLead, readMobile, type Details, type TypedRequest } from "@/leads/newLead";
+import { typedRequest } from "../madeUpRequest";
+
+// Eight in the evening on December 23 in California, already the 24th in Europe.
+const now = new Date("2026-12-24T04:00:00Z");
+
+function check(details: Partial<Details>, rest: Partial<TypedRequest> = {}, askIncome = false) {
+  const typed = typedRequest({ ...rest, details });
+  return checkNewLead(typed, { askIncome, now });
+}
+
+describe("visitDays", () => {
+  it("offers the next seven days in Southern California", () => {
+    expect(visitDays(now)).toEqual([
+      "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27",
+      "2026-12-28", "2026-12-29", "2026-12-30",
+    ]);
+  });
+
+  it("stays right when the clocks change", () => {
+    expect(visitDays(new Date("2027-03-13T20:00:00Z"))).toHaveLength(7);
+    expect(visitDays(new Date("2027-03-13T20:00:00Z"))[1]).toBe("2027-03-15");
+  });
+});
+
+describe("readMobile", () => {
+  it.each(["9515550100", "(951) 555-0100", "+1 951.555.0100", "1-951-555-0100"])(
+    "reads %s",
+    (typed) => expect(readMobile(typed)).toBe("951-555-0100"),
+  );
+
+  it.each(["", "555-0100", "0515550100", "951555010", "95155501000", "951-555-01OO"])(
+    "refuses %s",
+    (typed) => expect(readMobile(typed)).toBeNull(),
+  );
+});
+
+describe("checkNewLead", () => {
+  it("names everything that is missing", () => {
+    const empty = { request: null, contactMethod: null, name: " ", mobile: "" };
+    expect(check(empty, { agreed: false }).problems).toEqual([
+      "request", "contactMethod", "name", "consent",
+    ]);
+  });
+
+  it("needs a mobile number for a call, even when email comes first", () => {
+    const byEmail = { contactMethod: "email", email: "shopper@example.com" } as const;
+    expect(check({ ...byEmail, request: "call", mobile: "" }).problems).toEqual(["mobile"]);
+    const visit = { request: "visit", visitDay: "2026-12-24", visitTime: "evening" } as const;
+    expect(check({ ...byEmail, ...visit, mobile: "" }).problems).toEqual([]);
+  });
+
+  it("leaves out what the form was not showing", () => {
+    const { lead } = check({
+      email: "not shown", visitDay: "2026-12-25", visitTime: "morning",
+    });
+    expect(lead).toMatchObject({ email: null, visitDay: null, visitTime: null });
+  });
+
+  it.each([
+    [{ visitDay: null, visitTime: null }, ["visitDay", "visitTime"]],
+    [{ visitDay: "2026-12-23", visitTime: "morning" }, ["visitDay"]],
+    [{ visitDay: "2026-12-31", visitTime: "morning" }, ["visitDay"]],
+    [{ visitDay: "2026-12-30", visitTime: "midnight" }, ["visitTime"]],
+    [{ visitDay: "2026-12-30", visitTime: "morning" }, []],
+  ])("a visit with %o has the problems %o", (visit, problems) => {
+    expect(check({ request: "visit", ...(visit as Partial<Details>) }).problems).toEqual(problems);
+  });
+
+  it("keeps an income range only while the question is on, and never needs one", () => {
+    expect(check({ incomeRange: "from3000" }).lead?.incomeRange).toBeNull();
+    expect(check({ incomeRange: "from3000" }, {}, true).lead?.incomeRange).toBe("from3000");
+    expect(check({ incomeRange: null }, {}, true).problems).toEqual([]);
+  });
+
+  it("refuses answers and ZIP codes the form cannot send", () => {
+    expect(() => check({}, { answers: {} as never })).toThrow();
+    expect(() => check({}, { zipCode: "9255" })).toThrow();
+  });
+});

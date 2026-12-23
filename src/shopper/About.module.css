@@ -1,0 +1,25 @@
+.email {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.start {
+  display: grid;
+  place-items: center;
+  min-height: 58px;
+  padding: 8px 18px;
+  border-radius: var(--radius);
+  background: var(--color-action);
+  color: var(--color-text-on-asphalt);
+  font-size: var(--font-size-choice);
+  font-weight: var(--font-weight-button);
+  text-align: center;
+  text-decoration: none;
+}
+
+.start:focus-visible {
+  outline-color: var(--color-focus);
+}

@@ -21,6 +21,8 @@ npm run db
 
 It is a real Postgres that lives only on your computer. Every start begins again with the same made-up dealers, people and leads.
 
+Dealers take shoppers in ZIP codes 92551, 92553, 92555 and 92557. The code a shopper is asked for also appears in the window where `npm run dev` runs. No text is sent.
+
 To sign in, open http://localhost:3000/en/dealer/sign-in, enter one of these emails, and open the link that appears in the window where `npm run dev` runs. No email is sent.
 
 | Email | Signs in as |
@@ -50,6 +52,9 @@ The first time, the browser tests need `npx playwright install chromium`. In a C
 |---|---|
 | `DATABASE_URL` | The database address, signing in as `car_leads_app` and never as the owner. Its password opens every lead, so keep it secret. Unless the database is on this computer, it must end in `sslmode=verify-full`, with the host's certificate if it uses its own (Supabase does) |
 | `SITE_ADDRESS` | The site's own address, used in sign-in links |
+| `PHONE_CODES` | How shoppers' mobile numbers are confirmed. `off`, which it is when missing, saves them unconfirmed. `twilio` texts a code. `log` writes the code to the server's log instead: never use it on a public site |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE` | Only for `twilio`. From the Twilio console; keep the token secret. The service is a Verify service, its ID starts with `VA`, with codes of 6 digits |
+| `INCOME_QUESTION` | `on` asks shoppers for an optional income range. Keep it off until the GM and a lawyer agree |
 | `SIGN_IN_LINKS` | `log` writes sign-in links to the server's log. Never use it on a public site: whoever reads the log can sign in. Ticket 5 adds email |
 
 ## Setting up a hosted database
@@ -63,9 +68,9 @@ Not done yet. When there is one, its owner does this once:
 
 ## Where things are
 
-- `src/words`: every phrase, in English and Spanish
+- `src/words`: every phrase, in English and Spanish. The site's name, contact email and footer link are in `names.ts`
 - `src/theme/theme.css`: every color, type and motion value
-- `src/shopper`: the six questions and the plan screen
+- `src/shopper`: the six questions, the plan, asking for a dealer, and "About us"
 - `src/budgetPlan`: works out the plan from the answers, with no screen code
 - `src/cars`: the car drawings, the parking lot and the scene with the moving camera
 - `src/money`: reading and writing dollar amounts
@@ -73,7 +78,9 @@ Not done yet. When there is one, its owner does this once:
 - `src/signIn`: sign-in links, sessions and signing out
 - `src/dealers`: adding, pausing and listing dealers
 - `src/office`: the frame of the dealer, admin and sign-in screens
-- `src/leads`: the leads. No other code changes them
+- `src/matching`: ZIP code and language in, dealers out
+- `src/phoneCodes`: texting a code and checking it. Only this knows about Twilio
+- `src/leads`: the leads and their consent records. No other code changes them
 - `src/database`: how the site talks to the database, always as the signed-in person
 - `supabase/migrations`: the tables and access rules, in order. Never edit one that a hosted database already has: add a new one
 - `database`: the local database and its made-up data

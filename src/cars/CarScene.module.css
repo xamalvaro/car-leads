@@ -11,6 +11,10 @@
   height: 132px;
 }
 
+.small {
+  height: 92px;
+}
+
 .drawing {
   display: block;
   width: 100%;
@@ -116,6 +120,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .spot {
     animation: blink 1.4s ease-in-out var(--motion-camera) 3 backwards;
+  }
+
+  .leaving {
+    animation: leave var(--motion-car-leave) ease-in 200ms forwards;
+  }
+}
+
+/* Far enough to be out of sight on the widest screen */
+@keyframes leave {
+  to {
+    transform: translateX(1000px);
   }
 }
 

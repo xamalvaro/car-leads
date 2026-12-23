@@ -1,0 +1,28 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin-top: 16px;
+  color: var(--color-on-page);
+  font-size: var(--font-size-small);
+}
+
+.footer a {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--tap-target);
+  color: inherit;
+}
+
+/* On a computer it is the last strip of the street */
+@media (min-width: 900px) {
+  .footer {
+    position: relative;
+    margin: 0;
+    padding: 2px var(--window-edge);
+    background: var(--color-scene-ground);
+    color: var(--color-text-on-asphalt);
+  }
+}

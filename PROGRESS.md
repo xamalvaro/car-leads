@@ -36,6 +36,13 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-22: Ticket 4, ZIP code, matching, contact form and consent
+- Done: "Find a dealership near me" on the plan, ZIP code, matching, contact form (call or visit), texted code, confirmation with the car driving away, "About us", footer, and the working name Lot Ready (`src/words/names.ts`). Each lead is saved with its consent record, or not at all: the database itself refuses a lead without one
+- Switched off until someone turns them on (README, Settings): the income range and texted codes. While codes are off, a mobile number is saved as not confirmed
+- Claude's choices, easy to change: visits start tomorrow, not today; dealers match only in the shopper's language; five requests a day per number or email and twenty an hour per internet address; "duplicate" compares only with the same dealer's leads, so no dealer learns that a shopper asked another one; contact details stay in the page's memory, never in the browser's storage
+- Notes for ticket 5: the lead list does not show the new details yet (request, visit day, contact method, car wanted, budget answers, income range, `mobile_confirmed`, `duplicate_mobile`). Nobody can read consent records through the site yet
+- Merge danger: easy to undo while there is no hosted database. It handles personal data and consent, so review it carefully
+- Not checked: real Twilio (tested against made-up answers), real phones, screen readers, Spanish by a fluent speaker, consent wording by a lawyer. The limit per internet address trusts the host to report it: check that when the host is chosen
 ### 2026-12-22: Ticket 3, dealers, sign-in and access rules
 - Done: tables for dealers, users, ZIP codes, languages and leads with access rules in the database; sign-in by link, written to the log for now; dealer page with its leads, a bar graph by lead status and one of leads per week; admin page to add and pause a dealer; local database with made-up data (`npm run db`)
 - Evidence: tests run against a real Postgres and in the browser, in both languages at 320, 390, 768, 1024 and 1440 px, by day and by night

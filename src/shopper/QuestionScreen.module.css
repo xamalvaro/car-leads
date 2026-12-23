@@ -30,37 +30,6 @@
   letter-spacing: -0.01em;
 }
 
-.choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.timings {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.choice {
-  min-height: 50px;
-  padding: 8px 10px;
-  border: var(--border) solid var(--color-choice-border);
-  border-radius: var(--radius);
-  background: var(--color-choice);
-  font-size: var(--font-size-choice);
-  line-height: 1.15;
-}
-
-.choice[aria-pressed="true"] {
-  border-color: var(--color-text);
-  background: var(--color-curb);
-  font-weight: var(--font-weight-button);
-}
-
-/* An odd one out at the end fills its row */
-.choices:not(.timings) .choice:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
 .navigation {
   display: flex;
   flex-wrap: wrap;
@@ -75,10 +44,6 @@
   .screen {
     gap: 16px;
   }
-
-  .choice {
-    min-height: 60px;
-  }
 }
 
 /* A small laptop: the whole question fits without scrolling */
@@ -90,23 +55,9 @@
   .question {
     font-size: 1.75rem;
   }
-
-  .choice {
-    min-height: 50px;
-  }
-}
-
-@media (hover: hover) {
-  .choice:hover {
-    border-color: var(--color-text);
-  }
 }
 
 @media (forced-colors: active) {
-  .choice[aria-pressed="true"] {
-    border-width: 6px;
-  }
-
   .done {
     background: CanvasText;
   }

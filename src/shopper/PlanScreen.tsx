@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { UNSURE, type Answers } from "@/budgetPlan/budgetPlan";
+import { QUESTIONS, type Question } from "@/budgetPlan/questions";
 import type { Words } from "@/words/words";
 import { PanelButton } from "./PanelButton";
 import {
@@ -9,16 +10,17 @@ import {
   type PlanCard,
 } from "./planContent";
 import styles from "./PlanScreen.module.css";
-import { QUESTIONS, type Question } from "./steps";
 
 export function PlanScreen({
   answers,
   words,
   onChange,
+  onFindDealer,
 }: {
   answers: Answers;
   words: Words;
   onChange: (question: Question) => void;
+  onFindDealer: () => void;
 }) {
   const { plan, answerNames } = words;
   const { amount, amountMeaning, enough, cards } = planContent(answers, words);
@@ -52,16 +54,16 @@ export function PlanScreen({
         </dl>
         <p className={styles.note}>{plan.note}</p>
         <div className={styles.actions}>
-          {!enough && (
+          {enough ? (
+            <PanelButton main onClick={onFindDealer}>
+              {plan.findDealer}
+            </PanelButton>
+          ) : (
             <PanelButton main onClick={() => onChange("total")}>
               {plan.changeNumbers}
             </PanelButton>
           )}
-          <CopyButton
-            main={enough}
-            text={planAsText(answers, words)}
-            words={plan}
-          />
+          <CopyButton text={planAsText(answers, words)} words={plan} />
         </div>
       </div>
       <div className={styles.details}>
@@ -114,11 +116,9 @@ function Card({ title, text, list, warning }: PlanCard) {
 }
 
 function CopyButton({
-  main,
   text,
   words,
 }: {
-  main: boolean;
   text: string;
   words: Words["plan"];
 }) {
@@ -136,7 +136,7 @@ function CopyButton({
 
   return (
     <>
-      <PanelButton main={main} onClick={copy}>
+      <PanelButton onClick={copy}>
         {words.copy}
       </PanelButton>
       <p role="status" className={styles.message}>

@@ -46,7 +46,13 @@
       transparent 400px,
       var(--color-scene-ground) 400px
     );
-    overflow: hidden;
+    /* Not hidden, which lets a jump to a field scroll the street under the header */
+    overflow: clip;
+  }
+
+  /* A long form gets a wider sign, so the street beside it does not run empty */
+  .wide {
+    --panel-width: clamp(620px, 50vw, 860px);
   }
 
   .panel {

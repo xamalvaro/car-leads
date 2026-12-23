@@ -87,6 +87,7 @@
 
   --motion-car-lift: 350ms cubic-bezier(0.3, 1.4, 0.5, 1);
   --motion-car-fly: 520ms;
+  --motion-car-leave: 1600ms;
   --motion-camera: 750ms;
   --motion-answer: 620ms;
   --motion-panel: 350ms;
