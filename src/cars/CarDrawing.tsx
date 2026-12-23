@@ -23,7 +23,7 @@ const SHAPES: Record<CarUse, Shape> = {
     frontWheel: 238,
   },
   school: {
-    body: "M22 84V58l18-32q6-10 20-10h82q14 0 24 8l34 26 52 7q18 3 19 17v10z",
+    body: "M12 84V58l28-32q6-10 20-10h82q14 0 24 8l34 26 68 7q18 3 20 17v10z",
     windows: "M46 48l10-20q2-3 7-3h33v23zM102 25h40q8 0 15 5l23 18h-78z",
     rearWheel: 68,
     frontWheel: 222,

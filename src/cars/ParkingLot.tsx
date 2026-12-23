@@ -24,8 +24,8 @@ export function ParkingLot({
     >
       <svg
         className={styles.skyline}
-        viewBox="-300 -80 900 80"
-        preserveAspectRatio="xMidYMax slice"
+        viewBox="-300 -72 900 72"
+        preserveAspectRatio="xMidYMax meet"
         aria-hidden="true"
       >
         <Skyline />
