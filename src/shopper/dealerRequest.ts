@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { FoundDealers } from "@/leads/actions";
-import type { Details, TypedRequest } from "@/leads/newLead";
+import type { Details, Problem, TypedRequest } from "@/leads/newLead";
 import type { Language } from "@/language/language";
 
 /** The shopper's request to a dealer, while they are working on it. */
@@ -11,6 +11,8 @@ export type DealerRequest = {
   /** The dealer the shopper picked instead of the suggested one. */
   dealerId: string | null;
   details: Details;
+  /** What the shopper still has to correct. */
+  problems: Problem[];
   /** Filled in and ready, waiting for the code we texted. */
   waiting: { request: TypedRequest; mobile: string; dealer: string } | null;
   sent: { dealer: string; request: "call" | "visit" } | null;
@@ -36,6 +38,7 @@ const NOTHING: DealerRequest = {
     incomeSource: null,
     incomeTime: null,
   },
+  problems: [],
   waiting: null,
   sent: null,
 };
@@ -51,6 +54,10 @@ export function useDealerRequest() {
     () => current,
     () => NOTHING,
   );
+}
+
+export function currentDealerRequest() {
+  return current;
 }
 
 export function changeDealerRequest(change: Partial<DealerRequest>) {

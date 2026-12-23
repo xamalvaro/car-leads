@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Answers } from "@/budgetPlan/budgetPlan";
 import type { Language } from "@/language/language";
+import type { Details } from "@/leads/newLead";
+import type { RequestStep } from "@/shopper/requestSteps";
 import { motionTime } from "@/theme/motion";
 import type { Words } from "@/words/words";
 import {
@@ -14,11 +16,21 @@ import {
 import { CarDrawing, CarShape } from "./CarDrawing";
 import styles from "./CarScene.module.css";
 import type { CarUse } from "./carUse";
+import {
+  ParkingSign,
+  PaymentSign,
+  PaySlip,
+  Phone,
+  StreetClock,
+  TradeInCar,
+} from "./requestDrawings";
 import { Skyline } from "./Skyline";
 
 type Point = readonly [x: number, y: number];
 type Camera = { at: Point; zoom: number };
-type Stop = Exclude<keyof Answers, "carUse">;
+/** The questions about the budget. Each has its own place on the car. */
+type BudgetStop = Exclude<keyof Answers, "carUse">;
+type Stop = BudgetStop | Exclude<RequestStep, "send"> | "code";
 
 // Where things sit on each car, in the 300 by 110 box it is drawn in
 const STICKER: Record<CarUse, Point> = {
@@ -41,10 +53,12 @@ const DOOR_HANDLE: Record<CarUse, number> = {
   errands: 190,
 };
 const FUEL_CAP: Point = [31, 64];
-const CALENDAR: Point = [306, 2];
+/** Beside the car, for whatever the question is about. */
+const STAND: Point = [306, 2];
+const TRADE_IN: Point = [-335, 0];
 
 const WHOLE_CAR: Camera = { at: [150, 55], zoom: 0.93 };
-const CAR_AND_CALENDAR: Camera = { at: [201, 55], zoom: 0.74 };
+const CAR_AND_STAND: Camera = { at: [201, 55], zoom: 0.74 };
 
 /**
  * The shopper's car. The camera moves to the part each question is about, and
@@ -53,6 +67,7 @@ const CAR_AND_CALENDAR: Camera = { at: [201, 55], zoom: 0.74 };
 export function CarScene({
   use,
   answers,
+  details,
   language,
   words,
   lookAt,
@@ -63,6 +78,8 @@ export function CarScene({
 }: {
   use: CarUse;
   answers: Partial<Answers>;
+  /** What the shopper told us for their request to a dealer, if they are at it. */
+  details?: Details;
   language: Language;
   words: Words;
   /** The question being asked. Null shows the whole car. */
@@ -79,19 +96,71 @@ export function CarScene({
   const handle = DOOR_HANDLE[use];
   const [stickerX, stickerY] = STICKER[use];
   const [cardX, cardY] = CARD;
-  const cameras: Record<Stop, Camera> = {
+  const besideCar: Camera = { at: [269, 51], zoom: 1.1 };
+  const cameras: Partial<Record<Stop, Camera>> & Record<BudgetStop, Camera> = {
     total: { at: [stickerX + 26, stickerY + 18], zoom: 2.2 },
     insurance: { at: [cardX + 23, cardY + 20], zoom: 2.4 },
     gas: { at: FUEL_CAP, zoom: 2.4 },
     downPayment: { at: [CASH[use], 78], zoom: 1.7 },
-    timing: { at: [269, 51], zoom: 1.1 },
+    timing: besideCar,
+    tradeIn: { at: [TRADE_IN[0] + 150, 55], zoom: 0.95 },
   };
   const target = drivingFrom ? null : lookAt;
-  // Not at the other stops, where it would stand behind the question
-  const hasCalendar =
-    target === "timing" || (!target && answers.timing !== undefined);
-  const wholeCar = hasCalendar ? CAR_AND_CALENDAR : WHOLE_CAR;
+  const stand = standing(target);
+  const wholeCar = stand ? CAR_AND_STAND : WHOLE_CAR;
   const scene = [styles.scene, !lookAt && styles.whole, small && styles.small];
+
+  /** What stands beside the car: nothing at the stops on the car itself, where it
+      would be behind the question. */
+  function standing(stop: Stop | null) {
+    const calendar = (visitDay?: string | null) => ({
+      key: visitDay === undefined ? "calendar" : "visit",
+      drawing: (
+        <Calendar
+          timing={visitDay === undefined ? answers.timing : undefined}
+          visitDay={visitDay}
+          language={language}
+          words={words.onTheCar}
+        />
+      ),
+    });
+    const phone = (shows: Details["contactMethod"]) => ({
+      key: "phone",
+      drawing: <Phone shows={shows} />,
+    });
+    if (stop === "timing" || (!stop && !details && answers.timing)) return calendar();
+    if (!details) return null;
+    switch (stop) {
+      case "request":
+        return details.request === "visit" ? calendar(null) : phone(details.request);
+      case "visitDay":
+        return calendar(details.visitDay);
+      case "callTime":
+      case "visitTime":
+        return { key: "clock", drawing: <StreetClock time={details[stop]} /> };
+      case "contactMethod":
+        return phone(details.contactMethod);
+      case "code":
+        return phone("text");
+      case "payment":
+        return {
+          key: "payment",
+          drawing: <PaymentSign payment={details.payment} words={words.onTheCar} />,
+        };
+      case "incomeRange":
+      case "incomeSource":
+      case "incomeTime":
+        return { key: "income", drawing: <PaySlip details={details} words={words} /> };
+      case "details":
+      case null:
+        return {
+          key: "sign",
+          drawing: <ParkingSign name={details.name} words={words.onTheCar} />,
+        };
+      default:
+        return null;
+    }
+  }
 
   return (
     <div
@@ -101,7 +170,7 @@ export function CarScene({
       <svg className={styles.drawing} viewBox="0 0 300 132">
         <g
           className={styles.world}
-          style={{ transform: cameraOn(target ? cameras[target] : wholeCar) }}
+          style={{ transform: cameraOn(target ? (cameras[target] ?? besideCar) : wholeCar) }}
         >
           <Street />
           <g className={drivingFrom ? styles.hidden : leaving ? styles.leaving : undefined}>
@@ -164,12 +233,21 @@ export function CarScene({
             asked={target === "downPayment"}
             amount={leaving ? undefined : answers.downPayment}
           />
-          <g transform={`translate(${CALENDAR.join(" ")})`}>
-            <Appearing shown={hasCalendar}>
-              {hasCalendar && (
-                <Calendar timing={answers.timing} language={language} words={words.onTheCar} />
-              )}
-            </Appearing>
+          {details && (
+            <g transform={`translate(${TRADE_IN.join(" ")})`}>
+              <TradeInCar
+                use={use}
+                asked={target === "tradeIn"}
+                tradeIn={details.tradeIn}
+                words={words.onTheCar}
+              />
+            </g>
+          )}
+          <g transform={`translate(${STAND.join(" ")})`}>
+            {/* A new thing appears with each change */}
+            <g key={stand?.key} className={styles.stand}>
+              {stand?.drawing}
+            </g>
           </g>
         </g>
       </svg>
@@ -190,8 +268,8 @@ function cameraOn({ at: [x, y], zoom }: Camera) {
   return `translate(150px, 66px) scale(${zoom}) translate(${-x}px, ${-y}px)`;
 }
 
-/** The other two show an empty place for the cash, and the calendar itself. */
-function hasSpot(stop: Stop | null) {
+/** The other questions show an empty place, or the thing itself. */
+function hasSpot(stop: Stop | null): stop is "total" | "insurance" | "gas" {
   return stop === "total" || stop === "insurance" || stop === "gas";
 }
 

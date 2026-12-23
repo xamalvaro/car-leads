@@ -54,6 +54,20 @@ async function openContactForm(page: Page, language: Language, zipCode: string, 
   await page.keyboard.press("Enter");
 }
 
+type Words = ReturnType<typeof wordsFor>;
+type TapStep = Exclude<keyof Words["contact"]["steps"], "details">;
+
+/** Answers each question of the request with a tap, checking that it is the one on the screen. */
+async function tapThrough(page: Page, { contact }: Words, answers: [TapStep, string][]) {
+  for (const [step, answer] of answers) {
+    await expect(heading(page)).toHaveText(contact.steps[step].title);
+    await expect(heading(page)).toBeFocused();
+    await expectGoodScreen(page);
+    await button(page, answer).click();
+  }
+  await expect(heading(page)).toHaveText(contact.steps.details.title);
+}
+
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 for (const language of LANGUAGES) {
@@ -64,32 +78,38 @@ for (const language of LANGUAGES) {
     const { zipCode, names } = await twoDealers();
     const mobile = newMobile();
     await openContactForm(page, language, zipCode);
-    await expect(heading(page)).toHaveText(fill(contact.title, { dealer: names[0] }));
-    await expect(heading(page)).toBeFocused();
-    await expect(page.getByText(contact.incomeRange)).toHaveCount(0);
-    await expect(page.getByText(contact.incomeSource)).toHaveCount(0);
+    await tapThrough(page, words, [
+      ["request", contact.requests.call],
+      ["callTime", contact.timesOfDay.evening],
+      ["contactMethod", contact.contactMethods.text],
+      ["tradeIn", contact.tradeIns.paidOff],
+      ["payment", contact.skip],
+    ]);
     await expectGoodScreen(page);
 
     // Nothing filled in: every problem is named, and the first one is next.
-    await button(page, contact.send).click();
-    const { request, contactMethod, name, consent } = contact.problems;
-    for (const problem of [request, contactMethod, name, consent]) {
-      await expect(page.getByText(problem)).toBeVisible();
-    }
-    await expect(button(page, contact.requests.call)).toBeFocused();
+    await button(page, words.questions.next).click();
+    const { name, mobile: noMobile, consent } = contact.problems;
+    for (const problem of [name, noMobile]) await expect(page.getByText(problem)).toBeVisible();
+    await expect(page.getByLabel(contact.name)).toBeFocused();
     await expectGoodScreen(page);
-
-    await button(page, contact.requests.call).click();
-    await button(page, contact.contactMethods.text).click();
     await page.getByLabel(contact.name).fill("Test Shopper");
     await page.getByLabel(contact.mobile).fill(mobile);
 
-    // Optional, and a second tap takes an answer back.
-    await button(page, contact.timesOfDay.evening).click();
-    await button(page, contact.tradeIns.paidOff).click();
+    // An optional answer: a second tap takes it back.
+    await button(page, words.questions.back).click();
+    await button(page, words.questions.back).click();
+    await expect(heading(page)).toHaveText(contact.steps.tradeIn.title);
+    const paidOff = button(page, contact.tradeIns.paidOff);
+    await expect(paidOff).toHaveAttribute("aria-pressed", "true");
+    await paidOff.click();
+    await expect(paidOff).toHaveAttribute("aria-pressed", "false");
+    await button(page, contact.skip).click();
     await button(page, contact.payments.cash).click();
-    await button(page, contact.payments.cash).click();
-    await expect(button(page, contact.payments.cash)).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByLabel(contact.name)).toHaveValue("Test Shopper");
+    await button(page, words.questions.next).click();
+    await expect(heading(page)).toHaveText(fill(contact.title, { dealer: names[0] }));
+    await expectGoodScreen(page);
 
     // Another dealer: the box is empty again and names the new one.
     const box = page.getByRole("checkbox");
@@ -132,7 +152,8 @@ for (const language of LANGUAGES) {
     expect(await leadsOf(names[0])).toEqual([]);
     expect(await leadsOf(names[1])).toMatchObject([
       {
-        language, mobile, request: "call", contact_method: "text", total: 600, gas: 100,
+        language, mobile, request: "call", call_time: "evening", contact_method: "text",
+        trade_in: null, payment: "cash", total: 600, gas: 100,
         ad_source: "ad", wording: fill(contact.consent, { dealer: names[1] }),
       },
     ]);
@@ -148,44 +169,46 @@ for (const language of LANGUAGES) {
     const { zipCode, names } = await twoDealers();
     await openContactForm(page, language, zipCode);
     await button(page, contact.requests.visit).click();
-    await button(page, contact.contactMethods.email).click();
+    await expect(heading(page)).toHaveText(contact.steps.visitDay.title);
+    await expect(page.getByRole("group").getByRole("button")).toHaveCount(7);
+    await expectGoodScreen(page);
+    // A visit needs a day and a time, whatever the address says.
+    await expect(button(page, contact.skip)).toHaveCount(0);
+    await page.getByRole("group").getByRole("button").last().click();
+    await tapThrough(page, words, [
+      ["visitTime", contact.timesOfDay.evening],
+      ["contactMethod", contact.contactMethods.email],
+      ["tradeIn", contact.skip],
+      ["payment", contact.skip],
+    ]);
     await expect(page.getByLabel(contact.mobile)).toHaveCount(0);
     await page.getByLabel(contact.name).fill("Test Shopper");
     await page.getByLabel(contact.email, { exact: true }).fill("shopper@example");
-    await page.getByRole("checkbox").check();
-    await button(page, contact.send).click();
-    const { visitDay, visitTime, email } = contact.problems;
-    for (const problem of [visitDay, visitTime, email]) {
-      await expect(page.getByText(problem)).toBeVisible();
-    }
+    await button(page, words.questions.next).click();
+    await expect(page.getByText(contact.problems.email)).toBeVisible();
     await expectGoodScreen(page);
+    const address = `${randomUUID()}@example.com`;
+    await page.getByLabel(contact.email, { exact: true }).fill(address);
+    await button(page, words.questions.next).click();
+    await page.getByRole("checkbox").check();
 
-    // A change of language keeps what was typed, but not the consent. Another language
-    // can mean other dealers, so it checks the ZIP code again.
+    // A change of language keeps the answers and the place, but not the consent. Another
+    // language can mean other dealers, so it checks the ZIP code again.
     const other = language === "en" ? "es" : "en";
     await page.getByRole("link", { name: other.toUpperCase() }).click();
     await button(page, wordsFor(other).zipCode.check).click();
-    await expect(page.getByLabel(wordsFor(other).contact.name)).toHaveValue("Test Shopper");
+    await expect(heading(page)).toHaveText(fill(wordsFor(other).contact.title, { dealer: names[0] }));
     await expect(page.getByRole("checkbox")).not.toBeChecked();
     await page.getByRole("link", { name: language.toUpperCase() }).click();
     await button(page, words.zipCode.check).click();
-    await expect(page.getByLabel(contact.name)).toHaveValue("Test Shopper");
     await expect(page.getByRole("checkbox")).not.toBeChecked();
-
-    const days = page.getByRole("group", { name: contact.visitDay }).getByRole("button");
-    await expect(days).toHaveCount(7);
-    const lastDay = visitDays()[6];
-    await days.last().click();
-    await button(page, contact.timesOfDay.evening).click();
-    const address = `${randomUUID()}@example.com`;
-    await page.getByLabel(contact.email, { exact: true }).fill(address);
     await page.getByRole("checkbox").check();
     await button(page, contact.send).click();
 
     await expect(heading(page)).toHaveText(sent.title);
     await expect(page.getByText(fill(sent.visit, { dealer: names[0] }))).toBeVisible();
     expect(await leadsOf(names[0])).toMatchObject([
-      { email: address, mobile: null, visit_day: lastDay, visit_time: "evening" },
+      { email: address, mobile: null, visit_day: visitDays()[6], visit_time: "evening" },
     ]);
   });
 
@@ -198,7 +221,7 @@ for (const language of LANGUAGES) {
     await expect(page.getByText(words.zipCode.outsideTitle)).toBeVisible();
     await expect(page.getByRole("checkbox")).toHaveCount(0);
     await expectGoodScreen(page);
-    await page.goto(`/${language}?step=contact`);
+    await page.goto(`/${language}?step=details`);
     await expect(heading(page)).toHaveText(words.zipCode.title);
     await button(page, words.zipCode.backToPlan).click();
     await expect(heading(page)).toHaveText(words.plan.title);
@@ -208,22 +231,25 @@ for (const language of LANGUAGES) {
     const { zipCode, names } = await twoDealers();
     const mobile = newMobile();
     await openContactForm(page, language, zipCode, INCOME_SITE);
-    const income = page.getByRole("group", { name: contact.incomeRange });
-    await expect(income).toBeVisible();
-    await expectGoodScreen(page);
-    await income.getByRole("button", { name: contact.incomeRanges.from3000 }).click();
-    await income.getByRole("button", { name: contact.noIncome }).click();
-    const source = page.getByRole("group", { name: contact.incomeSource });
-    await expect(page.getByText(contact.incomeTime)).toHaveCount(0);
-    await source.getByRole("button", { name: contact.incomeSources.job }).click();
-    await button(page, contact.incomeTimes.from2years).click();
-    await expectGoodScreen(page);
-    await source.getByRole("button", { name: contact.noIncome }).click();
-    await expect(page.getByText(contact.incomeTime)).toHaveCount(0);
-    await button(page, contact.requests.call).click();
-    await button(page, contact.contactMethods.call).click();
+    await tapThrough(page, words, [
+      ["request", contact.requests.call],
+      ["callTime", contact.skip],
+      ["contactMethod", contact.contactMethods.call],
+      ["tradeIn", contact.tradeIns.none],
+      ["payment", contact.payments.notSure],
+      ["incomeRange", contact.noIncome],
+      ["incomeSource", contact.incomeSources.job],
+      ["incomeTime", contact.incomeTimes.from2years],
+    ]);
+    // Without a source, the question that depends on it goes too.
+    await button(page, words.questions.back).click();
+    await button(page, words.questions.back).click();
+    await button(page, contact.incomeSources.job).click();
+    await button(page, contact.noIncome).click();
+    await expect(heading(page)).toHaveText(contact.steps.details.title);
     await page.getByLabel(contact.name).fill("Test Shopper");
     await page.getByLabel(contact.mobile).fill(mobile);
+    await button(page, words.questions.next).click();
     await page.getByRole("checkbox").check();
     await button(page, contact.send).click();
     await expect(heading(page)).toHaveText(code.title);
@@ -260,17 +286,24 @@ test.describe(() => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
   test("the car drives away once the request is sent", async ({ page }) => {
-    const { contact, sent } = wordsFor("en");
+    const { contact, code, sent } = wordsFor("en");
     const { zipCode } = await twoDealers();
     await openContactForm(page, "en", zipCode);
-    await button(page, contact.requests.visit).click();
-    await page.getByRole("group", { name: contact.visitDay }).getByRole("button").first().click();
-    await button(page, contact.timesOfDay.morning).click();
-    await button(page, contact.contactMethods.email).click();
+    await tapThrough(page, wordsFor("en"), [
+      ["request", contact.requests.call],
+      ["callTime", contact.skip],
+      ["contactMethod", contact.contactMethods.text],
+      ["tradeIn", contact.tradeIns.paidOff],
+      ["payment", contact.skip],
+    ]);
+    const mobile = newMobile();
     await page.getByLabel(contact.name).fill("Test Shopper");
-    await page.getByLabel(contact.email, { exact: true }).fill(`${randomUUID()}@example.com`);
+    await page.getByLabel(contact.mobile).fill(mobile);
+    await button(page, wordsFor("en").questions.next).click();
     await page.getByRole("checkbox").check();
     await button(page, contact.send).click();
+    await page.getByLabel(code.label, { exact: true }).fill(await textedCode(mobile));
+    await button(page, code.confirm).click();
     await expect(heading(page)).toHaveText(sent.title);
     // The car's body, wherever it is drawn
     const car = page.locator('main svg path[fill="var(--color-car-family)"]').first();

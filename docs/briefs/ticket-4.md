@@ -7,7 +7,7 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 **Build**
 - ZIP step, then **matching** (ZIP and language in, dealer out; the longest-waiting dealer wins ties; paused dealers never match).
 - "Find a dealership near me" button on the plan, shown only when the plan's verdict is "enough".
-- Contact form and confirmation as in SPEC steps 4 to 6. After the request is sent, the car drives away (skipped with reduced motion). Outside the area there is no form.
+- Request questions, one per screen in the car scene, and confirmation as in SPEC steps 4 to 6. After the request is sent, the car drives away (skipped with reduced motion). Outside the area there is no form.
 - **Call or visit**: the shopper picks "Call me" or "I'd like to visit" (day in the next seven, plus morning, afternoon or evening). Saved on the lead. Word it as a request the dealership will confirm, never as a booked appointment. "Call me" needs a mobile number.
 - **Phone confirmation**: a texted code through Twilio Verify, checked on the server before a lead with a mobile number is saved. Keep Twilio behind one small module, with a fake sender for development and tests. It is off by default because there is no Twilio account yet; while off, the form works without it. Keys are server settings, never in the repository. Limit codes per number and per visitor, so nobody can run up the bill.
 - **Income range**: optional, tappable, with "I'd rather not say". Put it behind one server-side setting that is off by default. Alvaro wants the question; it turns on only after the GM and a lawyer agree.

@@ -102,6 +102,42 @@ function adText(value: unknown) {
   return text(value).slice(0, 100) || undefined;
 }
 
+/** Reads what was filled in. Anything that is missing or wrong is null. */
+function readDetails(details: Details, now?: Date) {
+  const request = oneOf(REQUESTS, details.request);
+  const contactMethod = oneOf(CONTACT_METHODS, details.contactMethod);
+  const needed = needs({ request, contactMethod });
+  const email = text(details.email).toLowerCase();
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
+  const visits = request === "visit";
+  return {
+    request,
+    contactMethod,
+    needed,
+    visitDay: visits ? oneOf(visitDays(now), details.visitDay) : null,
+    visitTime: visits ? oneOf(TIMES_OF_DAY, details.visitTime) : null,
+    name: text(details.name),
+    mobile: needed.mobile ? readMobile(text(details.mobile)) : null,
+    email: needed.email && validEmail ? email : null,
+    wantedCar: text(details.wantedCar),
+  };
+}
+
+/** What is still missing or wrong, in the order the shopper is asked for it. */
+export function detailProblems(details: Details, now?: Date): Problem[] {
+  const read = readDetails(details, now);
+  const problems: Problem[] = [];
+  if (!read.request) problems.push("request");
+  if (read.request === "visit" && !read.visitDay) problems.push("visitDay");
+  if (read.request === "visit" && !read.visitTime) problems.push("visitTime");
+  if (!read.contactMethod) problems.push("contactMethod");
+  if (!read.name || read.name.length > 100) problems.push("name");
+  if (read.needed.mobile && !read.mobile) problems.push("mobile");
+  if (read.needed.email && !read.email) problems.push("email");
+  if (read.wantedCar.length > 200) problems.push("wantedCar");
+  return problems;
+}
+
 /**
  * Checks a request on the server. What the browser sends can be anything, whatever
  * its type says. There is a lead only if there are no problems.
@@ -115,28 +151,10 @@ export function checkNewLead(
   // The form cannot send these, so there is nobody to explain it to.
   if (!isComplete(answers) || !isZipCode(typed.zipCode)) throw new Error("Not from the form");
 
-  const request = oneOf(REQUESTS, details.request);
-  const contactMethod = oneOf(CONTACT_METHODS, details.contactMethod);
-  const needed = needs({ request, contactMethod });
-  const visitDay = request === "visit" ? oneOf(visitDays(now), details.visitDay) : null;
-  const visitTime = request === "visit" ? oneOf(TIMES_OF_DAY, details.visitTime) : null;
-  const name = text(details.name);
-  const mobile = needed.mobile ? readMobile(text(details.mobile)) : null;
-  const typedEmail = text(details.email).toLowerCase();
-  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail) && typedEmail.length <= 254;
-  const email = needed.email && validEmail ? typedEmail : null;
-  const wantedCar = text(details.wantedCar);
+  const { request, contactMethod, visitDay, visitTime, name, mobile, email, wantedCar } =
+    readDetails(details, now);
   const incomeSource = askIncome ? oneOf(INCOME_SOURCES, details.incomeSource) : null;
-
-  const problems: Problem[] = [];
-  if (!request) problems.push("request");
-  if (request === "visit" && !visitDay) problems.push("visitDay");
-  if (request === "visit" && !visitTime) problems.push("visitTime");
-  if (!contactMethod) problems.push("contactMethod");
-  if (!name || name.length > 100) problems.push("name");
-  if (needed.mobile && !mobile) problems.push("mobile");
-  if (needed.email && !email) problems.push("email");
-  if (wantedCar.length > 200) problems.push("wantedCar");
+  const problems = detailProblems(details, now);
   if (typed.agreed !== true) problems.push("consent");
 
   if (problems.length || !request || !contactMethod) return { lead: null, problems };

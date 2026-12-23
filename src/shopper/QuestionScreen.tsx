@@ -2,10 +2,11 @@ import { useState } from "react";
 import { TIMINGS, UNSURE, type Amount, type Answers } from "@/budgetPlan/budgetPlan";
 import { QUESTIONS, type Question } from "@/budgetPlan/questions";
 import { formatDollars } from "@/money/dollars";
-import { fill, type Words } from "@/words/words";
+import type { Words } from "@/words/words";
 import { Choice, Choices } from "./Choice";
 import { OtherAmount } from "./OtherAmount";
 import { PanelButton } from "./PanelButton";
+import { Progress } from "./Progress";
 import styles from "./QuestionScreen.module.css";
 
 /** The first question, the car's use, is on the landing page. */
@@ -45,20 +46,12 @@ export function QuestionScreen({
 
   return (
     <div className={styles.screen}>
-      <div className={styles.progress}>
-        <span id="progress">
-          {fill(words.questions.progress, {
-            number: String(number),
-            count: String(QUESTIONS.length),
-          })}
-        </span>
-        <span className={styles.track}>
-          <span
-            className={styles.done}
-            style={{ width: `${(number / (QUESTIONS.length + 1)) * 100}%` }}
-          />
-        </span>
-      </div>
+      <Progress
+        number={number}
+        count={QUESTIONS.length}
+        share={number / (QUESTIONS.length + 1)}
+        words={words}
+      />
       <h1
         id="question"
         className={styles.question}

@@ -121,13 +121,15 @@ export function CashStack({ x, asked, amount }: { x: number; asked: boolean; amo
   );
 }
 
-/** This month on a stand, 88 by 102. The days the shopper has left are yellow. */
+/** This month on a stand, 88 by 102. Yellow days: the ones left to buy, or the visit. */
 export function Calendar({
   timing,
+  visitDay,
   language,
   words,
 }: {
   timing?: Timing;
+  visitDay?: string | null;
   language: Language;
   words: SceneWords;
 }) {
@@ -142,7 +144,7 @@ export function Calendar({
       <text x="44" y="15.5" className={`${styles.text} ${styles.month}`} fontSize="9">
         {month}
       </text>
-      {calendarDays(today, timing).map(({ number, inMonth, daysAway, marked }, index) => (
+      {calendarDays(today, visitDay ?? timing).map(({ number, inMonth, daysAway, marked }, index) => (
         <g key={index} transform={`translate(${5 + (index % 7) * 11.1} ${22.5 + Math.floor(index / 7) * 10.6})`}>
           <rect width="10.3" height="9.8" rx="1" className={styles.day} />
           <rect
@@ -150,7 +152,7 @@ export function Calendar({
             height="9.8"
             rx="1"
             className={marked ? `${styles.mark} ${styles.marked}` : styles.mark}
-            style={{ transitionDelay: `calc(var(--motion-answer) * ${marked ? daysAway * 0.02 : 0})` }}
+            style={{ transitionDelay: `calc(var(--motion-answer) * ${marked && !visitDay ? daysAway * 0.02 : 0})` }}
           />
           {daysAway === 0 && (
             <rect x=".6" y=".6" width="9.1" height="8.6" rx="1" className={styles.today} />

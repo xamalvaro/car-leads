@@ -7,16 +7,20 @@ import { isComplete, QUESTIONS, type Question } from "@/budgetPlan/questions";
 import { CarScene } from "@/cars/CarScene";
 import type { CarUse } from "@/cars/carUse";
 import type { Language } from "@/language/language";
+import type { Details } from "@/leads/newLead";
 import { motionTime } from "@/theme/motion";
 import { wordsFor } from "@/words/words";
 import { rememberAd } from "./ad";
 import { currentAnswers, saveAnswer, useAnswers } from "./answers";
 import { CodeScreen } from "./CodeScreen";
-import { ContactScreen } from "./ContactScreen";
-import { changeDealerRequest, useDealerRequest } from "./dealerRequest";
+import { changeDealerRequest, currentDealerRequest, useDealerRequest } from "./dealerRequest";
+import { DetailsScreen } from "./DetailsScreen";
 import { Landing } from "./Landing";
 import { PlanScreen } from "./PlanScreen";
 import { QuestionScreen } from "./QuestionScreen";
+import { RequestQuestion, type TapStep } from "./RequestQuestion";
+import { furthestRequestStep, requestSteps, type RequestStep } from "./requestSteps";
+import { SendScreen } from "./SendScreen";
 import { SentScreen } from "./SentScreen";
 import styles from "./ShopperFlow.module.css";
 import {
@@ -52,8 +56,12 @@ function Steps({ language }: { language: Language }) {
   const request = useDealerRequest();
   // Which dealers fit depends on the language, so a change of language asks again
   const found = request.found?.language === language ? request.found : null;
-  const step = stepToShow(query.get("step"), answers, {
+  const asked = requestSteps(request.details, !!found?.askIncome);
+  const requested = query.get("step");
+  const step = stepToShow(requested, answers, {
     dealersFound: !!found?.dealers.length,
+    steps: asked,
+    furthest: furthestRequestStep(request.details),
     codeSent: !!request.waiting,
     sent: !!request.sent,
   });
@@ -71,7 +79,20 @@ function Steps({ language }: { language: Language }) {
 
   function answer<Q extends Question>(question: Q, value: Answers[Q]) {
     saveAnswer(question, value);
-    advance(motionTime("--motion-answer"));
+    advance(motionTime("--motion-answer"), () => nextStep(currentAnswers()));
+  }
+
+  function changeDetails(changed: Partial<Details>) {
+    const { details } = currentDealerRequest();
+    // For how long means nothing without a source
+    const noSource = changed.incomeSource === null && { incomeTime: null };
+    changeDealerRequest({ details: { ...details, ...changed, ...noSource } });
+  }
+
+  /** The step after this one, or before it, which can depend on the answer just given. */
+  function besideStep(step: RequestStep, by: 1 | -1): Step {
+    const steps = requestSteps(currentDealerRequest().details, !!found?.askIncome);
+    return steps[steps.indexOf(step) + by] ?? "zipCode";
   }
 
   // Later steps are only reachable with a car chosen
@@ -88,7 +109,7 @@ function Steps({ language }: { language: Language }) {
 
   return (
     <main
-      className={step === "contact" ? `${styles.flow} ${styles.wide}` : styles.flow}
+      className={styles.flow}
       data-fills-window
       data-under-sky
     >
@@ -97,8 +118,9 @@ function Steps({ language }: { language: Language }) {
         answers={answers}
         language={language}
         words={words}
-        lookAt={isAsking(step) ? step : null}
-        small={step === "contact"}
+        details={isRequestStep(step) || step === "code" ? request.details : undefined}
+        lookAt={isAsking(step) || (isRequestStep(step) && step !== "send") || step === "code" ? step : null}
+        small={step === "details" || step === "send"}
         leaving={step === "sent"}
         drivingFrom={drivingFrom}
         onArrived={() => setDrivingFrom(null)}
@@ -137,20 +159,56 @@ function Steps({ language }: { language: Language }) {
             request={request}
             language={language}
             words={words}
-            onFound={() => openStep("contact")}
+            // After a change of language, back to the question they were at
+            onFound={() => {
+              if (requested === "code") openStep("send");
+              else if (!asked.some((name) => name === requested)) openStep("request");
+            }}
             onBack={() => openStep("plan")}
           />
         )}
-        {step === "contact" && isComplete(answers) && found && (
-          <ContactScreen
+        {isTapStep(step) && (
+          <RequestQuestion
+            key={step}
+            step={step}
+            steps={asked}
+            details={request.details}
+            language={language}
+            words={words}
+            onAnswer={(changed) => {
+              changeDetails(changed);
+              advance(motionTime("--motion-answer"), () => besideStep(step, 1));
+            }}
+            onClear={(changed) => {
+              changeDetails(changed);
+              stay();
+            }}
+            onBack={() => openStep(besideStep(step, -1))}
+            onNext={() => openStep(besideStep(step, 1))}
+          />
+        )}
+        {step === "details" && found && (
+          <DetailsScreen
             request={request}
+            steps={asked}
+            textsCode={found.textsCode}
+            words={words}
+            onNext={() => openStep("send")}
+            onBack={() => openStep(besideStep("details", -1))}
+          />
+        )}
+        {step === "send" && isComplete(answers) && found && (
+          <SendScreen
+            request={request}
+            steps={asked}
             found={found}
             answers={answers}
             language={language}
             words={words}
             onCodeSent={() => openStep("code")}
             onSent={() => openStep("sent")}
-            onBack={() => openStep("zipCode")}
+            onSolve={openStep}
+            onBack={() => openStep("details")}
           />
         )}
         {step === "code" && request.waiting && (
@@ -159,7 +217,7 @@ function Steps({ language }: { language: Language }) {
             language={language}
             words={words}
             onSent={() => openStep("sent")}
-            onBack={() => openStep("contact")}
+            onBack={() => openStep("details")}
           />
         )}
         {step === "sent" && request.sent && (
@@ -173,6 +231,15 @@ function Steps({ language }: { language: Language }) {
 /** Whether this step is a question about the car, after the landing page. */
 function isAsking(step: Step): step is Exclude<Question, "carUse"> {
   return step !== "carUse" && QUESTIONS.some((question) => question === step);
+}
+
+function isRequestStep(step: Step): step is RequestStep {
+  return isTapStep(step) || step === "details" || step === "send";
+}
+
+function isTapStep(step: Step): step is TapStep {
+  const others: readonly Step[] = [...QUESTIONS, "plan", "zipCode", "details", "send", "code", "sent"];
+  return !others.includes(step);
 }
 
 /** Puts the step in the address, so the browser's Back button works. */
@@ -203,10 +270,10 @@ function useStepChange(step: Step) {
   useLayoutEffect(() => () => window.clearTimeout(waiting.current), [step]);
 
   /** Moves on once the answer has appeared on the car. A second tap restarts it. */
-  function advance(delay: number) {
+  function advance(delay: number, next: () => Step) {
     stay();
     waiting.current = window.setTimeout(
-      () => openStep(nextStep(currentAnswers())),
+      () => openStep(next()),
       delay,
     );
   }

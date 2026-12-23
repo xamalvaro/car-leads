@@ -78,6 +78,19 @@
   fill: var(--color-action);
 }
 
+.stand {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: stand-up calc(var(--motion-answer) * 0.65) cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes stand-up {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
 /* Marks the part of the car this question is about, once the camera is there */
 .spot {
   fill: none;

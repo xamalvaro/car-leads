@@ -26,6 +26,10 @@ describe("calendarDays", () => {
     expect(marked("2026-12-01", "thisMonth")).toHaveLength(30);
   });
 
+  it("marks one picked day", () => {
+    expect(marked("2026-12-23", "2026-12-28")).toEqual([28]);
+  });
+
   it("marks nothing without a hurry or an answer", () => {
     expect(marked("2026-12-23", "justLooking")).toEqual([]);
     expect(marked("2026-12-23")).toEqual([]);

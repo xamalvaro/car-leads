@@ -42,17 +42,22 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
   - Gas: a pump nozzle in the fuel cap.
   - Down payment: cash on the curb, one bundle for every $500, up to six.
   - Timing: this month's calendar beside the car. The days they have left turn yellow.
+- The request to a dealer goes on in the same scene, with one thing standing beside the car for each question:
+  - Call or visit: a phone that rings, or the calendar, which then marks the day picked.
+  - Time of day: a street clock. Contact method: the phone shows a call, a text or an email.
+  - Trade-in: the camera moves back to a second car driving in, with its own window sticker.
+  - Way to pay: bills, a dealership, a bank or a question mark. Income: a pay slip that fills in.
+  - Name: a parking sign that spells the first name as it is typed.
 - The camera stops at each of these. After the request is sent, the cash is gone and the car drives away.
 - With reduced motion on, skip the waiting and the flying car.
 - The scene is hidden from screen readers. Every answer is a real button.
 
 ## Layout
-- Under 900px: scene above the questions, 158px high (132px on the plan, 92px on the contact form).
+- Under 900px: scene above the questions, 158px high (132px on the plan, 92px where there is something to type or agree to).
 - 900px and up: the parking lot fills the whole window, with no empty margins (Alvaro, 2026-12-22).
   - Landing page: the headline stands above the lot, with hills and palm trees behind its wall. The four cars park along the curb.
   - Questions: the street fills the window. The question is a white sign on a post at the right, and the camera centers on the space left of it.
   - Plan: the car with every answer on it, the result beside it, and the advice in columns across the full width below.
-- Contact form on a computer: a wider sign with fields side by side, so the street beside it does not run empty.
 - The footer is the last strip of the street, inside the window when the page is short.
 - Side margin on a computer: `--window-edge`, 24 to 96px.
 - Works from 320px wide. Buttons at least 44px high.

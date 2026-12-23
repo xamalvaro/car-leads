@@ -50,11 +50,6 @@
     overflow: clip;
   }
 
-  /* A long form gets a wider sign, so the street beside it does not run empty */
-  .wide {
-    --panel-width: clamp(620px, 50vw, 860px);
-  }
-
   .panel {
     position: relative;
     z-index: 2;
