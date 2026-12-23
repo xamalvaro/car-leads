@@ -67,6 +67,7 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(fill(contact.title, { dealer: names[0] }));
     await expect(heading(page)).toBeFocused();
     await expect(page.getByText(contact.incomeRange)).toHaveCount(0);
+    await expect(page.getByText(contact.incomeSource)).toHaveCount(0);
     await expectGoodScreen(page);
 
     // Nothing filled in: every problem is named, and the first one is next.
@@ -82,6 +83,13 @@ for (const language of LANGUAGES) {
     await button(page, contact.contactMethods.text).click();
     await page.getByLabel(contact.name).fill("Test Shopper");
     await page.getByLabel(contact.mobile).fill(mobile);
+
+    // Optional, and a second tap takes an answer back.
+    await button(page, contact.timesOfDay.evening).click();
+    await button(page, contact.tradeIns.paidOff).click();
+    await button(page, contact.payments.cash).click();
+    await button(page, contact.payments.cash).click();
+    await expect(button(page, contact.payments.cash)).toHaveAttribute("aria-pressed", "false");
 
     // Another dealer: the box is empty again and names the new one.
     const box = page.getByRole("checkbox");
@@ -168,7 +176,7 @@ for (const language of LANGUAGES) {
     await expect(days).toHaveCount(7);
     const lastDay = visitDays()[6];
     await days.last().click();
-    await button(page, contact.visitTimes.evening).click();
+    await button(page, contact.timesOfDay.evening).click();
     const address = `${randomUUID()}@example.com`;
     await page.getByLabel(contact.email, { exact: true }).fill(address);
     await page.getByRole("checkbox").check();
@@ -196,7 +204,7 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(words.plan.title);
   });
 
-  test(`the income question can be switched on and skipped in ${language}`, async ({ page }) => {
+  test(`the income questions can be switched on and skipped in ${language}`, async ({ page }) => {
     const { zipCode, names } = await twoDealers();
     const mobile = newMobile();
     await openContactForm(page, language, zipCode, INCOME_SITE);
@@ -205,6 +213,13 @@ for (const language of LANGUAGES) {
     await expectGoodScreen(page);
     await income.getByRole("button", { name: contact.incomeRanges.from3000 }).click();
     await income.getByRole("button", { name: contact.noIncome }).click();
+    const source = page.getByRole("group", { name: contact.incomeSource });
+    await expect(page.getByText(contact.incomeTime)).toHaveCount(0);
+    await source.getByRole("button", { name: contact.incomeSources.job }).click();
+    await button(page, contact.incomeTimes.from2years).click();
+    await expectGoodScreen(page);
+    await source.getByRole("button", { name: contact.noIncome }).click();
+    await expect(page.getByText(contact.incomeTime)).toHaveCount(0);
     await button(page, contact.requests.call).click();
     await button(page, contact.contactMethods.call).click();
     await page.getByLabel(contact.name).fill("Test Shopper");
@@ -215,7 +230,9 @@ for (const language of LANGUAGES) {
     await page.getByLabel(code.label, { exact: true }).fill(await textedCode(mobile, INCOME_SERVER_LOG));
     await button(page, code.confirm).click();
     await expect(heading(page)).toHaveText(sent.title);
-    expect(await leadsOf(names[0])).toMatchObject([{ income_range: null }]);
+    expect(await leadsOf(names[0])).toMatchObject([
+      { income_range: null, income_source: null, income_time: null },
+    ]);
   });
 
   test(`about us is one tap away and leads back to the plan in ${language}`, async ({ page }) => {
@@ -248,7 +265,7 @@ test.describe(() => {
     await openContactForm(page, "en", zipCode);
     await button(page, contact.requests.visit).click();
     await page.getByRole("group", { name: contact.visitDay }).getByRole("button").first().click();
-    await button(page, contact.visitTimes.morning).click();
+    await button(page, contact.timesOfDay.morning).click();
     await button(page, contact.contactMethods.email).click();
     await page.getByLabel(contact.name).fill("Test Shopper");
     await page.getByLabel(contact.email, { exact: true }).fill(`${randomUUID()}@example.com`);

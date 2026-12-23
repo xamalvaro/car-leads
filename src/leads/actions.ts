@@ -12,7 +12,7 @@ import { checkNewLead, FORM_VERSION, isZipCode, type Problem, type TypedRequest 
 
 export type FoundDealers = {
   dealers: MatchedDealer[];
-  /** Whether the contact form asks for an income range. */
+  /** Whether the contact form asks about income: how much, from where and for how long. */
   askIncome: boolean;
   /** Whether we text a code to a mobile number before the request goes out. */
   textsCode: boolean;

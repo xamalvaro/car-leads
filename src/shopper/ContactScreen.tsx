@@ -8,9 +8,13 @@ import { visitDays } from "@/leads/californiaDay";
 import {
   CONTACT_METHODS,
   INCOME_RANGES,
+  INCOME_SOURCES,
+  INCOME_TIMES,
   needs,
+  PAYMENTS,
   REQUESTS,
-  VISIT_TIMES,
+  TRADE_INS,
+  TIMES_OF_DAY,
   type Details,
   type Problem,
   type TypedRequest,
@@ -183,6 +187,17 @@ export function ContactScreen({
         </Choices>
       </Group>
 
+      {details.request === "call" && (
+        <OptionalGroup
+          name="call-time"
+          title={words.callTime}
+          options={TIMES_OF_DAY}
+          labels={words.timesOfDay}
+          chosen={details.callTime}
+          onChoose={(callTime) => change({ callTime })}
+        />
+      )}
+
       {details.request === "visit" && (
         <>
           <Group
@@ -204,10 +219,10 @@ export function ContactScreen({
           </Group>
           <Group name="visit-time" title={words.visitTime} problem={problemWith("visitTime")}>
             <Choices>
-              {VISIT_TIMES.map((visitTime) => (
+              {TIMES_OF_DAY.map((visitTime) => (
                 <Choice
                   key={visitTime}
-                  label={words.visitTimes[visitTime]}
+                  label={words.timesOfDay[visitTime]}
                   selected={details.visitTime === visitTime}
                   onClick={() => change({ visitTime })}
                 />
@@ -257,24 +272,57 @@ export function ContactScreen({
         onType={(wantedCar) => change({ wantedCar })}
       />
 
+      <OptionalGroup
+        name="trade-in"
+        title={words.tradeIn}
+        options={TRADE_INS}
+        labels={words.tradeIns}
+        chosen={details.tradeIn}
+        onChoose={(tradeIn) => change({ tradeIn })}
+      />
+      <OptionalGroup
+        name="payment"
+        title={words.payment}
+        options={PAYMENTS}
+        labels={words.payments}
+        chosen={details.payment}
+        onChoose={(payment) => change({ payment })}
+      />
+
       {askIncome && (
-        <Group name="income" title={words.incomeRange} hint={words.incomeHelp}>
-          <Choices>
-            {INCOME_RANGES.map((incomeRange) => (
-              <Choice
-                key={incomeRange}
-                label={words.incomeRanges[incomeRange]}
-                selected={details.incomeRange === incomeRange}
-                onClick={() => change({ incomeRange })}
-              />
-            ))}
-            <Choice
-              label={words.noIncome}
-              selected={details.incomeRange === null}
-              onClick={() => change({ incomeRange: null })}
+        <>
+          <OptionalGroup
+            name="income"
+            title={words.incomeRange}
+            hint={words.incomeHelp}
+            options={INCOME_RANGES}
+            labels={words.incomeRanges}
+            skip={words.noIncome}
+            chosen={details.incomeRange}
+            onChoose={(incomeRange) => change({ incomeRange })}
+          />
+          <OptionalGroup
+            name="income-source"
+            title={words.incomeSource}
+            options={INCOME_SOURCES}
+            labels={words.incomeSources}
+            skip={words.noIncome}
+            chosen={details.incomeSource}
+            onChoose={(incomeSource) =>
+              change(incomeSource ? { incomeSource } : { incomeSource, incomeTime: null })
+            }
+          />
+          {details.incomeSource && (
+            <OptionalGroup
+              name="income-time"
+              title={words.incomeTime}
+              options={INCOME_TIMES}
+              labels={words.incomeTimes}
+              chosen={details.incomeTime}
+              onChoose={(incomeTime) => change({ incomeTime })}
             />
-          </Choices>
-        </Group>
+          )}
+        </>
       )}
 
       {/* A program that fills in every field gives itself away here */}
@@ -366,6 +414,44 @@ function Group({
         </p>
       )}
     </div>
+  );
+}
+
+/** A question the shopper can skip. Tapping the chosen answer again clears it. */
+function OptionalGroup<T extends string>({
+  name,
+  title,
+  hint,
+  options,
+  labels,
+  skip,
+  chosen,
+  onChoose,
+}: {
+  name: string;
+  title: string;
+  hint?: string;
+  options: readonly T[];
+  labels: Record<T, string>;
+  /** Words for a button that gives no answer. */
+  skip?: string;
+  chosen: T | null;
+  onChoose: (option: T | null) => void;
+}) {
+  return (
+    <Group name={name} title={title} hint={hint}>
+      <Choices>
+        {options.map((option) => (
+          <Choice
+            key={option}
+            label={labels[option]}
+            selected={option === chosen}
+            onClick={() => onChoose(option === chosen ? null : option)}
+          />
+        ))}
+        {skip && <Choice label={skip} selected={!chosen} onClick={() => onChoose(null)} />}
+      </Choices>
+    </Group>
   );
 }
 

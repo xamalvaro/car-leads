@@ -54,7 +54,7 @@ The first time, the browser tests need `npx playwright install chromium`. In a C
 | `SITE_ADDRESS` | The site's own address, used in sign-in links |
 | `PHONE_CODES` | How shoppers' mobile numbers are confirmed. `off`, which it is when missing, saves them unconfirmed. `twilio` texts a code. `log` writes the code to the server's log instead: never use it on a public site |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE` | Only for `twilio`. From the Twilio console; keep the token secret. The service is a Verify service, its ID starts with `VA`, with codes of 6 digits |
-| `INCOME_QUESTION` | `on` asks shoppers for an optional income range. Keep it off until the GM and a lawyer agree |
+| `INCOME_QUESTION` | `on` asks shoppers optional questions about income: how much, from where and for how long. Keep it off until the GM and a lawyer agree |
 | `SIGN_IN_LINKS` | `log` writes sign-in links to the server's log. Never use it on a public site: whoever reads the log can sign in. Ticket 5 adds email |
 
 ## Setting up a hosted database

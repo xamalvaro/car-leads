@@ -107,7 +107,7 @@ describe("a request", () => {
       dealerId,
       consentShown: consent("Autos García", "es"),
       ad: { source: "facebook", campaign: "x".repeat(300) },
-      details: { mobile, wantedCar: " Honda Civic " },
+      details: { mobile, wantedCar: " Honda Civic ", callTime: "evening", tradeIn: "paidOff", payment: "dealerFinancing" },
     });
     expect(await sendWithCode(typed, "es")).toEqual({ status: "saved" });
 
@@ -116,7 +116,8 @@ describe("a request", () => {
     expect(lead).toMatchObject({
       status: "new", language: "es", name: "Test Shopper", mobile, email: null, zip_code: zipCode,
       car_use: "family", total: 600, insurance: 150, gas: null, down_payment: 0, timing: "thisWeek",
-      contact_method: "call", request: "call", wanted_car: "Honda Civic", income_range: null,
+      contact_method: "call", request: "call", wanted_car: "Honda Civic",
+      call_time: "evening", trade_in: "paidOff", payment: "dealerFinancing", income_range: null, income_source: null, income_time: null,
       ad_source: "facebook", ad_campaign: "x".repeat(100), ad_content: null, mobile_confirmed: true, duplicate_mobile: false,
       wording: consent("Autos García", "es"), dealer_name: "Autos García",
     });
@@ -204,18 +205,21 @@ describe("a request", () => {
     expect(await sendRequest("en", { ...typed, consentShown: consent("Other") }, null)).toEqual(refused);
   });
 
-  it("saves an income range only while the question is on", async () => {
+  it("saves the income answers only while the questions are on", async () => {
     const typed = await requestTo(newZipCode());
-    typed.details.incomeRange = "from3000";
+    Object.assign(typed.details, { incomeRange: "from3000", incomeSource: "job", incomeTime: "from2years" });
     expect((await findDealers("en", typed.zipCode)).askIncome).toBe(false);
     await sendWithCode(typed);
     vi.stubEnv("INCOME_QUESTION", "on");
     expect((await findDealers("en", typed.zipCode)).askIncome).toBe(true);
     await sendWithCode(typed);
-    typed.details.incomeRange = null;
+    Object.assign(typed.details, { incomeRange: null, incomeSource: null, incomeTime: null });
     await sendWithCode(typed);
-    const saved = (await leadsOf(typed.dealerId)).map(({ income_range }) => income_range);
-    expect(saved).toEqual([null, "from3000", null]);
+    const saved = (await leadsOf(typed.dealerId)).map(
+      ({ income_range, income_source, income_time }) => [income_range, income_source, income_time],
+    );
+    const nothing = [null, null, null];
+    expect(saved).toEqual([nothing, ["from3000", "job", "from2years"], nothing]);
   });
 
   it("is flagged when the same dealer already has the number", async () => {

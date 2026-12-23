@@ -13,6 +13,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 
 - Contact step lets the shopper ask for a call or a visit time (Alvaro, 2026-12-23).
 - Contact step can ask an income range, instead of a driver's license question (Alvaro, 2026-12-23). Built switched off until the GM and a lawyer agree.
+- Contact step also asks about a car to trade in, how the shopper plans to pay, the best time to call, and where their income comes from and for how long (Alvaro, 2026-12-22). All optional. The income one is built switched off, together with the income range.
 - Alvaro's business, alvaroscustomsoftware.com, appears as a footer link, not as the site's brand (Alvaro, 2026-12-23).
 - Working name: **Lot Ready**. It may change, so it lives in one place in the code (Alvaro, 2026-12-23). Name and web address availability not checked.
 - The "about us" text and contact email are in [about-us.md](about-us.md) (Alvaro, 2026-12-23).
@@ -38,16 +39,21 @@ No ad money is spent without Alvaro's separate OK.
    - If insurance and gas use up the total, or $150 or less is left (Claude's cutoff), suggest no car and let them change their numbers.
    - Any single answer can be changed from the plan. The plan can be copied without contact details.
 4. **ZIP code**, before any dealer is named. Outside the area: no contact form, and the plan still works.
-5. **Contact**: suggested dealer (can change), what happens next, preferred contact method, name, mobile or email to match that method, car they want (optional), a call or a visit, income range (optional, switched off for now), consent box that starts unticked and resets if the dealer changes.
+5. **Contact**: suggested dealer (can change), what happens next, preferred contact method, name, mobile or email to match that method, car they want (optional), a call or a visit, best time to call, trade-in and way to pay (optional), income questions (optional, switched off for now), consent box that starts unticked and resets if the dealer changes.
    - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven and morning, afternoon or evening. It is a request, not a booking: the page says the dealership will confirm the time.
    - **Mobile number**: confirmed with a texted code before the request is sent. If the code doesn't arrive, the shopper can resend it, fix the number or switch to email. Someone who gives only an email skips this.
+   - **Best time to call**: morning, afternoon or evening, only after "Call me".
+   - **Trade-in**: yes and paid off, yes and still owing, or no. We never set or suggest its price.
+   - **Way to pay**: cash, a dealership loan, their own bank, or not sure. It is what they plan, not an application.
    - **Income range**: monthly income before tax, in tappable ranges, with "I'd rather not say". It never changes the plan, the dealer match or whether the shopper can send the request. While switched off it is neither shown nor saved.
+   - **Income source**: a job, their own business or somewhere else, then for how long. Same switch and same rules as the range. "Somewhere else" on purpose does not ask about benefits or support payments.
 6. **Confirmation**: only says the request was received and which dealer will call. No vehicle or price details.
 
 Language, budget answers and the ad that brought them are saved on the lead. All text, consent included, exists in both languages. A fluent Spanish speaker checks it before launch.
 
 ## Lead tracker (dealer)
-- List of our leads for that dealer only, newest first, with language, budget answers, timing, contact details, call or visit request, and income range if given.
+- List of our leads for that dealer only, newest first, with language, budget answers, timing, contact details, call or visit request, best time to call, trade-in, way to pay, and the income answers if given.
+- Each lead opens with a one-line summary to read before calling (Alvaro, 2026-12-22), such as "Family car, $350 a month, $2,000 down, needs it this week, paid-off trade-in, call in the evening, speaks Spanish." It uses only what the shopper told us, and leaves out what they skipped.
 - Lead status: new, reached, came in, sold. One tap to change, and to undo.
 - "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
 - "Asked us to stop" flags an opt-out, which reaches Alvaro.
@@ -87,7 +93,7 @@ Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Cos
 - [ ] The Moreno Valley GM agrees to the pilot
 - [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration
 - [ ] The "only this dealer gets your details" and "may pay us" lines are true and checked by the lawyer
-- [ ] The GM and a lawyer agree to the income question, or it stays switched off
+- [ ] The GM and a lawyer agree to the income questions, or they stay switched off
 - [ ] Twilio account set up by Alvaro with a spending alert, and texted codes switched on and tested
 - [ ] Privacy policy published
 - [ ] Final brand name and web address chosen and checked as available (Lot Ready is only the working name)

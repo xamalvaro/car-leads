@@ -4,10 +4,16 @@ import type { Words } from "@/words/words";
 import { visitDays } from "./californiaDay";
 
 export const REQUESTS = ["call", "visit"] as const;
-export const VISIT_TIMES = ["morning", "afternoon", "evening"] as const;
+export const TIMES_OF_DAY = ["morning", "afternoon", "evening"] as const;
 export const CONTACT_METHODS = ["call", "text", "email"] as const;
+/** A car the shopper would trade in, and whether they still owe on it. */
+export const TRADE_INS = ["paidOff", "stillPaying", "none"] as const;
+export const PAYMENTS = ["cash", "dealerFinancing", "ownBank", "notSure"] as const;
 /** Monthly income before tax. Each range is named after where it starts. */
 export const INCOME_RANGES = ["under2000", "from2000", "from3000", "from4000", "from6000"] as const;
+export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
+/** How long they have had that income. */
+export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
 export const FORM_VERSION = "2026-12-23";
@@ -16,14 +22,20 @@ export const FORM_VERSION = "2026-12-23";
 export type Details = {
   request: (typeof REQUESTS)[number] | null;
   visitDay: string | null;
-  visitTime: (typeof VISIT_TIMES)[number] | null;
+  visitTime: (typeof TIMES_OF_DAY)[number] | null;
+  /** The best time to call, for a shopper who asks for a call. */
+  callTime: (typeof TIMES_OF_DAY)[number] | null;
   contactMethod: (typeof CONTACT_METHODS)[number] | null;
   name: string;
   mobile: string;
   email: string;
   wantedCar: string;
-  /** Null when not asked, not answered, or "I'd rather not say". */
+  tradeIn: (typeof TRADE_INS)[number] | null;
+  payment: (typeof PAYMENTS)[number] | null;
+  // The income answers are null when not asked, not answered, or "I'd rather not say"
   incomeRange: (typeof INCOME_RANGES)[number] | null;
+  incomeSource: (typeof INCOME_SOURCES)[number] | null;
+  incomeTime: (typeof INCOME_TIMES)[number] | null;
 };
 
 /** The ad that brought the shopper, from its link. */
@@ -58,9 +70,8 @@ export type NewLead = {
   wantedCar: string | null;
   request: (typeof REQUESTS)[number];
   visitDay: string | null;
-  visitTime: (typeof VISIT_TIMES)[number] | null;
-  incomeRange: (typeof INCOME_RANGES)[number] | null;
-};
+  visitTime: (typeof TIMES_OF_DAY)[number] | null;
+} & Pick<Details, "callTime" | "tradeIn" | "payment" | "incomeRange" | "incomeSource" | "incomeTime">;
 
 /** Whether this request needs a mobile number, and whether it needs an email. */
 export function needs({ request, contactMethod }: Pick<Details, "request" | "contactMethod">) {
@@ -108,13 +119,14 @@ export function checkNewLead(
   const contactMethod = oneOf(CONTACT_METHODS, details.contactMethod);
   const needed = needs({ request, contactMethod });
   const visitDay = request === "visit" ? oneOf(visitDays(now), details.visitDay) : null;
-  const visitTime = request === "visit" ? oneOf(VISIT_TIMES, details.visitTime) : null;
+  const visitTime = request === "visit" ? oneOf(TIMES_OF_DAY, details.visitTime) : null;
   const name = text(details.name);
   const mobile = needed.mobile ? readMobile(text(details.mobile)) : null;
   const typedEmail = text(details.email).toLowerCase();
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail) && typedEmail.length <= 254;
   const email = needed.email && validEmail ? typedEmail : null;
   const wantedCar = text(details.wantedCar);
+  const incomeSource = askIncome ? oneOf(INCOME_SOURCES, details.incomeSource) : null;
 
   const problems: Problem[] = [];
   if (!request) problems.push("request");
@@ -146,7 +158,12 @@ export function checkNewLead(
       request,
       visitDay,
       visitTime,
+      callTime: request === "call" ? oneOf(TIMES_OF_DAY, details.callTime) : null,
+      tradeIn: oneOf(TRADE_INS, details.tradeIn),
+      payment: oneOf(PAYMENTS, details.payment),
       incomeRange: askIncome ? oneOf(INCOME_RANGES, details.incomeRange) : null,
+      incomeSource,
+      incomeTime: incomeSource && oneOf(INCOME_TIMES, details.incomeTime),
     },
     problems: [],
   };

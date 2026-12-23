@@ -17,9 +17,16 @@ alter table app.leads
   add column request text not null check (request in ('call', 'visit')),
   add column visit_day date,
   add column visit_time text check (visit_time in ('morning', 'afternoon', 'evening')),
-  -- Null unless the question is switched on and the shopper gave a range.
+  -- These three are null when the shopper skipped the question.
+  add column call_time text check (call_time in ('morning', 'afternoon', 'evening')),
+  add column trade_in text check (trade_in in ('paidOff', 'stillPaying', 'none')),
+  add column payment text check (payment in ('cash', 'dealerFinancing', 'ownBank', 'notSure')),
+  -- Null unless the income questions are switched on and the shopper answered.
   add column income_range text
     check (income_range in ('under2000', 'from2000', 'from3000', 'from4000', 'from6000')),
+  add column income_source text check (income_source in ('job', 'ownBusiness', 'other')),
+  add column income_time text
+    check (income_time in ('under6months', 'from6months', 'from2years')),
   -- Where the shopper came from, as written in the ad's link.
   add column ad_source text check (length(ad_source) <= 100),
   add column ad_campaign text check (length(ad_campaign) <= 100),
@@ -31,6 +38,8 @@ alter table app.leads
   add check (mobile is not null or not mobile_confirmed),
   add check (length(email) <= 254),
   add check (case contact_method when 'email' then email is not null else mobile is not null end),
+  add check (request = 'call' or call_time is null),
+  add check (income_source is not null or income_time is null),
   add check (request <> 'call' or mobile is not null),
   add check ((request = 'visit') = (visit_day is not null)),
   add check ((request = 'visit') = (visit_time is not null));

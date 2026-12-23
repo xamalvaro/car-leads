@@ -75,6 +75,27 @@ describe("checkNewLead", () => {
     expect(check({ incomeRange: null }, {}, true).problems).toEqual([]);
   });
 
+  it("keeps where income comes from only while the question is on", () => {
+    const income = { incomeSource: "job", incomeTime: "from2years" } as const;
+    expect(check(income).lead).toMatchObject({ incomeSource: null, incomeTime: null });
+    expect(check(income, {}, true).lead).toMatchObject(income);
+    // For how long means nothing without a source
+    expect(check({ incomeTime: "from2years" }, {}, true).lead?.incomeTime).toBeNull();
+  });
+
+  it("keeps the best time to call only for a call", () => {
+    expect(check({ callTime: "evening" }).lead?.callTime).toBe("evening");
+    const visit = { request: "visit", visitDay: "2026-12-30", visitTime: "morning" } as const;
+    expect(check({ ...visit, callTime: "evening" }).lead?.callTime).toBeNull();
+  });
+
+  it("keeps a trade-in and a way to pay, and needs neither", () => {
+    const answers = { tradeIn: "stillPaying", payment: "ownBank" } as const;
+    expect(check(answers).lead).toMatchObject(answers);
+    expect(check({}).lead).toMatchObject({ tradeIn: null, payment: null });
+    expect(check({ tradeIn: "a boat" as never }).lead?.tradeIn).toBeNull();
+  });
+
   it("refuses answers and ZIP codes the form cannot send", () => {
     expect(() => check({}, { answers: {} as never })).toThrow();
     expect(() => check({}, { zipCode: "9255" })).toThrow();

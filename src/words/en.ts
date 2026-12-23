@@ -254,7 +254,7 @@ export const en = {
     requests: { call: "Call me", visit: "I’d like to visit" },
     visitDay: "Which day?",
     visitTime: "What time of day?",
-    visitTimes: { morning: "Morning", afternoon: "Afternoon", evening: "Evening" },
+    timesOfDay: { morning: "Morning", afternoon: "Afternoon", evening: "Evening" },
     visitNote: "This is a request, not a booking. {dealer} will confirm the time with you.",
     contactMethod: "How should they contact you first?",
     contactMethods: { call: "Call", text: "Text", email: "Email" },
@@ -263,6 +263,20 @@ export const en = {
     mobileHelp: "We text you a code to check the number. Your phone company may charge for the text.",
     email: "Email",
     wantedCar: "Any car in mind? (optional)",
+    callTime: "Best time to call? (optional)",
+    tradeIn: "Do you have a car to trade in? (optional)",
+    tradeIns: {
+      paidOff: "Yes, it’s paid off",
+      stillPaying: "Yes, I still owe on it",
+      none: "No",
+    },
+    payment: "How do you plan to pay? (optional)",
+    payments: {
+      cash: "Cash",
+      dealerFinancing: "Dealership loan",
+      ownBank: "My own bank",
+      notSure: "Not sure yet",
+    },
     incomeRange: "Monthly income before tax (optional)",
     incomeHelp: "It doesn’t change your plan or your request.",
     incomeRanges: {
@@ -271,6 +285,18 @@ export const en = {
       from3000: "$3,000 to $3,999",
       from4000: "$4,000 to $5,999",
       from6000: "$6,000 or more",
+    },
+    incomeSource: "Where does your income come from? (optional)",
+    incomeSources: {
+      job: "A job",
+      ownBusiness: "My own business",
+      other: "Somewhere else",
+    },
+    incomeTime: "For how long? (optional)",
+    incomeTimes: {
+      under6months: "Less than 6 months",
+      from6months: "6 months to 2 years",
+      from2years: "More than 2 years",
     },
     noIncome: "I’d rather not say",
     consent:

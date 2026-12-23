@@ -11,6 +11,7 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 - **Call or visit**: the shopper picks "Call me" or "I'd like to visit" (day in the next seven, plus morning, afternoon or evening). Saved on the lead. Word it as a request the dealership will confirm, never as a booked appointment. "Call me" needs a mobile number.
 - **Phone confirmation**: a texted code through Twilio Verify, checked on the server before a lead with a mobile number is saved. Keep Twilio behind one small module, with a fake sender for development and tests. It is off by default because there is no Twilio account yet; while off, the form works without it. Keys are server settings, never in the repository. Limit codes per number and per visitor, so nobody can run up the bill.
 - **Income range**: optional, tappable, with "I'd rather not say". Put it behind one server-side setting that is off by default. Alvaro wants the question; it turns on only after the GM and a lawyer agree.
+- **Best time to call** (only after "Call me"), **trade-in** and **way to pay**: optional, tappable. **Income source and for how long**: optional, behind the same setting as the income range (added by Alvaro, 2026-12-22).
 - **Footer** on the shopper pages: a small link to https://alvaroscustomsoftware.com, in both languages. It also links to the "about us" page.
 - **Working name**: replace the "[Brand name]" placeholder with Lot Ready, kept in one place so it can change with one edit.
 - **About us** page in both languages, using the text in docs/about-us.md.

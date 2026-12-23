@@ -259,7 +259,7 @@ export const es: Words = {
     requests: { call: "Que me llamen", visit: "Quiero ir a verlos" },
     visitDay: "¿Qué día?",
     visitTime: "¿A qué hora del día?",
-    visitTimes: { morning: "Mañana", afternoon: "Tarde", evening: "Noche" },
+    timesOfDay: { morning: "Mañana", afternoon: "Tarde", evening: "Noche" },
     visitNote: "Es una solicitud, no una cita. {dealer} confirmará la hora contigo.",
     contactMethod: "¿Cómo deben contactarte primero?",
     contactMethods: { call: "Llamada", text: "Mensaje de texto", email: "Correo" },
@@ -269,6 +269,20 @@ export const es: Words = {
       "Te enviamos un código por mensaje para revisar el número. Tu compañía de teléfono puede cobrarte el mensaje.",
     email: "Correo electrónico",
     wantedCar: "¿Tienes un auto en mente? (opcional)",
+    callTime: "¿A qué hora es mejor llamarte? (opcional)",
+    tradeIn: "¿Tienes un auto para dejar a cuenta? (opcional)",
+    tradeIns: {
+      paidOff: "Sí, ya está pagado",
+      stillPaying: "Sí, todavía lo debo",
+      none: "No tengo",
+    },
+    payment: "¿Cómo piensas pagar? (opcional)",
+    payments: {
+      cash: "De contado",
+      dealerFinancing: "A pagos en el lote",
+      ownBank: "Con mi propio banco",
+      notSure: "Todavía no sé",
+    },
     incomeRange: "Ingreso mensual antes de impuestos (opcional)",
     incomeHelp: "No cambia tu plan ni tu solicitud.",
     incomeRanges: {
@@ -277,6 +291,18 @@ export const es: Words = {
       from3000: "$3,000 a $3,999",
       from4000: "$4,000 a $5,999",
       from6000: "$6,000 o más",
+    },
+    incomeSource: "¿De dónde vienen tus ingresos? (opcional)",
+    incomeSources: {
+      job: "De un trabajo",
+      ownBusiness: "De mi propio negocio",
+      other: "De otra parte",
+    },
+    incomeTime: "¿Desde hace cuánto? (opcional)",
+    incomeTimes: {
+      under6months: "Menos de 6 meses",
+      from6months: "De 6 meses a 2 años",
+      from2years: "Más de 2 años",
     },
     noIncome: "Prefiero no decirlo",
     consent:
