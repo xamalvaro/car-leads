@@ -14,6 +14,8 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 - Contact step lets the shopper ask for a call or a visit time (Alvaro, 2026-12-23).
 - Contact step can ask an income range, instead of a driver's license question (Alvaro, 2026-12-23). Built switched off until the GM and a lawyer agree.
 - Alvaro's business, alvaroscustomsoftware.com, appears as a footer link, not as the site's brand (Alvaro, 2026-12-23).
+- Working name: **Lot Ready**. It may change, so it lives in one place in the code (Alvaro, 2026-12-23). Name and web address availability not checked.
+- The "about us" text and contact email are in [about-us.md](about-us.md) (Alvaro, 2026-12-23).
 
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
@@ -58,7 +60,7 @@ Usable leads at $60 or less each, at least half reached, at least one in five co
 
 ## Open: waiting for Alvaro
 - Confirming phone numbers with a texted code, and which service sends it. Not in ticket 4 until he decides.
-- A stronger reason to share details, the site's own brand name, and the "about us" text. The line that the dealership will contact shoppers about cars that fit their plan also needs the GM's yes.
+- A stronger reason to share details. The line that the dealership will contact shoppers about cars that fit their plan also needs the GM's yes.
 
 ## Not in version one
 Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers, AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
@@ -86,7 +88,9 @@ Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Cos
 - [ ] The "only this dealer gets your details" and "may pay us" lines are true and checked by the lawyer
 - [ ] The GM and a lawyer agree to the income question, or it stays switched off
 - [ ] Privacy policy published
-- [ ] Brand name and web address chosen
+- [ ] Final brand name and web address chosen and checked as available (Lot Ready is only the working name)
+- [ ] alvaroscustomsoftware.com is live, so the footer link works, and the contact email is read by someone
+- [ ] "About us" checked by the lawyer, and its Spanish by a fluent speaker
 - [ ] Alvaro OKs the ad spend
 
 ## Draft tickets (one thread each)

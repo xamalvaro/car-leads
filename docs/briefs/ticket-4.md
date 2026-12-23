@@ -10,7 +10,9 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 - Contact form and confirmation as in SPEC steps 4 to 6. After the request is sent, the car drives away (skipped with reduced motion). Outside the area there is no form.
 - **Call or visit**: the shopper picks "Call me" or "I'd like to visit" (day in the next seven, plus morning, afternoon or evening). Saved on the lead. Word it as a request the dealership will confirm, never as a booked appointment. "Call me" needs a mobile number.
 - **Income range**: optional, tappable, with "I'd rather not say". Put it behind one server-side setting that is off by default. Alvaro wants the question; it turns on only after the GM and a lawyer agree.
-- **Footer** on the shopper pages: a small link to https://alvaroscustomsoftware.com, in both languages. The site's own brand name stays the placeholder.
+- **Footer** on the shopper pages: a small link to https://alvaroscustomsoftware.com, in both languages. It also links to the "about us" page.
+- **Working name**: replace the "[Brand name]" placeholder with Lot Ready, kept in one place so it can change with one edit.
+- **About us** page in both languages, using the text in docs/about-us.md.
 - **leads** module saves the lead and its consent record together: exact wording, language, dealer name, date and time, form version.
 - Spam protection, and a flag on duplicate phone numbers.
 
@@ -21,6 +23,6 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 - With the income setting off, the question is not shown, and an income value sent straight to the server is not saved. With it on, skipping it never blocks the request.
 - A visit request without a day and time of day, or with a day outside the next seven, is refused with a clear message in both languages.
 
-**Do not**: build phone confirmation by text, the "about us" section or the stronger reason to share details (all still open, see SPEC), use real personal data, spend money, send messages to real people, or open the site to the public.
+**Do not**: build phone confirmation by text or the stronger reason to share details (both still open, see SPEC), use real personal data, spend money, send messages to real people, or open the site to the public.
 
 **Done when**: checks pass, and the pull request has evidence, merge danger and "After merging, you need to". Add only your own dated entry to PROGRESS.md.
