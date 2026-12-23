@@ -1,0 +1,129 @@
+/* Form fields and buttons for the sign-in, dealer and admin screens. */
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* A form in its own band, with its fields side by side where they fit. */
+.band {
+  padding: 18px;
+  border-top: var(--curb) solid var(--color-curb);
+  border-radius: var(--radius);
+  background: var(--color-panel-soft);
+}
+
+.band .form {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  align-items: start;
+  margin-top: 14px;
+}
+
+.title {
+  font-size: var(--font-size-question);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.2;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  font-weight: var(--font-weight-button);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: var(--border) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  color: inherit;
+  font: inherit;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-target);
+}
+
+.choice input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-action);
+}
+
+.hint {
+  color: var(--color-text-quiet);
+  font-size: var(--font-size-small);
+}
+
+.problem {
+  color: var(--color-error);
+  font-weight: var(--font-weight-button);
+}
+
+.mainButton,
+.quietButton {
+  max-width: 100%;
+  min-height: 48px;
+  padding: 8px 22px;
+  border: var(--border) solid var(--color-action);
+  border-radius: var(--radius);
+  background: var(--color-action);
+  color: var(--color-panel);
+  font-weight: var(--font-weight-button);
+}
+
+.band .mainButton {
+  justify-self: start;
+}
+
+.quietButton {
+  min-height: var(--tap-target);
+  padding: 6px 16px;
+  border-color: currentColor;
+  background: none;
+  color: inherit;
+}
+
+.mainButton:disabled {
+  cursor: progress;
+}
+
+/* Kept on the page for screen readers, but without the gap around it. */
+[role="status"].news:empty {
+  position: absolute;
+}
+
+.plain {
+  font-weight: var(--font-weight-body);
+}
+
+.news {
+  font-weight: var(--font-weight-button);
+}

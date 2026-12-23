@@ -1,0 +1,144 @@
+/* One color for every bar: the length says it all. */
+.graph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 2px;
+}
+
+.title {
+  padding-bottom: 8px;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.25;
+}
+
+.graph .title {
+  padding-inline: 10px;
+}
+
+.total,
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 5px;
+  min-height: 50px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  color: inherit;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.total,
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+
+.total {
+  align-items: center;
+  font-size: var(--font-size-question);
+  font-weight: var(--font-weight-heading);
+}
+
+.total strong {
+  font-size: var(--font-size-count);
+  line-height: 1;
+}
+
+.track {
+  display: block;
+  height: 14px;
+  border-left: 2px solid var(--color-text);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-action);
+}
+
+a.total[aria-current],
+a.bar[aria-current] {
+  background: var(--color-curb);
+}
+
+a.total:focus-visible,
+a.bar:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  a.total:not([aria-current]):hover,
+  a.bar:not([aria-current]):hover {
+    background: var(--color-tag-paused);
+  }
+}
+
+@media (forced-colors: active) {
+  .fill,
+  .columnFill {
+    background: CanvasText;
+  }
+
+  .total[aria-current],
+  .bar[aria-current] {
+    text-decoration: underline;
+  }
+}
+
+/* Only where there is room beside the list, so that on a phone the leads come first. */
+.weeks {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .weeks {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0 10px;
+  }
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-height: 130px;
+  max-height: 320px;
+  border-bottom: 2px solid var(--color-text);
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  font-size: var(--font-size-column-count);
+  font-weight: var(--font-weight-button);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.columnFill {
+  flex-basis: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-action);
+}
+
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  padding-top: 4px;
+  font-size: var(--font-size-small);
+}
