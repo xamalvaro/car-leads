@@ -76,7 +76,7 @@ Vehicle listings, prices, loan or trade-in estimates, credit applications, Socia
 - **results**: counts and costs.
 - **words**: every phrase in English and Spanish; a missing translation fails the build.
 
-Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Costs and plan limits get checked in ticket 1.
+Proposed tools: TypeScript, Next.js, Firestore on Firebase (Alvaro, 2026-12-23), hosted on Firebase App Hosting. Costs and plan limits get checked in ticket 1.
 
 ## Rules the checks must enforce
 - A dealer can never open another dealer's lead (test at the database).

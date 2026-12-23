@@ -5,23 +5,14 @@ import { CONTACT_EMAIL, MAKER } from "@/words/names";
 import { wordsFor } from "@/words/words";
 import { expect, test } from "./checks";
 import { INCOME_SERVER_LOG, INCOME_SITE, textedCode } from "./serverLog";
-import { openRequest, owner, tapThrough, twoDealers } from "./requests";
+import { savedLeads } from "../madeUpPeople";
+import { openRequest, tapThrough, twoDealers } from "./requests";
 import { button, expectGoodScreen, heading } from "./shopperPages";
 
 // Each test is its own shopper, so together they do not reach the hourly limit.
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders({ "x-forwarded-for": randomUUID() }));
 
 const newMobile = () => `951-55${randomInt(5, 8)}-${String(randomInt(10_000)).padStart(4, "0")}`;
-
-async function leadsOf(dealer: string) {
-  const { rows } = await owner.query(
-    `select leads.*, visit_day::text, wording from app.leads
-       join app.consent_records on lead_id = leads.id
-     where dealer_name = $1`,
-    [dealer],
-  );
-  return rows;
-}
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
@@ -30,7 +21,7 @@ for (const language of LANGUAGES) {
   const { contact, code, sent } = words;
 
   test(`a shopper asks a dealer for a call in ${language}`, async ({ page }) => {
-    const { zipCode, names } = await twoDealers();
+    const { zipCode, names, ids } = await twoDealers();
     const mobile = newMobile();
     await openRequest(page, language, zipCode);
     await tapThrough(page, words, [
@@ -90,7 +81,7 @@ for (const language of LANGUAGES) {
     await expect(page.getByText(code.wrong)).toBeVisible();
     await expect(field).toBeFocused();
     await expectGoodScreen(page);
-    expect(await leadsOf(names[0])).toEqual([]);
+    expect(await savedLeads(ids[0])).toEqual([]);
 
     const first = await textedCode(mobile);
     await button(page, code.again).click();
@@ -107,12 +98,12 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(sent.title);
     await expect(page.getByText(sent.call)).toBeVisible();
     await expectGoodScreen(page);
-    expect(await leadsOf(names[1])).toEqual([]);
-    expect(await leadsOf(names[0])).toMatchObject([
+    expect(await savedLeads(ids[1])).toEqual([]);
+    expect(await savedLeads(ids[0])).toMatchObject([
       {
-        language, mobile, request: "call", call_time: "evening", contact_method: "text",
-        trade_in: null, payment: "cash", car_use: "family", timing: "thisWeek", down_payment: 1000,
-        ad_source: "ad", wording: contact.consent,
+        language, mobile, request: "call", callTime: "evening", contactMethod: "text",
+        tradeIn: null, payment: "cash", carUse: "family", timing: "thisWeek", downPayment: 1000,
+        ad: { source: "ad" }, consent: { wording: contact.consent },
       },
     ]);
 
@@ -127,7 +118,7 @@ for (const language of LANGUAGES) {
   });
 
   test(`a shopper asks for a visit by email in ${language}`, async ({ page }) => {
-    const { zipCode, names } = await twoDealers();
+    const { zipCode, ids } = await twoDealers();
     await openRequest(page, language, zipCode);
     await button(page, contact.skip).click();
     await button(page, contact.requests.visit).click();
@@ -170,8 +161,8 @@ for (const language of LANGUAGES) {
 
     await expect(heading(page)).toHaveText(sent.title);
     await expect(page.getByText(sent.visit)).toBeVisible();
-    expect(await leadsOf(names[0])).toMatchObject([
-      { email: address, mobile: null, timing: null, down_payment: null, visit_day: visitDays()[6], visit_time: "evening" },
+    expect(await savedLeads(ids[0])).toMatchObject([
+      { email: address, mobile: null, timing: null, downPayment: null, visitDay: visitDays()[6], visitTime: "evening" },
     ]);
   });
 
@@ -192,7 +183,7 @@ for (const language of LANGUAGES) {
   });
 
   test(`the income questions can be switched on and skipped in ${language}`, async ({ page }) => {
-    const { zipCode, names } = await twoDealers();
+    const { zipCode, ids } = await twoDealers();
     const mobile = newMobile();
     await openRequest(page, language, zipCode, INCOME_SITE);
     await tapThrough(page, words, [
@@ -222,8 +213,8 @@ for (const language of LANGUAGES) {
     await page.getByLabel(code.label, { exact: true }).fill(await textedCode(mobile, INCOME_SERVER_LOG));
     await button(page, code.confirm).click();
     await expect(heading(page)).toHaveText(sent.title);
-    expect(await leadsOf(names[0])).toMatchObject([
-      { income_range: null, income_source: null, income_time: null },
+    expect(await savedLeads(ids[0])).toMatchObject([
+      { incomeRange: null, incomeSource: null, incomeTime: null },
     ]);
   });
 

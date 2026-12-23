@@ -1,15 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { Pool } from "pg";
+import { dealers, leadsOf } from "@/database/collections";
 import { LANGUAGES, type Language } from "@/language/language";
 import { wordsFor } from "@/words/words";
-import { ownerAddress, PORTS } from "../../database/addresses.mts";
-import { makeAdmin, makeDealer } from "../madeUpPeople";
+import { makeAdmin, makeDealer, makePlainDealer } from "../madeUpPeople";
 import { expect, layoutProblems, test } from "./checks";
 import { signInLinks } from "./serverLog";
 
-const owner = new Pool({ connectionString: ownerAddress(PORTS.browserTests) });
-test.afterAll(() => owner.end());
+const zipCodes = (first: number, count: number) =>
+  Array.from({ length: count }, (_, index) => String(first + index));
 
 /** Nothing cut off, also with text at double size, and no accessibility problems. */
 async function expectGoodLayout(page: Page) {
@@ -52,18 +51,13 @@ for (const language of LANGUAGES) {
   const words = wordsFor(language);
 
   test(`a dealer signs in and out in ${language}`, async ({ page, context }) => {
-    const { email } = await makeDealer(owner, "Concesionario de Prueba");
+    const { email, dealerId, leadId } = await makeDealer("Concesionario de Prueba");
     // As much as a real one could have, so the columns have to share the room.
-    await owner.query(
-      `insert into app.dealer_zip_codes
-       select dealer_id, zip from app.users, generate_series(92501, 92512) zip where email = $1`,
-      [email],
-    );
-    await owner.query(
-      `update app.leads set status = 'reached', email = 'a.very.long.name.indeed@dealer.example.com'
-       where dealer_id = (select dealer_id from app.users where email = $1)`,
-      [email],
-    );
+    const dealer = dealers().doc(dealerId);
+    await dealer.update({ zipCodes: ["92553", ...zipCodes(92501, 12)] });
+    await leadsOf(dealer).doc(leadId).update({
+      status: "reached", email: "a.very.long.name.indeed@dealer.example.com",
+    });
 
     // Signed out, both private pages lead to the sign-in page.
     for (const path of ["admin", "dealer"]) {
@@ -126,7 +120,7 @@ for (const language of LANGUAGES) {
     test.use({ javaScriptEnabled: false });
 
     test(`signing in works before scripts load in ${language}`, async ({ page }) => {
-      const { email } = await makeDealer(owner);
+      const { email } = await makeDealer();
       await signIn(page, language, email);
       await expect(page).toHaveURL(`/${language}/dealer`);
     });
@@ -140,16 +134,13 @@ for (const language of LANGUAGES) {
   });
 
   test(`a full graph beside a long list leaves "Sign out" within reach in ${language}`, async ({ page }) => {
-    const { email } = await makeAdmin(owner);
-    const { rows } = await owner.query<{ id: string }>(
-      "insert into app.dealers (name) select 'Long list ' || generate_series(1, 25) returning id",
+    const { email } = await makeAdmin();
+    const ids = await Promise.all(
+      Array.from({ length: 25 }, (_, index) =>
+        makePlainDealer(`Long list ${index}`, index ? [] : zipCodes(92501, 8), []),
+      ),
     );
-    const ids = rows.map(({ id }) => id);
     try {
-      await owner.query(
-        "insert into app.dealer_zip_codes select $1, generate_series(92501, 92508)::text",
-        [ids[0]],
-      );
       await signIn(page, language, email);
       await expect(page).toHaveURL(`/${language}/admin`);
       const signOut = page.getByRole("button", { name: words.signIn.signOut });
@@ -157,15 +148,14 @@ for (const language of LANGUAGES) {
       await expect(signOut).toBeInViewport({ ratio: 1 });
     } finally {
       // Left behind, they would slow down every later test of this page
-      await owner.query("delete from app.dealer_zip_codes where dealer_id = $1", [ids[0]]);
-      await owner.query("delete from app.dealers where id = any($1)", [ids]);
+      await Promise.all(ids.map((id) => dealers().doc(id).delete()));
     }
   });
 
   test(`the admin adds and pauses a dealer in ${language}`, async ({ page }) => {
     const { admin } = words;
-    const { email: adminEmail } = await makeAdmin(owner);
-    const { email: takenEmail } = await makeDealer(owner);
+    const { email: adminEmail } = await makeAdmin();
+    const { email: takenEmail } = await makeDealer();
     await signIn(page, language, adminEmail);
     await expect(page).toHaveURL(`/${language}/admin`);
 

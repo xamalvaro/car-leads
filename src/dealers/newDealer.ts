@@ -1,4 +1,5 @@
 import { isLanguage, type Language } from "@/language/language";
+import { isSignInEmail } from "@/signIn/email";
 import type { Words } from "@/words/words";
 
 export type NewDealer = {
@@ -31,7 +32,7 @@ export function checkNewDealer(
 
   const problems: Problem[] = [];
   if (!typed.name || typed.name.length > 100) problems.push("name");
-  if (!/^[^\s@]+@[^\s@]+$/.test(typed.email) || typed.email.length > 254) problems.push("email");
+  if (!isSignInEmail(typed.email)) problems.push("email");
   if (!zipCodes.length || !zipCodes.every((zip) => /^\d{5}$/.test(zip))) problems.push("zipCodes");
   if (!languages.length) problems.push("languages");
 

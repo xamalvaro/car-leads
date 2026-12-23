@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { Pool, type PoolClient } from "pg";
-import { checkedDatabaseAddress, requiredSetting } from "./settings";
+import { getApps, initializeApp } from "firebase-admin/app";
+import { getFirestore, type Firestore, type Transaction } from "firebase-admin/firestore";
 
 /** The secret half of a sign-in link or session. The database only gets its hash. */
 export function newToken() {
@@ -11,42 +11,21 @@ export function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-let pool: Pool | undefined;
-
-function connections() {
-  if (!pool) {
-    pool = new Pool({ connectionString: checkedDatabaseAddress(requiredSetting("DATABASE_URL")) });
-    // Without this, losing an unused connection would stop the whole site.
-    pool.on("error", (error) => console.error("Lost a database connection:", error.message));
-  }
-  return pool;
+/**
+ * The Firestore database. Firebase tells a hosted site which one is its own. On your
+ * computer, FIRESTORE_EMULATOR_HOST points at the local one.
+ *
+ * It skips firestore.rules, which shut out everyone else, so reach a dealer's data
+ * through ./access, which checks who is asking.
+ */
+export function database(): Firestore {
+  return getFirestore(getApps()[0] ?? initializeApp());
 }
 
 /**
- * Runs `work` as the person whose session this is, or as a signed-out visitor.
- * The database's access rules decide what they can see and change. Everything in
- * `work` is saved together, or not at all if it throws.
+ * Saves everything in `work` together, or nothing if it throws. When someone else
+ * changes the same thing at that moment, Firestore runs `work` again.
  */
-export async function asSession<T>(
-  session: string | null,
-  work: (database: PoolClient) => Promise<T>,
-): Promise<T> {
-  const database = await connections().connect();
-  let failed = true;
-  try {
-    await database.query("begin");
-    // Taking the role here means the access rules cannot be skipped. If DATABASE_URL
-    // is the owner's by mistake, they still apply, or the query is refused.
-    await database.query(
-      "select set_config('role', 'car_leads_app', true), set_config('app.session_hash', $1, true)",
-      [session === null ? "" : hashToken(session)],
-    );
-    const result = await work(database);
-    await database.query("commit");
-    failed = false;
-    return result;
-  } finally {
-    // After a failure, closing the connection undoes the work.
-    database.release(failed);
-  }
+export function inTransaction<T>(work: (transaction: Transaction) => Promise<T>): Promise<T> {
+  return database().runTransaction(work, { maxAttempts: 10 });
 }

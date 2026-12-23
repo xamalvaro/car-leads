@@ -15,6 +15,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # The local Firebase database runs on Java.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
       - run: npm ci
       - name: Types
         run: npm run typecheck

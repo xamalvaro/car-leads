@@ -44,3 +44,8 @@ next-env.d.ts
 # browser tests
 /playwright-report/
 /test-results/
+
+# local Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log

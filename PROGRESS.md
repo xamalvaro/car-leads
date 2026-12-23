@@ -8,6 +8,7 @@
 - Waiting on, before launch: GM's yes, lawyer, brand name, ad spend OK
 
 ## Decisions
+- Backend on Firebase (Alvaro, 2026-12-23): adr/0005, which replaces adr/0004
 - Look: interactive Parking lot (Alvaro, 2026-12-22): adr/0003, design-system.md
 - SPEC.md approved, start building (Alvaro, 2026-12-22)
 - No budget questions and no budget plan (Alvaro, 2026-12-22). Replaces the next line.
@@ -37,6 +38,12 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-23: Backend moved to Firebase
+- Asked by Alvaro. Dealers, people, leads, consent records, sign-in links, sessions and the spam limits are now in Firestore instead of Postgres. The screens did not change
+- Not set up yet: the Firebase project itself, and hosting. The steps are in the README, "Setting up Firebase"
+- Notes for ticket 5: start from `ownDealerOnly` to reach leads. Dealers cannot change a lead's status yet, not even in the database as before. The new lead details are listed in `LeadDocument`
+- Merge danger: easy to undo while there is no hosted database. Access to personal data now depends on our own code instead of the database (adr/0005), so review `src/database/access.ts` carefully
+- Not checked: a real Firebase project, because none exists yet. That includes the header with the visitor's address and the automatic deleting
 ### 2026-12-22: No budget steps, road trip on phones, 60 frames a second
 - Asked by Alvaro: take out the first six steps, 60 frames a second on phone and computer, and a better background on phones (picked "Road trip" from three mockups)
 - Done: picking a car leads straight to the ZIP code. The budget questions, the plan and their code are gone, and a new migration drops their columns. New words for the landing page and "About us"

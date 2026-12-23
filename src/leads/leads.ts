@@ -1,79 +1,89 @@
-import { asSession } from "@/database/database";
+import { FieldValue } from "firebase-admin/firestore";
+import { ownDealerOnly } from "@/database/access";
+import { consentRecords, dealers, leadsOf, type LeadDocument } from "@/database/collections";
+import { inTransaction } from "@/database/database";
 import type { Language } from "@/language/language";
+import { serves } from "@/matching/matching";
 import type { NewLead } from "./newLead";
 
 export const LEAD_STATUSES = ["new", "reached", "came_in", "sold"] as const;
 
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
-export type Lead = {
-  id: string;
-  status: LeadStatus;
-  language: Language;
-  name: string;
-  mobile: string | null;
-  email: string | null;
-  zipCode: string;
-  receivedAt: Date;
-};
+export type Lead = Pick<
+  LeadDocument,
+  "status" | "language" | "name" | "mobile" | "email" | "zipCode"
+> & { id: string; receivedAt: Date };
 
-/** The signed-in dealer's leads, newest first. The database leaves out everyone else's. */
+/** The signed-in dealer's leads, newest first. */
 export async function listLeads(session: string): Promise<Lead[]> {
-  const { rows } = await asSession(session, (database) =>
-    database.query<Lead>(
-      `select id, status, language, name, mobile, email,
-         zip_code as "zipCode", created_at as "receivedAt"
-       from app.leads order by created_at desc, id`,
-    ),
-  );
-  return rows;
+  const { docs } = await leadsOf(await ownDealerOnly(session)).orderBy("createdAt", "desc").get();
+  return docs.map((document) => {
+    const { status, language, name, mobile, email, zipCode, createdAt } = document.data();
+    return {
+      id: document.id,
+      status,
+      language,
+      name,
+      mobile,
+      email,
+      zipCode,
+      receivedAt: createdAt.toDate(),
+    };
+  });
 }
 
 export type Consent = { wording: string; formVersion: string };
 
 /**
- * Saves a lead together with the shopper's consent. False if the dealer is not a
- * match for this shopper, or no longer.
+ * Saves a lead together with the shopper's consent, or neither. False if the dealer
+ * is not a match for this shopper, or no longer, which also stops anyone who skips
+ * the form. The only code that creates a lead.
  */
 export async function createLead(
-  lead: NewLead,
+  { dealerId, ad, ...answers }: NewLead,
   language: Language,
-  consent: Consent,
+  { wording, formVersion }: Consent,
   mobileConfirmed: boolean,
 ): Promise<boolean> {
-  const { ad } = lead;
-  const row = {
-    dealer_id: lead.dealerId,
-    language,
-    zip_code: lead.zipCode,
-    name: lead.name,
-    mobile: lead.mobile,
-    mobile_confirmed: mobileConfirmed,
-    email: lead.email,
-    contact_method: lead.contactMethod,
-    wanted_car: lead.wantedCar,
-    request: lead.request,
-    visit_day: lead.visitDay,
-    visit_time: lead.visitTime,
-    call_time: lead.callTime,
-    trade_in: lead.tradeIn,
-    payment: lead.payment,
-    income_range: lead.incomeRange,
-    income_source: lead.incomeSource,
-    income_time: lead.incomeTime,
-    car_use: lead.carUse,
-    down_payment: lead.downPayment,
-    timing: lead.timing,
-    ad_source: ad.source,
-    ad_campaign: ad.campaign,
-    ad_content: ad.content,
-  };
-  const { rows } = await asSession(null, (database) =>
-    database.query<{ saved: boolean }>("select app.create_lead($1, $2, $3) as saved", [
-      row,
-      consent.wording,
-      consent.formVersion,
-    ]),
-  );
-  return rows[0].saved;
+  if (!wording || !formVersion) throw new Error("A lead needs a complete consent record");
+  // Not the name of one document, so it cannot be a dealer.
+  if (!dealerId || dealerId.includes("/")) return false;
+
+  const dealer = dealers().doc(dealerId);
+  const lead = leadsOf(dealer).doc();
+  return inTransaction(async (transaction) => {
+    // Every request changes its dealer, so two at once wait for each other and two
+    // with the same number are noticed.
+    const matched = (await transaction.get(dealer)).data();
+    if (!matched || !serves(matched, answers.zipCode, language)) return false;
+    const { mobile } = answers;
+    const sameMobile =
+      mobile && (await transaction.get(leadsOf(dealer).where("mobile", "==", mobile).limit(1)));
+
+    const now = FieldValue.serverTimestamp();
+    transaction.create(lead, {
+      ...answers,
+      ad: {
+        source: ad.source ?? null,
+        campaign: ad.campaign ?? null,
+        content: ad.content ?? null,
+      },
+      language,
+      status: "new",
+      mobileConfirmed,
+      duplicateMobile: sameMobile ? !sameMobile.empty : false,
+      createdAt: now,
+    });
+    transaction.create(consentRecords().doc(lead.id), {
+      dealerId,
+      dealerName: matched.name,
+      wording,
+      language,
+      formVersion,
+      agreedAt: now,
+    });
+    transaction.update(dealer, { waitingSince: now });
+    return true;
+  });
 }

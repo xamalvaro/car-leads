@@ -81,7 +81,11 @@ export async function sendRequest(
   return saved ? { status: "saved" } : refused("dealerGone");
 }
 
-/** The internet address the request came from, as the host in front of the site reports it. */
+/**
+ * The internet address the request came from. SENDER_HEADER names the header where the
+ * host writes it: a sender can put anything in one that the host does not write itself.
+ */
 async function senderAddress() {
-  return (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  const header = process.env.SENDER_HEADER || "x-forwarded-for";
+  return (await headers()).get(header)?.split(",")[0].trim() ?? "unknown";
 }

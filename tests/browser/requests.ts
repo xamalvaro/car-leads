@@ -1,31 +1,22 @@
 import { randomInt } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { Pool } from "pg";
 import type { Language } from "@/language/language";
+import { matchDealers } from "@/matching/matching";
 import { wordsFor } from "@/words/words";
-import { ownerAddress, PORTS } from "../../database/addresses.mts";
+import { makePlainDealer } from "../madeUpPeople";
 import { expect } from "./checks";
 import { button, expectGoodScreen, heading } from "./shopperPages";
 
-/** Shared by every test file, so none of them closes it. */
-export const owner = new Pool({
-  connectionString: ownerAddress(PORTS.browserTests),
-  allowExitOnIdle: true,
-});
-
 /** Two dealers in a ZIP code of their own. The first has waited longer. */
 export async function twoDealers() {
-  const zipCode = String(randomInt(10_000, 90_000));
+  const newZipCode = () => String(randomInt(10_000, 90_000));
+  let zipCode = newZipCode();
+  // Another test may have picked it, and its dealers would then get this one's requests.
+  while ((await matchDealers(zipCode, "en")).length) zipCode = newZipCode();
   const names = [`Primero ${zipCode}`, `Segundo ${zipCode}`];
-  for (const name of names) {
-    await owner.query(
-      `with dealer as (insert into app.dealers (name) values ($1) returning id),
-         zip as (insert into app.dealer_zip_codes select id, $2 from dealer)
-       insert into app.dealer_languages select id, unnest(array['en', 'es']) from dealer`,
-      [name, zipCode],
-    );
-  }
-  return { zipCode, names };
+  const ids: string[] = [];
+  for (const name of names) ids.push(await makePlainDealer(name, [zipCode], ["en", "es"]));
+  return { zipCode, names, ids };
 }
 
 /** A car, then a ZIP code. */

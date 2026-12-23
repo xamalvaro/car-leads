@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { asSession } from "@/database/database";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { attempts, dealers } from "@/database/collections";
 import type { Language } from "@/language/language";
 import { findDealers, sendRequest } from "@/leads/actions";
 import { visitDays } from "@/leads/californiaDay";
@@ -8,12 +8,12 @@ import { createLead } from "@/leads/leads";
 import { checkNewLead, type TypedRequest } from "@/leads/newLead";
 import { listDealerNames, matchDealers } from "@/matching/matching";
 import { wordsFor } from "@/words/words";
+import { makePlainDealer, savedLeads } from "../madeUpPeople";
 import { typedRequest } from "../madeUpRequest";
-import { owner } from "./people";
 
 let sender = "";
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers({ "x-forwarded-for": sender }),
+  headers: async () => new Headers({ "x-forwarded-for": sender, "x-host-says": "192.0.2.7" }),
 }));
 
 const log = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -23,23 +23,16 @@ beforeEach(() => {
   log.mockClear();
   vi.unstubAllEnvs();
 });
-afterAll(() => owner.end());
 
 let lastZipCode = 10000;
 /** One that no other test uses, so only this test's dealers match. */
 const newZipCode = () => String(++lastZipCode);
 const newMobile = () => `951-555-${String(randomInt(10_000)).padStart(4, "0")}`;
 
-async function addDealer(zipCode: string, name = "Test dealer", languages: Language[] = ["en"]) {
-  const { rows } = await owner.query<{ id: string }>(
-    `with dealer as (insert into app.dealers (name) values ($1) returning id),
-       zip as (insert into app.dealer_zip_codes select id, $2 from dealer),
-       spoken as (insert into app.dealer_languages select id, unnest($3::text[]) from dealer)
-     select id from dealer`,
-    [name, zipCode, languages],
-  );
-  return rows[0].id;
-}
+const addDealer = (zipCode: string, name = "Test dealer", languages: Language[] = ["en"]) =>
+  makePlainDealer(name, [zipCode], languages);
+
+const pause = (dealerId: string) => dealers().doc(dealerId).update({ paused: true });
 
 const consent = (language: Language = "en") => wordsFor(language).contact.consent;
 
@@ -59,21 +52,12 @@ async function sendWithCode(typed: TypedRequest, language: Language = "en") {
   return sendRequest(language, typed, lastCode());
 }
 
-async function leadsOf(dealerId: string) {
-  const { rows } = await owner.query(
-    `select *, visit_day::text from app.leads join app.consent_records on lead_id = id
-     where dealer_id = $1 order by created_at`,
-    [dealerId],
-  );
-  return rows;
-}
-
 describe("matching", () => {
   it("lists every dealer by name for the public, except paused ones", async () => {
     const zipCode = newZipCode();
     await addDealer(zipCode, `Listed ${zipCode}`);
     const paused = await addDealer(zipCode, `Paused ${zipCode}`);
-    await owner.query("update app.dealers set paused = true where id = $1", [paused]);
+    await pause(paused);
     const names = await listDealerNames();
     expect(names).toContain(`Listed ${zipCode}`);
     expect(names).not.toContain(`Paused ${zipCode}`);
@@ -84,7 +68,7 @@ describe("matching", () => {
     const english = await addDealer(zipCode);
     const both = await addDealer(zipCode, "Speaks both", ["en", "es"]);
     const paused = await addDealer(zipCode, "On a break", ["en", "es"]);
-    await owner.query("update app.dealers set paused = true where id = $1", [paused]);
+    await pause(paused);
 
     const ids = async (language: Language) =>
       (await matchDealers(zipCode, language)).map(({ id }) => id);
@@ -120,18 +104,18 @@ describe("a request", () => {
     });
     expect(await sendWithCode(typed, "es")).toEqual({ status: "saved" });
 
-    const [lead, ...others] = await leadsOf(dealerId);
+    const [lead, ...others] = await savedLeads(dealerId);
     expect(others).toEqual([]);
     expect(lead).toMatchObject({
-      status: "new", language: "es", name: "Test Shopper", mobile, email: null, zip_code: zipCode,
-      car_use: "family", down_payment: 1000, timing: "thisWeek",
-      contact_method: "call", request: "call", wanted_car: "Honda Civic",
-      call_time: "evening", trade_in: "paidOff", payment: "dealerFinancing", income_range: null, income_source: null, income_time: null,
-      ad_source: "facebook", ad_campaign: "x".repeat(100), ad_content: null, mobile_confirmed: true, duplicate_mobile: false,
-      wording: consent("es"), dealer_name: "Autos García",
+      status: "new", language: "es", name: "Test Shopper", mobile, email: null, zipCode,
+      carUse: "family", downPayment: 1000, timing: "thisWeek",
+      contactMethod: "call", request: "call", wantedCar: "Honda Civic",
+      callTime: "evening", tradeIn: "paidOff", payment: "dealerFinancing", incomeRange: null, incomeSource: null, incomeTime: null,
+      ad: { source: "facebook", campaign: "x".repeat(100), content: null }, mobileConfirmed: true, duplicateMobile: false,
+      consent: { wording: consent("es"), language: "es", dealerId, dealerName: "Autos García" },
     });
-    expect(lead.form_version).not.toBe("");
-    expect(Date.now() - lead.agreed_at.getTime()).toBeLessThan(60_000);
+    expect(lead.consent!.formVersion).not.toBe("");
+    expect(Date.now() - lead.consent!.agreedAt.toMillis()).toBeLessThan(60_000);
   });
 
   it("needs no code when only an email is given", async () => {
@@ -142,8 +126,8 @@ describe("a request", () => {
       email: `${randomUUID()}@example.com`,
     });
     expect(await sendRequest("en", typed, null)).toEqual({ status: "saved" });
-    expect(await leadsOf(typed.dealerId)).toMatchObject([
-      { request: "visit", visit_day: visitDay, visit_time: "evening", mobile: null },
+    expect(await savedLeads(typed.dealerId)).toMatchObject([
+      { request: "visit", visitDay, visitTime: "evening", mobile: null },
     ]);
   });
 
@@ -158,11 +142,11 @@ describe("a request", () => {
     const other = structuredClone(typed);
     other.details.mobile = "951-556-0100";
     expect(await sendRequest("en", other, code)).toEqual({ status: "wrongCode" });
-    expect(await leadsOf(typed.dealerId)).toEqual([]);
+    expect(await savedLeads(typed.dealerId)).toEqual([]);
 
     expect(await sendRequest("en", typed, code)).toEqual({ status: "saved" });
     expect(await sendRequest("en", typed, code)).toEqual({ status: "wrongCode" });
-    expect(await leadsOf(typed.dealerId)).toHaveLength(1);
+    expect(await savedLeads(typed.dealerId)).toHaveLength(1);
   });
 
   it("is saved unconfirmed while texted codes are off, and still counted", async () => {
@@ -173,7 +157,7 @@ describe("a request", () => {
       expect(await sendRequest("en", typed, null)).toEqual({ status: "saved" });
     }
     expect((await sendRequest("en", typed, "123456")).status).toBe("problems");
-    expect((await leadsOf(typed.dealerId))[0].mobile_confirmed).toBe(false);
+    expect((await savedLeads(typed.dealerId))[0].mobileConfirmed).toBe(false);
     expect(log).not.toHaveBeenCalled();
   });
 
@@ -196,7 +180,7 @@ describe("a request", () => {
     const { lead } = checkNewLead(outside, { askIncome: false });
     const agreed = { wording: typed.consentShown, formVersion: "test" };
     expect(await createLead(lead!, "en", agreed, false)).toBe(false);
-    expect(await leadsOf(typed.dealerId)).toEqual([]);
+    expect(await savedLeads(typed.dealerId)).toEqual([]);
   });
 
   it("is refused once the dealer is paused, or for another language", async () => {
@@ -204,7 +188,7 @@ describe("a request", () => {
     const refused = { status: "problems", problems: ["dealerGone"] };
     expect(await sendRequest("es", typed, null)).toEqual(refused);
     await sendRequest("en", typed, null);
-    await owner.query("update app.dealers set paused = true where id = $1", [typed.dealerId]);
+    await pause(typed.dealerId);
     expect(await sendRequest("en", typed, lastCode())).toEqual(refused);
   });
 
@@ -224,8 +208,8 @@ describe("a request", () => {
     await sendWithCode(typed);
     Object.assign(typed.details, { incomeRange: null, incomeSource: null, incomeTime: null });
     await sendWithCode(typed);
-    const saved = (await leadsOf(typed.dealerId)).map(
-      ({ income_range, income_source, income_time }) => [income_range, income_source, income_time],
+    const saved = (await savedLeads(typed.dealerId)).map(
+      ({ incomeRange, incomeSource, incomeTime }) => [incomeRange, incomeSource, incomeTime],
     );
     const nothing = [null, null, null];
     expect(saved).toEqual([nothing, ["from3000", "job", "from2years"], nothing]);
@@ -238,17 +222,44 @@ describe("a request", () => {
     await sendWithCode(typed);
     const other = { ...(await requestTo(zipCode, "Other")), details: typed.details };
     await sendWithCode(other);
-    const flags = async (id: string) => (await leadsOf(id)).map((lead) => lead.duplicate_mobile);
+    const flags = async (id: string) => (await savedLeads(id)).map((lead) => lead.duplicateMobile);
     expect(await flags(typed.dealerId)).toEqual([false, true]);
     // A dealer must not learn that the shopper also asked someone else.
     expect(await flags(other.dealerId)).toEqual([false]);
+  });
+
+  it("is flagged also when two with the same number arrive at the same moment", async () => {
+    const typed = await requestTo(newZipCode());
+    vi.stubEnv("PHONE_CODES", "off");
+    await Promise.all([sendRequest("en", typed, null), sendRequest("en", typed, null)]);
+    const flags = (await savedLeads(typed.dealerId)).map((lead) => lead.duplicateMobile);
+    expect(flags.sort()).toEqual([false, true]);
+  });
+
+  it("counts by the header that the host writes, not by one the sender made up", async () => {
+    vi.stubEnv("SENDER_HEADER", "x-host-says");
+    const typed = await requestTo(newZipCode());
+    const results = [];
+    for (let tries = 0; tries < 21; tries += 1) {
+      sender = randomUUID();
+      typed.details.mobile = `951-558-${1000 + tries}`;
+      results.push((await sendRequest("en", typed, null)).status);
+    }
+    expect(results[19]).toBe("codeSent");
+    expect(results[20]).toBe("problems");
+  });
+
+  it.each(["", "a/b", "no-such-dealer"])("for the made-up dealer %j is refused", async (dealerId) => {
+    const typed = { ...(await requestTo(newZipCode())), dealerId };
+    const { lead } = checkNewLead(typed, { askIncome: false });
+    expect(await createLead(lead!, "en", { wording: "X", formVersion: "X" }, false)).toBe(false);
   });
 
   it("from a program that fills in every field is dropped, without saying so", async () => {
     const typed = await requestTo(newZipCode());
     const sent = await sendRequest("en", { ...typed, website: "https://spam.example" }, null);
     expect(sent).toEqual({ status: "saved" });
-    expect(await leadsOf(typed.dealerId)).toEqual([]);
+    expect(await savedLeads(typed.dealerId)).toEqual([]);
   });
 
   it("texts one number at most five codes a day", async () => {
@@ -271,47 +282,28 @@ describe("a request", () => {
     expect(results[19].status).toBe("codeSent");
     expect(results[20]).toEqual({ status: "problems", problems: ["tooMany"] });
     // Who it was is stored only as a hash.
-    const { rows } = await owner.query("select who_hash from app.attempts");
-    expect(JSON.stringify(rows)).not.toContain(sender);
+    const { docs } = await attempts().get();
+    expect(docs.length).toBeGreaterThan(0);
+    expect(JSON.stringify(docs.map((saved) => [saved.id, saved.data()]))).not.toContain(sender);
   });
 });
 
-describe("the database", () => {
-  it("takes no lead without a consent record, not even from its owner", async () => {
+describe("a lead and its consent record", () => {
+  it("are saved together, under the same ID", async () => {
     const typed = await requestTo(newZipCode());
     await sendWithCode(typed);
-    const [{ id }] = await leadsOf(typed.dealerId);
-    const copy = `insert into app.leads
-      (dealer_id, language, name, mobile, zip_code, car_use, timing, contact_method, request)
-      select dealer_id, language, name, mobile, zip_code, car_use, timing, contact_method, request
-      from app.leads where id = $1`;
-    await expect(owner.query(copy, [id])).rejects.toThrow("leads_have_consent");
-    await expect(
-      owner.query("delete from app.consent_records where lead_id = $1", [id]),
-    ).rejects.toThrow("leads_have_consent");
-    expect(await leadsOf(typed.dealerId)).toHaveLength(1);
-  });
-
-  it("saves neither when the consent record is not complete", async () => {
-    const typed = await requestTo(newZipCode());
-    const { lead } = checkNewLead(typed, { askIncome: false });
-    const wrong = { wording: typed.consentShown, formVersion: "" };
-    await expect(createLead(lead!, "en", wrong, false)).rejects.toThrow("consent_records");
-    const { rowCount } = await owner.query("select from app.leads where dealer_id = $1", [
+    expect((await savedLeads(typed.dealerId)).map(({ consent }) => consent?.dealerId)).toEqual([
       typed.dealerId,
     ]);
-    expect(rowCount).toBe(0);
   });
 
-  it("lets the site write consent only together with a lead", async () => {
-    for (const sql of [
-      "insert into app.consent_records values (gen_random_uuid(), 'X', 'en', 'X', 'X')",
-      "update app.consent_records set wording = 'X'",
-      "delete from app.consent_records",
-    ]) {
-      await expect(asSession(null, (database) => database.query(sql))).rejects.toThrow(
-        "permission denied",
-      );
-    }
+  it.each([
+    ["wording", { wording: "", formVersion: "test" }],
+    ["form version", { wording: "I agree.", formVersion: "" }],
+  ])("are both refused without the %s", async (_, incomplete) => {
+    const typed = await requestTo(newZipCode());
+    const { lead } = checkNewLead(typed, { askIncome: false });
+    await expect(createLead(lead!, "en", incomplete, false)).rejects.toThrow("consent record");
+    expect(await savedLeads(typed.dealerId)).toEqual([]);
   });
 });

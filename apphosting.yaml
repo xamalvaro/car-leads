@@ -1,0 +1,19 @@
+# How Firebase App Hosting runs the site. The README explains each setting.
+runConfig:
+  minInstances: 0
+  # Keeps a flood of visitors from becoming a large bill.
+  maxInstances: 3
+
+env:
+  - variable: LIMITS_SECRET
+    secret: LIMITS_SECRET
+    availability: [RUNTIME]
+  - variable: SENDER_HEADER
+    value: x-fah-client-ip
+    availability: [RUNTIME]
+  - variable: PHONE_CODES
+    value: "off"
+    availability: [RUNTIME]
+  - variable: INCOME_QUESTION
+    value: "off"
+    availability: [RUNTIME]
