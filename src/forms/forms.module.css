@@ -1,28 +1,23 @@
-/* White panels and form fields on the asphalt, for the dealer and admin screens. */
+/* Form fields and buttons for the sign-in, dealer and admin screens. */
 
-.page {
+.form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
-  max-width: 640px;
-  margin: 24px auto 0;
 }
 
-.heading {
-  font-size: var(--font-size-headline);
-  font-weight: var(--font-weight-heading);
-  line-height: 1.1;
-}
-
-.panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+/* A form in its own band, with its fields side by side where they fit. */
+.band {
   padding: 18px;
   border-top: var(--curb) solid var(--color-curb);
   border-radius: var(--radius);
-  background: var(--color-panel);
-  color: var(--color-text);
+  background: var(--color-panel-soft);
+}
+
+.band .form {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  align-items: start;
+  margin-top: 14px;
 }
 
 .title {
@@ -31,16 +26,10 @@
   line-height: 1.2;
 }
 
-.form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-
 .field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -54,7 +43,7 @@
 
 .input {
   width: 100%;
-  min-height: var(--tap-target);
+  min-height: 48px;
   padding: 8px 12px;
   border: var(--border) solid var(--color-text);
   border-radius: var(--radius);
@@ -65,6 +54,12 @@
 
 .input[aria-invalid="true"] {
   border-color: var(--color-error);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 
 .choice {
@@ -83,6 +78,7 @@
 }
 
 .hint {
+  color: var(--color-text-quiet);
   font-size: var(--font-size-small);
 }
 
@@ -93,10 +89,9 @@
 
 .mainButton,
 .quietButton {
-  justify-self: start;
   max-width: 100%;
-  min-height: var(--tap-target);
-  padding: 8px 18px;
+  min-height: 48px;
+  padding: 8px 22px;
   border: var(--border) solid var(--color-action);
   border-radius: var(--radius);
   background: var(--color-action);
@@ -104,7 +99,13 @@
   font-weight: var(--font-weight-button);
 }
 
+.band .mainButton {
+  justify-self: start;
+}
+
 .quietButton {
+  min-height: var(--tap-target);
+  padding: 6px 16px;
   border-color: currentColor;
   background: none;
   color: inherit;
@@ -115,40 +116,14 @@
 }
 
 /* Kept on the page for screen readers, but without the gap around it. */
-.panel [role="status"]:empty {
+[role="status"].news:empty {
   position: absolute;
 }
 
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
+.plain {
+  font-weight: var(--font-weight-body);
 }
 
-.bar > * {
-  min-width: 0;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  margin: 0;
-}
-
-.facts dt {
-  font-size: var(--font-size-small);
-}
-
-.facts dd {
-  margin: 0;
+.news {
   font-weight: var(--font-weight-button);
-}
-
-.number {
-  color: var(--color-action);
-  font-size: var(--font-size-headline);
-  line-height: 1.1;
 }

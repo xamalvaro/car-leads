@@ -12,15 +12,17 @@ export type Dealer = {
   emails: string[];
 };
 
+const ZIP_CODES_AND_LANGUAGES = `
+  array(select zip_code from app.dealer_zip_codes
+        where dealer_id = dealers.id order by zip_code) as "zipCodes",
+  array(select language from app.dealer_languages
+        where dealer_id = dealers.id order by language) as languages`;
+
 /** Every dealer, for the admin. */
 export async function listDealers(session: string): Promise<Dealer[]> {
   const { rows } = await asSession(session, (database) =>
     database.query<Dealer>(
-      `select id, name, paused,
-         array(select zip_code from app.dealer_zip_codes
-               where dealer_id = dealers.id order by zip_code) as "zipCodes",
-         array(select language from app.dealer_languages
-               where dealer_id = dealers.id order by language) as languages,
+      `select id, name, paused, ${ZIP_CODES_AND_LANGUAGES},
          array(select email from app.users
                where dealer_id = dealers.id order by email) as emails
        from app.dealers order by lower(name), created_at`,
@@ -29,11 +31,14 @@ export async function listDealers(session: string): Promise<Dealer[]> {
   return rows;
 }
 
+type OwnDealer = Pick<Dealer, "name" | "paused" | "zipCodes" | "languages">;
+
 /** The signed-in dealer user's own dealer. */
-export async function ownDealer(session: string): Promise<Pick<Dealer, "name" | "paused">> {
+export async function ownDealer(session: string): Promise<OwnDealer> {
   const { rows } = await asSession(session, (database) =>
-    database.query<Pick<Dealer, "name" | "paused">>(
-      "select name, paused from app.dealers where id = app.signed_in_dealer_id()",
+    database.query<OwnDealer>(
+      `select name, paused, ${ZIP_CODES_AND_LANGUAGES}
+       from app.dealers where id = app.signed_in_dealer_id()`,
     ),
   );
   return rows[0];

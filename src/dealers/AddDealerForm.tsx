@@ -38,7 +38,7 @@ export function AddDealerForm({ words, languageNames }: Props) {
   const languages = problemWith("languages", "languages");
 
   return (
-    <section className={forms.panel} aria-labelledby="add-dealer">
+    <section className={forms.band} aria-labelledby="add-dealer">
       <h2 id="add-dealer" className={forms.title}>
         {words.addTitle}
       </h2>
@@ -61,7 +61,6 @@ export function AddDealerForm({ words, languageNames }: Props) {
         </div>
         <div className={forms.field}>
           <label className={forms.label} htmlFor="zipCodes">{words.zipCodes}</label>
-          <span id="zipCodes-hint" className={forms.hint}>{words.zipCodesHint}</span>
           <input
             className={forms.input} id="zipCodes" name="zipCodes" inputMode="text"
             autoComplete="off" defaultValue={typed.zipCodes}
@@ -69,23 +68,26 @@ export function AddDealerForm({ words, languageNames }: Props) {
             aria-describedby={["zipCodes-hint", zipCodes.describes?.["aria-describedby"]]
               .filter(Boolean).join(" ")}
           />
+          <span id="zipCodes-hint" className={forms.hint}>{words.zipCodesHint}</span>
           {zipCodes.message}
         </div>
         <fieldset className={forms.field} aria-describedby={languages.describes?.["aria-describedby"]}>
           <legend className={forms.label}>{words.languages}</legend>
-          {LANGUAGES.map((language) => (
-            <label key={language} className={forms.choice}>
-              <input
-                type="checkbox" name="languages" value={language}
-                defaultChecked={typed.languages.includes(language)}
-              />
-              {languageNames[language]}
-            </label>
-          ))}
+          <div className={forms.choices}>
+            {LANGUAGES.map((language) => (
+              <label key={language} className={forms.choice}>
+                <input
+                  type="checkbox" name="languages" value={language}
+                  defaultChecked={typed.languages.includes(language)}
+                />
+                {languageNames[language]}
+              </label>
+            ))}
+          </div>
           {languages.message}
         </fieldset>
         <button className={forms.mainButton} disabled={saving}>{words.add}</button>
-        <p role="status">{added && words.added}</p>
+        <p role="status" className={forms.news}>{added && words.added}</p>
       </form>
     </section>
   );

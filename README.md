@@ -26,7 +26,7 @@ To sign in, open http://localhost:3000/en/dealer/sign-in, enter one of these ema
 | Email | Signs in as |
 |---|---|
 | `admin@example.com` | The admin, who adds and pauses dealers |
-| `sample@example.com` | Sample Motors, with two leads |
+| `sample@example.com` | Sample Motors, with eight leads |
 | `autos@example.com` | Example Autos, with one lead |
 
 ## Checks
@@ -69,6 +69,7 @@ Not done yet. When there is one, its owner does this once:
 - `src/language`: picking and switching language
 - `src/signIn`: sign-in links, sessions and signing out
 - `src/dealers`: adding, pausing and listing dealers
+- `src/office`: the frame of the dealer, admin and sign-in screens
 - `src/leads`: the leads. No other code changes them
 - `src/database`: how the site talks to the database, always as the signed-in person
 - `supabase/migrations`: the tables and access rules, in order. Never edit one that a hosted database already has: add a new one

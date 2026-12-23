@@ -21,7 +21,14 @@ insert into app.users (email, role, dealer_id) values
   ('sample@example.com', 'dealer', '00000000-0000-4000-8000-00000000000a'),
   ('autos@example.com', 'dealer', '00000000-0000-4000-8000-00000000000b');
 
-insert into app.leads (dealer_id, language, name, mobile, email, zip_code) values
-  ('00000000-0000-4000-8000-00000000000a', 'en', 'Test Shopper One', '951-555-0101', null, '92553'),
-  ('00000000-0000-4000-8000-00000000000a', 'es', 'Test Shopper Two', null, 'two@example.com', '92557'),
-  ('00000000-0000-4000-8000-00000000000b', 'en', 'Test Shopper Three', '951-555-0103', null, '92555');
+insert into app.leads
+  (dealer_id, status, language, name, mobile, email, zip_code, created_at) values
+  ('00000000-0000-4000-8000-00000000000a', 'new', 'es', 'Test Shopper One', '951-555-0101', null, '92553', now() - interval '1 hour'),
+  ('00000000-0000-4000-8000-00000000000a', 'new', 'en', 'Test Shopper Two', '951-555-0102', null, '92557', now() - interval '3 hours'),
+  ('00000000-0000-4000-8000-00000000000a', 'new', 'es', 'Test Shopper Three', null, 'three@example.com', '92551', now() - interval '1 day'),
+  ('00000000-0000-4000-8000-00000000000a', 'reached', 'en', 'Test Shopper Four', '951-555-0104', null, '92553', now() - interval '29 hours'),
+  ('00000000-0000-4000-8000-00000000000a', 'reached', 'es', 'Test Shopper Five', '951-555-0105', null, '92557', now() - interval '3 days'),
+  ('00000000-0000-4000-8000-00000000000a', 'came_in', 'en', 'Test Shopper Six', '951-555-0106', 'six@example.com', '92553', now() - interval '4 days'),
+  ('00000000-0000-4000-8000-00000000000a', 'came_in', 'en', 'Test Shopper Seven', null, 'seven@example.com', '92551', now() - interval '5 days'),
+  ('00000000-0000-4000-8000-00000000000a', 'sold', 'es', 'Test Shopper Eight', '951-555-0108', null, '92553', now() - interval '7 days'),
+  ('00000000-0000-4000-8000-00000000000b', 'new', 'en', 'Test Shopper Nine', '951-555-0109', null, '92555', now() - interval '2 hours');

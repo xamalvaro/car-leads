@@ -31,5 +31,12 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 - 900px and up: scene on the left and stays in view, questions on the right.
 - Works from 320px wide. Buttons at least 44px high.
 
+## Dealer and admin screens: "Front office"
+- Same colors and cars, but a white work area for reading and typing. Built from `src/office`.
+- They fill the window. From 900px: side panel with parking bays on the left, the work on the right. Below that, the bays sit on top.
+- A bay is a lead status with its count. Tapping one shows only those leads. The chosen bay is curb yellow.
+- Lists are tables where all columns fit, and cards where they do not.
+- Signed-out screens: a parked car on one side, the form on the other.
+
 ## Still open
 Night version, brand name, Spanish checked by a fluent speaker, speed on a real phone.

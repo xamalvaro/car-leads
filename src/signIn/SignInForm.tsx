@@ -17,12 +17,12 @@ export function SignInForm({ words, expired, requestLink }: Props) {
   const [sent, send, sending] = useActionState(requestLink, false);
 
   return (
-    <div className={forms.panel}>
-      <div role="status">
+    <>
+      <div role="status" className={forms.news}>
         {sent && (
           <>
             <h2 className={forms.title}>{words.sentTitle}</h2>
-            <p>{words.sent}</p>
+            <p className={forms.plain}>{words.sent}</p>
           </>
         )}
       </div>
@@ -44,6 +44,7 @@ export function SignInForm({ words, expired, requestLink }: Props) {
           {words.send}
         </button>
       </form>
-    </div>
+      {!sent && <p className={forms.hint}>{words.linkLasts}</p>}
+    </>
   );
 }

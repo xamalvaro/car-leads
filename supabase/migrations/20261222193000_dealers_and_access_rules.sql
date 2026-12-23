@@ -191,6 +191,10 @@ create policy "admin adds dealer users" on app.users for insert to car_leads_app
 
 create policy "dealer sees itself" on app.dealers for select to car_leads_app
   using (id = (select app.signed_in_dealer_id()));
+create policy "dealer sees its ZIP codes" on app.dealer_zip_codes for select to car_leads_app
+  using (dealer_id = (select app.signed_in_dealer_id()));
+create policy "dealer sees its languages" on app.dealer_languages for select to car_leads_app
+  using (dealer_id = (select app.signed_in_dealer_id()));
 create policy "dealer sees its leads" on app.leads for select to car_leads_app
   using (dealer_id = (select app.signed_in_dealer_id()));
 create policy "dealer changes its leads" on app.leads for update to car_leads_app

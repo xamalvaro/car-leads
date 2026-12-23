@@ -22,3 +22,22 @@
     padding: 14px 24px 48px;
   }
 }
+
+/* On a computer, a page can fill the whole window instead of a centered column */
+@media (min-width: 900px) {
+  .page:has(> [data-fills-window]) {
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .page:has(> [data-fills-window]) > .header {
+    padding: 14px var(--window-edge);
+  }
+
+  .page > [data-fills-window] {
+    flex: 1;
+  }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import forms from "@/forms/forms.module.css";
 import { isLanguage } from "@/language/language";
+import { FrontDoor } from "@/office/FrontDoor";
 import { signIn } from "@/signIn/actions";
 import { wordsFor } from "@/words/words";
 
@@ -25,12 +26,11 @@ export default async function LinkPage({ params, searchParams }: Props) {
   const { token } = await searchParams;
 
   return (
-    <main className={forms.page}>
-      <h1 className={forms.heading}>{words.confirmTitle}</h1>
-      <form action={signIn.bind(null, language)} className={forms.panel}>
+    <FrontDoor title={words.confirmTitle} words={words}>
+      <form action={signIn.bind(null, language)} className={forms.form}>
         <input type="hidden" name="token" value={token ?? ""} />
         <button className={forms.mainButton}>{words.confirm}</button>
       </form>
-    </main>
+    </FrontDoor>
   );
 }

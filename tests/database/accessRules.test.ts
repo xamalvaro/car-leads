@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { asSession } from "@/database/database";
-import { addDealer, listDealers, setPaused } from "@/dealers/dealers";
-import { countLeads } from "@/leads/leads";
+import { addDealer, listDealers, ownDealer, setPaused } from "@/dealers/dealers";
+import { listLeads } from "@/leads/leads";
 import { createSignInLink, endSession } from "@/signIn/signIn";
 import { makeAdmin, makeDealer } from "../madeUpPeople";
 import { owner, signInAs } from "./people";
@@ -55,7 +55,7 @@ describe("a dealer", () => {
   it("reads its own lead and nobody else's", async () => {
     const { rows } = await run(dealerA.session, "select id, dealer_id from app.leads");
     expect(rows).toEqual([{ id: dealerA.leadId, dealer_id: dealerA.dealerId }]);
-    expect(await countLeads(dealerA.session)).toBe(1);
+    expect((await listLeads(dealerA.session)).map(({ id }) => id)).toEqual([dealerA.leadId]);
   });
 
   it("cannot read another dealer's lead by asking for it", async () => {
@@ -100,13 +100,25 @@ describe("a dealer", () => {
     await expect(run(dealerA.session, sql, [dealerB.dealerId])).rejects.toThrow(REFUSED);
   });
 
-  it("sees its own dealer and no other dealer, person, ZIP code or language", async () => {
-    const { rows } = await run(dealerA.session, "select id from app.dealers");
-    expect(rows).toEqual([{ id: dealerA.dealerId }]);
+  it("sees its own dealer, ZIP codes and languages, and nothing else", async () => {
+    // Each made-up dealer has exactly one of these.
+    const own = ["app.dealers", "app.dealer_zip_codes", "app.dealer_languages", "app.leads"];
     for (const table of await tables()) {
-      if (table === "app.dealers" || table === "app.leads") continue;
-      expect(await rowsRead(dealerA.session, table), table).toBe(0);
+      expect(await rowsRead(dealerA.session, table), table).toBe(own.includes(table) ? 1 : 0);
     }
+    expect((await run(dealerA.session, "select id from app.dealers")).rows).toEqual([
+      { id: dealerA.dealerId },
+    ]);
+    for (const table of ["app.dealer_zip_codes", "app.dealer_languages"]) {
+      const { rows } = await run(dealerA.session, `select dealer_id from ${table}`);
+      expect(rows, table).toEqual([{ dealer_id: dealerA.dealerId }]);
+    }
+    expect(await ownDealer(dealerA.session)).toEqual({
+      name: "Test dealer",
+      paused: false,
+      zipCodes: ["92553"],
+      languages: ["en"],
+    });
   });
 
   it("cannot pause itself or another dealer", async () => {
@@ -180,7 +192,7 @@ describe("the admin", () => {
       languages: dealer.languages,
       emails: [dealer.email],
     });
-    expect(await countLeads(await signInAs(dealer.email))).toBe(0);
+    expect(await listLeads(await signInAs(dealer.email))).toEqual([]);
   });
 
   it("saves nothing of a dealer whose email is taken", async () => {

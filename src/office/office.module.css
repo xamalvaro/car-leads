@@ -1,0 +1,326 @@
+/* Reaches the window's edges on small screens too, past the shared page's padding. */
+.office {
+  min-height: calc(100svh - 68px);
+  margin: 14px -14px -40px;
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+.side {
+  border-bottom: var(--curb) solid var(--color-curb);
+  background: var(--color-asphalt);
+  color: var(--color-text-on-asphalt);
+}
+
+.bays {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 0;
+  background: var(--color-painted-line);
+}
+
+.bay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 4px;
+  min-height: var(--tap-target);
+  padding: 8px 16px;
+  background: var(--color-asphalt);
+  color: inherit;
+  font-size: var(--font-size-lead-bay-phone);
+  font-weight: var(--font-weight-button);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.bay:first-child {
+  grid-column: 1 / -1;
+}
+
+.bay[aria-current] {
+  background: var(--color-curb);
+  color: var(--color-text);
+}
+
+.bay:focus-visible {
+  outline-offset: -7px;
+}
+
+.bayName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+
+.bayName > * {
+  min-width: 0;
+}
+
+.count {
+  font-size: var(--font-size-count);
+  font-weight: var(--font-weight-heading);
+  line-height: 1;
+}
+
+.bay:first-child .count {
+  font-size: var(--font-size-question);
+}
+
+.bayCar {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+}
+
+@media (hover: hover) {
+  .bay:not([aria-current]):hover {
+    background: var(--color-bay-hover);
+  }
+}
+
+@media (forced-colors: active) {
+  .bay[aria-current] {
+    text-decoration: underline;
+  }
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+}
+
+.person > * {
+  min-width: 0;
+}
+
+.person strong {
+  display: block;
+}
+
+.work {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 22px;
+  padding: 20px 14px 32px;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 44px;
+}
+
+.heading > * {
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-headline);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.1;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
+  margin: 0;
+}
+
+.facts > * {
+  min-width: 0;
+}
+
+.facts dt {
+  color: var(--color-text-quiet);
+  font-size: var(--font-size-small);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-button);
+}
+
+.notice {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--color-curb);
+  font-weight: var(--font-weight-button);
+}
+
+/* Narrow: each row is a small card, two things to a line. */
+.table,
+.table tbody {
+  display: block;
+}
+
+.table thead {
+  display: none;
+}
+
+.table tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-row-line);
+}
+
+.table th,
+.table td {
+  min-width: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.under {
+  display: block;
+  font-weight: var(--font-weight-body);
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  color: inherit;
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: var(--radius);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-button);
+}
+
+.tag[data-tag="new"] {
+  background: var(--color-curb);
+}
+
+.tag[data-tag="reached"] {
+  background: var(--color-tag-reached);
+}
+
+.tag[data-tag="came_in"],
+.tag[data-tag="active"] {
+  background: var(--color-tag-came-in);
+}
+
+.tag[data-tag="sold"] {
+  background: var(--color-action);
+  color: var(--color-panel);
+}
+
+.tag[data-tag="paused"] {
+  background: var(--color-tag-paused);
+}
+
+/* rem, so that larger text goes back to cards instead of squeezing the columns. */
+@container (min-width: 48rem) {
+  .table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tbody {
+    display: table-row-group;
+  }
+
+  .table tr {
+    display: table-row;
+  }
+
+  .table th,
+  .table td {
+    padding: 4px 14px;
+    border-bottom: 1px solid var(--color-row-line);
+  }
+
+  .table tbody > tr > * {
+    height: 54px;
+  }
+
+  .table thead th {
+    padding-block: 10px;
+    border-bottom: var(--border) solid var(--color-text);
+    font-size: var(--font-size-small);
+  }
+}
+
+@media (min-width: 701px) {
+  .office {
+    min-height: calc(100svh - 72px);
+    margin: 14px -24px -48px;
+  }
+
+  .work {
+    padding: 24px 24px 40px;
+  }
+
+  .bays {
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .office {
+    display: grid;
+    grid-template-columns: clamp(240px, 21vw, 340px) minmax(0, 1fr);
+    margin: 0;
+  }
+
+  .side {
+    border-right: var(--curb) solid var(--color-curb);
+    border-bottom: 0;
+  }
+
+  /* As tall as the window, and stays in view next to a long list. */
+  .sideContent {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 72px);
+  }
+
+  .bays {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-auto-rows: 1fr;
+    gap: var(--painted-line);
+    padding: var(--painted-line) 0;
+  }
+
+  .bay {
+    padding: 8px 20px 8px var(--window-edge);
+    font-size: var(--font-size-lead-bay);
+  }
+
+  .person {
+    padding: 14px 20px 18px var(--window-edge);
+  }
+
+  .work {
+    padding: 28px var(--window-edge) 40px 36px;
+  }
+}

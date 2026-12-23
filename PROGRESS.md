@@ -37,10 +37,11 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 
 ## Log
 ### 2026-12-22: Ticket 3, dealers, sign-in and access rules
-- Done: tables for dealers, users, ZIP codes, languages and leads with access rules in the database; sign-in by link, written to the log for now; dealer page; admin page to add and pause a dealer; local database with made-up data (`npm run db`)
+- Done: tables for dealers, users, ZIP codes, languages and leads with access rules in the database; sign-in by link, written to the log for now; dealer page with its leads, sorted into a parking bay for each lead status; admin page to add and pause a dealer; local database with made-up data (`npm run db`)
 - Evidence: tests run against a real Postgres and in the browser, in both languages at 320 and 1280 px
 - Merge danger: easy to undo, no hosted database and no real data. Access to personal data depends on it, so review it carefully
-- Notes: adr/0004. Leads still lack budget answers, contact method, car wanted, ad source and consent record (ticket 4). Admin cannot read leads; tickets 5 and 6 decide what the results need. Ticket 5 sends the link by email: do it after the page has answered, so the wait does not reveal who is a dealer, and add a daily limit (now five working links at a time)
+- Look: "Front office", chosen by Alvaro (2026-12-22) from three mock-ups after the first screens left too much empty space: full window, parking bays at the side, a white work area
+- Notes: adr/0004. The dealer's lead list is here already, to read only; ticket 5 adds the lead page, changing a status, "Bad lead" and "Asked us to stop". Leads still lack budget answers, contact method, car wanted, ad source and consent record (ticket 4). Admin cannot read leads; tickets 5 and 6 decide what the results need. Ticket 5 sends the link by email: do it after the page has answered, so the wait does not reveal who is a dealer, and add a daily limit (now five working links at a time)
 - Review by a separate session: dealers could not reach each other's leads. It found that a sign-in form sent before scripts load froze the site, and that a look-alike email could have received someone else's link. Both fixed and tested
 ### 2026-12-22: Ticket 1, skeleton and landing page
 - Done: Next.js app, `/en` and `/es`, `/` follows the browser language, EN/ES switch, words module, theme layer, landing page in the Parking lot look, checks on every push, plan documents copied into `docs/`

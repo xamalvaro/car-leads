@@ -17,6 +17,13 @@ async function expectGoodLayout(page: Page) {
   await expect(page).toHaveTitle(/./);
   expect(await layoutProblems(page)).toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  // Between the phone and computer layouts, and on a large screen.
+  const screen = page.viewportSize()!;
+  for (const width of [768, 900, 1100, 1920]) {
+    await page.setViewportSize({ width, height: screen.height });
+    expect(await layoutProblems(page), `${width} px wide`).toEqual([]);
+  }
+  await page.setViewportSize(screen);
   const largeText = await page.addStyleTag({ content: "html { font-size: 200% }" });
   expect(await layoutProblems(page)).toEqual([]);
   await largeText.evaluate((style) => style.parentNode?.removeChild(style));
@@ -65,8 +72,19 @@ for (const language of LANGUAGES) {
 
     await expect(page).toHaveURL(`/${language}/dealer`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Concesionario de Prueba");
-    await expect(page.getByRole("definition")).toHaveText("1");
+    await expect(page.getByRole("link", { name: `${words.dealerHome.all} 1` })).toBeVisible();
+    const lead = page.getByRole("row").filter({ hasText: "Test Shopper" });
+    await expect(lead).toHaveCount(1);
+    await expect(lead.getByRole("link")).toHaveAttribute("href", "tel:951-555-0100");
     await expectGoodLayout(page);
+
+    // A bay shows only its own leads, and says so when there are none.
+    await page.getByRole("link", { name: `${words.leadStatus.sold} 0` }).click();
+    await expect(page).toHaveURL(`/${language}/dealer?status=sold`);
+    await expect(page.getByText(words.dealerHome.none)).toBeVisible();
+    await expectGoodLayout(page);
+    await page.getByRole("link", { name: `${words.leadStatus.new} 1` }).click();
+    await expect(lead).toHaveCount(1);
     const cookie = (await context.cookies()).find(({ name }) => name === "session");
     expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });
 
@@ -136,12 +154,17 @@ for (const language of LANGUAGES) {
     await expect(page.getByLabel(admin.name)).toHaveValue("");
     await expect(page.getByRole("checkbox", { name: words.languageNames.es })).not.toBeChecked();
 
-    const card = page.getByRole("listitem").filter({ hasText: name });
+    const card = page.getByRole("row").filter({ hasText: name });
     await expect(card).toContainText("92553, 92557");
     await expect(card).toContainText(admin.active);
     await page.getByRole("button", { name: `${admin.pause} ${name}` }).click();
     await expect(card).toContainText(admin.paused);
     await expectGoodLayout(page);
+
+    await page.getByRole("link", { name: new RegExp(`^${admin.paused} \\d`) }).click();
+    await expect(card).toHaveCount(1);
+    await page.getByRole("link", { name: new RegExp(`^${admin.active} \\d`) }).click();
+    await expect(card).toHaveCount(0);
 
     // The paused dealer can still sign in, and is told.
     await page.getByRole("button", { name: words.signIn.signOut }).click();
