@@ -18,16 +18,18 @@ export function Landing({
   const { landing } = words;
 
   return (
-    <main className={styles.landing}>
-      <h1 className={styles.headline} tabIndex={-1}>
-        {landing.headline}
-      </h1>
-      <p>{landing.intro}</p>
-      <ul className={styles.promises}>
-        {Object.values(landing.promises).map((promise) => (
-          <li key={promise}>{promise}</li>
-        ))}
-      </ul>
+    <main className={styles.landing} data-fills-window>
+      <div className={styles.hero}>
+        <h1 className={styles.headline} tabIndex={-1}>
+          {landing.headline}
+        </h1>
+        <p>{landing.intro}</p>
+        <ul className={styles.promises}>
+          {Object.values(landing.promises).map((promise) => (
+            <li key={promise}>{promise}</li>
+          ))}
+        </ul>
+      </div>
       <ParkingLot
         question={landing.carUseQuestion}
         useNames={words.carUse}
@@ -35,9 +37,11 @@ export function Landing({
         onChoose={onChoose}
       />
       {carUse && (
-        <PanelButton main onClick={onNext}>
-          {words.questions.next}
-        </PanelButton>
+        <div className={styles.next}>
+          <PanelButton main onClick={onNext}>
+            {words.questions.next}
+          </PanelButton>
+        </div>
       )}
     </main>
   );

@@ -20,6 +20,10 @@ for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
       .getByRole("group", { name: words.landing.carUseQuestion })
       .getByRole("button");
     await expect(cars).toHaveText(Object.values(words.carUse));
+    // On a computer the first question is all there without scrolling
+    if (page.viewportSize()!.width >= 900) {
+      await expect(page.getByText(words.carUse.errands, { exact: true })).toBeInViewport({ ratio: 1 });
+    }
 
     expect(await layoutProblems(page)).toEqual([]);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

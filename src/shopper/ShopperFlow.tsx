@@ -28,7 +28,11 @@ export function ShopperFlow({ language }: { language: Language }) {
   return (
     <Suspense
       fallback={
-        <Landing words={wordsFor(language)} onChoose={() => {}} onNext={() => {}} />
+        <Landing
+          words={wordsFor(language)}
+          onChoose={() => {}}
+          onNext={() => {}}
+        />
       }
     >
       <Steps language={language} />
@@ -68,7 +72,7 @@ function Steps({ language }: { language: Language }) {
   }
 
   return (
-    <main className={styles.flow}>
+    <main className={styles.flow} data-fills-window>
       <CarScene
         use={answers.carUse}
         answers={answers}
@@ -76,7 +80,11 @@ function Steps({ language }: { language: Language }) {
         drivingFrom={drivingFrom}
         onArrived={() => setDrivingFrom(null)}
       />
-      <div className={styles.panel}>
+      <div
+        className={
+          step === "plan" ? `${styles.panel} ${styles.plan}` : styles.panel
+        }
+      >
         {step === "plan" && isComplete(answers) && (
           <PlanScreen answers={answers} words={words} onChange={openStep} />
         )}
@@ -115,7 +123,9 @@ function useStepChange(step: Step) {
     if (shown.current === step) return;
     shown.current = step;
     window.scrollTo(0, 0);
-    document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
+    document
+      .querySelector<HTMLElement>("main h1")
+      ?.focus({ preventScroll: true });
   }, [step]);
 
   // Leaving by another route, such as the browser's Back button, cancels the wait

@@ -4,7 +4,6 @@
 
 .panel {
   --color-focus: var(--color-text);
-  container-type: inline-size;
   padding: 14px 18px 24px;
   border-top: 12px solid var(--color-curb);
   border-radius: 0 0 var(--radius) var(--radius);
@@ -32,19 +31,45 @@
   }
 }
 
+/* On a computer the panel is a sign standing in the street */
 @media (min-width: 900px) {
   .flow {
-    --scene-height: min(560px, calc(100vh - 110px));
+    --panel-width: clamp(400px, 34vw, 600px);
+    --panel-space: calc(var(--panel-width) + var(--window-edge));
+    --plan-scene-height: max(560px, 74vh);
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    margin-top: 16px;
+    margin-top: 0;
+    overflow: hidden;
   }
 
   .panel {
-    min-height: var(--scene-height);
-    padding: 28px 30px 30px;
-    border-top: 0;
-    border-left: 12px solid var(--color-curb);
-    border-radius: 0 var(--radius) var(--radius) 0;
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    justify-self: end;
+    width: var(--panel-width);
+    margin: 12px var(--window-edge) clamp(16px, 5vh, 48px) 0;
+    padding: clamp(16px, 3vh, 28px) 32px;
+    border-radius: var(--radius);
+  }
+
+  .panel:not(.plan)::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 18px;
+    height: 100vh;
+    background: var(--color-car-hubcap);
+  }
+
+  .plan {
+    align-self: stretch;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
   }
 }

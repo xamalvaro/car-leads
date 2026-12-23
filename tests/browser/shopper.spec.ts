@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { LANGUAGES } from "@/language/language";
 import { fill, wordsFor, type Words } from "@/words/words";
-import { expect, layoutProblems, test } from "./checks";
+import { expect, expectToFillWindow, layoutProblems, test } from "./checks";
 
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 const button = (page: Page, name: string) =>
@@ -38,6 +38,7 @@ async function expectGoodScreen(page: Page) {
     ),
   );
   expect(await layoutProblems(page)).toEqual([]);
+  await expectToFillWindow(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   const largeText = await page.addStyleTag({ content: "html { font-size: 200% }" });
   expect(await layoutProblems(page), "with large text").toEqual([]);
@@ -50,6 +51,7 @@ for (const language of LANGUAGES) {
 
   test(`questions lead to a plan in ${language}`, async ({ page }) => {
     await page.goto(`/${language}?utm_source=ad`);
+    await expectGoodScreen(page);
     await button(page, words.carUse.family).click();
 
     await expect(heading(page)).toHaveText(questions.total.title);

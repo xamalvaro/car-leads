@@ -1,6 +1,7 @@
 import { CarDrawing } from "./CarDrawing";
 import { CAR_USES, type CarUse } from "./carUse";
 import styles from "./ParkingLot.module.css";
+import { Skyline } from "./Skyline";
 
 /** Four parked cars. Tapping one answers what the car is mostly for. */
 export function ParkingLot({
@@ -21,6 +22,14 @@ export function ParkingLot({
       aria-labelledby="car-use-question"
       className={styles.lot}
     >
+      <svg
+        className={styles.skyline}
+        viewBox="-300 -80 900 80"
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+      >
+        <Skyline />
+      </svg>
       <h2 id="car-use-question" className={styles.question}>
         {question}
       </h2>

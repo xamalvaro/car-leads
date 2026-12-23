@@ -4,7 +4,7 @@
   height: 158px;
   overflow: hidden;
   border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--color-scene-wall-dark);
+  background: var(--color-asphalt);
 }
 
 .whole {
@@ -142,11 +142,29 @@
   }
 }
 
+@media (min-width: 701px) and (max-width: 899px) and (min-height: 800px) {
+  .scene {
+    height: 280px;
+  }
+}
+
+/* On a computer the street fills the window, behind the panel. The car stays in
+   the part the panel leaves free. */
 @media (min-width: 900px) {
   .scene {
-    position: sticky;
-    top: 16px;
-    height: var(--scene-height);
-    border-radius: var(--radius) 0 0 var(--radius);
+    position: absolute;
+    inset: 0;
+    height: auto;
+    border-radius: 0;
+    background: none;
+  }
+
+  .whole {
+    bottom: auto;
+    height: var(--plan-scene-height);
+  }
+
+  .drawing {
+    width: calc(100% - var(--panel-space));
   }
 }

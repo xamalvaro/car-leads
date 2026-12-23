@@ -6,6 +6,13 @@
   margin-top: 14px;
 }
 
+.hero,
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
 .headline {
   font-size: var(--font-size-headline);
   font-weight: var(--font-weight-heading);
@@ -35,4 +42,56 @@
   border: solid var(--color-curb);
   border-width: 0 0 3px 3px;
   transform: rotate(-45deg);
+}
+
+/* The headline stands above a parking lot that fills the rest of the window */
+@media (min-width: 900px) {
+  .landing {
+    --skyline: min(7vw, 11vh);
+    grid-template-rows: auto 1fr auto;
+    gap: 0;
+    margin-top: 0;
+  }
+
+  .hero {
+    position: relative;
+    z-index: 1;
+    gap: 18px;
+    padding: clamp(12px, 3vh, 48px) var(--window-edge) var(--skyline);
+  }
+
+  .headline {
+    max-width: 17em;
+    font-size: var(--font-size-billboard);
+    line-height: 1.02;
+  }
+
+  .hero p {
+    font-size: var(--font-size-question);
+  }
+
+  .promises {
+    gap: 8px 32px;
+    font-size: var(--font-size-body);
+  }
+
+  .next {
+    justify-items: center;
+    padding: 0 var(--window-edge) 24px;
+    background: var(--color-scene-ground);
+  }
+
+  .next button {
+    min-width: 320px;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 760px) {
+  .landing {
+    --skyline: min(7vw, 7vh);
+  }
+
+  .hero {
+    gap: 10px;
+  }
 }

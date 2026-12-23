@@ -5,6 +5,7 @@ import { motionTime } from "@/theme/motion";
 import { CarDrawing, CarShape } from "./CarDrawing";
 import styles from "./CarScene.module.css";
 import type { CarUse } from "./carUse";
+import { Skyline } from "./Skyline";
 
 type Point = readonly [x: number, y: number];
 type Stop = Exclude<keyof Answers, "carUse">;
@@ -134,7 +135,7 @@ export function CarScene({
 
 /** Centers a point of the car in the 300 by 132 picture. */
 function cameraOn(point: Point | null) {
-  const [x, y] = point ?? [150, 62];
+  const [x, y] = point ?? [150, 55];
   const zoom = point ? 2.4 : 0.93;
   return `translate(150px, 66px) scale(${zoom}) translate(${-x}px, ${-y}px)`;
 }
@@ -147,10 +148,13 @@ function amountText(amount: Amount | undefined) {
 function Street() {
   return (
     <>
-      <path d="M-300-200h900v302h-900z" fill="var(--color-scene-wall-light)" />
-      <path d="M-300 60h900v42h-900z" fill="var(--color-scene-wall-dark)" />
-      <path d="M-300 102h900v300h-900z" fill="var(--color-scene-ground)" />
-      <path d="M-300 100h900v5h-900z" fill="var(--color-curb)" />
+      <g transform="translate(0 -14)">
+        <Skyline />
+      </g>
+      <path d="M-1200-14h2700v116h-2700z" fill="var(--color-scene-wall-light)" />
+      <path d="M-1200 60h2700v42h-2700z" fill="var(--color-scene-wall-dark)" />
+      <path d="M-1200 102h2700v600h-2700z" fill="var(--color-scene-ground)" />
+      <path d="M-1200 100h2700v5h-2700z" fill="var(--color-curb)" />
       <path
         d="M-20 105h9L-34 190h-12zM311 105h9l26 85h-12z"
         fill="var(--color-painted-line)"

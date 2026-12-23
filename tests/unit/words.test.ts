@@ -37,4 +37,11 @@ describe("words", () => {
       phrases(words).map(([path, phrase]) => [path, (phrase.match(/\{\w+\}/g) ?? []).sort()]);
     expect(gaps(es)).toEqual(gaps(en));
   });
+
+  it("calls insurance seguranza in Spanish", () => {
+    const wrong = phrases(es)
+      .map(([, phrase]) => phrase.replace("Seguro Social", ""))
+      .filter((phrase) => /\bseguros?\b/i.test(phrase));
+    expect(wrong).toEqual([]);
+  });
 });

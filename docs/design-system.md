@@ -7,6 +7,7 @@ Reference build, in the project files: mockups/looks/lot2.html (made by mk3.py, 
 | Asphalt, page background | #4a515c |
 | Scene wall, light and dark | #6f7986, #626c79 |
 | Scene ground | #3b424c |
+| Scene hills, far and near, and palms | #555d69, #5f6874, #414853 |
 | Panel, painted lines | #ffffff |
 | Text on white | #262b33 |
 | Curb yellow: selected answers, language switch, panel edge | #ffd338 |
@@ -28,7 +29,11 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 
 ## Layout
 - Under 900px: scene above the questions, 158px high (132px on the plan, 92px on the contact form).
-- 900px and up: scene on the left and stays in view, questions on the right.
+- 900px and up: the parking lot fills the whole window, with no empty margins (Alvaro, 2026-12-22).
+  - Landing page: the headline stands above the lot, with hills and palm trees behind its wall. The four cars park along the curb.
+  - Questions: the street fills the window. The question is a white sign on a post at the right, and the camera centers on the space left of it.
+  - Plan: the car with every answer on it, the result beside it, and the advice in columns across the full width below.
+- Side margin on a computer: `--window-edge`, 24 to 96px.
 - Works from 320px wide. Buttons at least 44px high.
 
 ## Still open

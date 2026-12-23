@@ -17,6 +17,16 @@ export const test = base.extend<{ failOnPageErrors: void }>({
   ],
 });
 
+/** On a computer, the page uses the whole window: no empty margins around it. */
+export async function expectToFillWindow(page: Page) {
+  const { width, height } = page.viewportSize()!;
+  if (width < 900) return;
+  const main = (await page.getByRole("main").boundingBox())!;
+  expect(main.x).toBe(0);
+  expect(main.width).toBe(width);
+  expect(main.y + main.height).toBeGreaterThanOrEqual(height);
+}
+
 /**
  * Names every element that is cut off, too small to tap, or too small to read.
  * Skips decoration, which is hidden from screen readers.
