@@ -26,6 +26,9 @@ export const es: Words = {
   dealerHome: {
     title: "Tus prospectos",
     all: "Todos",
+    perWeek: "Prospectos nuevos por semana",
+    weekOf: "Semana del",
+    thisWeek: "Esta semana",
     none: "Todavía no hay prospectos aquí.",
     shopper: "Comprador",
     status: "Estado",
@@ -38,13 +41,14 @@ export const es: Words = {
   leadStatus: {
     new: "Nuevo",
     reached: "Contactado",
-    came_in: "Vino",
+    came_in: "Visitó",
     sold: "Vendido",
   },
   admin: {
     title: "Concesionarios",
     all: "Todos",
     none: "No hay concesionarios aquí.",
+    perZipCode: "Concesionarios activos por código postal",
     dealer: "Concesionario",
     status: "Estado",
     change: "Cambiar",

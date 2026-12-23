@@ -26,7 +26,7 @@ To sign in, open http://localhost:3000/en/dealer/sign-in, enter one of these ema
 | Email | Signs in as |
 |---|---|
 | `admin@example.com` | The admin, who adds and pauses dealers |
-| `sample@example.com` | Sample Motors, with eight leads |
+| `sample@example.com` | Sample Motors, with 14 leads |
 | `autos@example.com` | Example Autos, with one lead |
 
 ## Checks

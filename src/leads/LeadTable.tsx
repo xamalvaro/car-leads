@@ -18,6 +18,7 @@ export function LeadTable({ leads, language, words }: Props) {
     minute: "2-digit",
   });
 
+  // A shopper typed the mobile and email, so only plain ones go into the links.
   return (
     <table className={office.table}>
       <thead>
@@ -41,15 +42,15 @@ export function LeadTable({ leads, language, words }: Props) {
             </td>
             <td>
               {lead.mobile && (
-                <a className={office.contact} href={`tel:${lead.mobile}`}>{lead.mobile}</a>
+                <a className={office.contact} href={`tel:${lead.mobile.replace(/[^\d+]/g, "")}`}>{lead.mobile}</a>
               )}
               {lead.email && (
-                <a className={office.contact} href={`mailto:${lead.email}`}>{lead.email}</a>
+                <a className={office.contact} href={`mailto:${encodeURIComponent(lead.email)}`}>{lead.email}</a>
               )}
             </td>
-            <td>{languageNames[lead.language]}</td>
-            <td>{lead.zipCode}</td>
-            <td>{time.format(lead.receivedAt)}</td>
+            <td data-label={dealerHome.language}>{languageNames[lead.language]}</td>
+            <td data-label={dealerHome.zipCode}>{lead.zipCode}</td>
+            <td data-label={dealerHome.received}>{time.format(lead.receivedAt)}</td>
           </tr>
         ))}
       </tbody>

@@ -50,6 +50,17 @@ for (const language of LANGUAGES) {
 
   test(`a dealer signs in and out in ${language}`, async ({ page, context }) => {
     const { email } = await makeDealer(owner, "Concesionario de Prueba");
+    // As much as a real one could have, so the columns have to share the room.
+    await owner.query(
+      `insert into app.dealer_zip_codes
+       select dealer_id, zip from app.users, generate_series(92501, 92512) zip where email = $1`,
+      [email],
+    );
+    await owner.query(
+      `update app.leads set status = 'reached', email = 'a.very.long.name.indeed@dealer.example.com'
+       where dealer_id = (select dealer_id from app.users where email = $1)`,
+      [email],
+    );
 
     // Signed out, both private pages lead to the sign-in page.
     for (const path of ["admin", "dealer"]) {
@@ -75,15 +86,19 @@ for (const language of LANGUAGES) {
     await expect(page.getByRole("link", { name: `${words.dealerHome.all} 1` })).toBeVisible();
     const lead = page.getByRole("row").filter({ hasText: "Test Shopper" });
     await expect(lead).toHaveCount(1);
-    await expect(lead.getByRole("link")).toHaveAttribute("href", "tel:951-555-0100");
+    await expect(lead.getByRole("link").first()).toHaveAttribute("href", "tel:9515550100");
     await expectGoodLayout(page);
 
-    // A bay shows only its own leads, and says so when there are none.
+    await expect(page.getByText(words.dealerHome.perWeek)).toBeVisible({
+      visible: page.viewportSize()!.width >= 900,
+    });
+
+    // A bar shows only its own leads, and says so when there are none.
     await page.getByRole("link", { name: `${words.leadStatus.sold} 0` }).click();
     await expect(page).toHaveURL(`/${language}/dealer?status=sold`);
     await expect(page.getByText(words.dealerHome.none)).toBeVisible();
     await expectGoodLayout(page);
-    await page.getByRole("link", { name: `${words.leadStatus.new} 1` }).click();
+    await page.getByRole("link", { name: `${words.leadStatus.reached} 1` }).click();
     await expect(lead).toHaveCount(1);
     const cookie = (await context.cookies()).find(({ name }) => name === "session");
     expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });

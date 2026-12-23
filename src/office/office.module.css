@@ -8,84 +8,14 @@
 
 .side {
   border-bottom: var(--curb) solid var(--color-curb);
-  background: var(--color-asphalt);
-  color: var(--color-text-on-asphalt);
+  background: var(--color-panel-soft);
 }
 
-.bays {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px 0;
-  background: var(--color-painted-line);
-}
-
-.bay {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  gap: 4px;
-  min-height: var(--tap-target);
-  padding: 8px 16px;
-  background: var(--color-asphalt);
-  color: inherit;
-  font-size: var(--font-size-lead-bay-phone);
-  font-weight: var(--font-weight-button);
-  line-height: 1.2;
-  text-decoration: none;
-}
-
-.bay:first-child {
-  grid-column: 1 / -1;
-}
-
-.bay[aria-current] {
-  background: var(--color-curb);
-  color: var(--color-text);
-}
-
-.bay:focus-visible {
-  outline-offset: -7px;
-}
-
-.bayName {
+.sideContent {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 10px;
-}
-
-.bayName > * {
-  min-width: 0;
-}
-
-.count {
-  font-size: var(--font-size-count);
-  font-weight: var(--font-weight-heading);
-  line-height: 1;
-}
-
-.bay:first-child .count {
-  font-size: var(--font-size-question);
-}
-
-.bayCar {
-  display: block;
-  width: 100%;
-  max-width: 200px;
-}
-
-@media (hover: hover) {
-  .bay:not([aria-current]):hover {
-    background: var(--color-bay-hover);
-  }
-}
-
-@media (forced-colors: active) {
-  .bay[aria-current] {
-    text-decoration: underline;
-  }
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 4px 12px;
 }
 
 .person {
@@ -94,7 +24,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
-  padding: 12px 16px;
+  padding: 0 10px;
 }
 
 .person > * {
@@ -173,8 +103,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, auto));
   justify-content: space-between;
-  align-items: center;
-  gap: 2px 14px;
+  align-items: start;
+  gap: 6px 14px;
   padding: 12px 0;
   border-bottom: 1px solid var(--color-row-line);
 }
@@ -185,6 +115,14 @@
   padding: 0;
   overflow-wrap: anywhere;
   text-align: left;
+}
+
+/* The column names, which the cards have no heading row for. */
+.table td[data-label]::before {
+  content: attr(data-label);
+  display: block;
+  color: var(--color-text-quiet);
+  font-size: var(--font-size-small);
 }
 
 .under {
@@ -205,6 +143,7 @@
   border-radius: var(--radius);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-button);
+  white-space: nowrap;
 }
 
 .tag[data-tag="new"] {
@@ -227,6 +166,13 @@
 
 .tag[data-tag="paused"] {
   background: var(--color-tag-paused);
+}
+
+/* Large text on a phone: one thing to a line. */
+@container (max-width: 17rem) {
+  .table tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* rem, so that larger text goes back to cards instead of squeezing the columns. */
@@ -255,6 +201,19 @@
     border-bottom: 1px solid var(--color-row-line);
   }
 
+  /* Tags, dates and buttons stay whole. Only names and addresses may break. */
+  .table td {
+    overflow-wrap: break-word;
+  }
+
+  .table .contact {
+    overflow-wrap: anywhere;
+  }
+
+  .table td[data-label]::before {
+    content: none;
+  }
+
   .table tbody > tr > * {
     height: 54px;
   }
@@ -276,15 +235,15 @@
     padding: 24px 24px 40px;
   }
 
-  .bays {
-    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  .sideContent {
+    padding-inline: 14px;
   }
 }
 
 @media (min-width: 900px) {
   .office {
     display: grid;
-    grid-template-columns: clamp(240px, 21vw, 340px) minmax(0, 1fr);
+    grid-template-columns: clamp(270px, 25vw, 440px) minmax(0, 1fr);
     margin: 0;
   }
 
@@ -297,27 +256,14 @@
   .sideContent {
     position: sticky;
     top: 0;
-    display: flex;
-    flex-direction: column;
+    gap: 24px;
     min-height: calc(100vh - 72px);
-  }
-
-  .bays {
-    flex: 1;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-auto-rows: 1fr;
-    gap: var(--painted-line);
-    padding: var(--painted-line) 0;
-  }
-
-  .bay {
-    padding: 8px 20px 8px var(--window-edge);
-    font-size: var(--font-size-lead-bay);
+    /* The bars have 10px of their own, so their text lines up with the header. */
+    padding: 20px 14px 20px calc(var(--window-edge) - 10px);
   }
 
   .person {
-    padding: 14px 20px 18px var(--window-edge);
+    margin-top: auto;
   }
 
   .work {

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ownDealer } from "@/dealers/dealers";
 import { isLanguage } from "@/language/language";
-import type { CarUse } from "@/cars/carUse";
 import { LEAD_STATUSES, listLeads, type LeadStatus } from "@/leads/leads";
+import { leadsPerWeek } from "@/leads/leadsPerWeek";
 import { LeadTable } from "@/leads/LeadTable";
+import { WeekGraph } from "@/leads/WeekGraph";
+import { BarGraphChoices } from "@/office/BarGraph";
 import { Office } from "@/office/Office";
 import office from "@/office/office.module.css";
 import { requireRole } from "@/signIn/session";
@@ -17,13 +19,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLanguage(language)) notFound();
   return { title: wordsFor(language).dealerHome.title, description: null };
 }
-
-const CARS: Record<LeadStatus, CarUse> = {
-  new: "family",
-  reached: "work",
-  came_in: "school",
-  sold: "errands",
-};
 
 export default async function DealerPage({ params, searchParams }: Props) {
   const { language } = await params;
@@ -43,17 +38,25 @@ export default async function DealerPage({ params, searchParams }: Props) {
       language={language}
       words={signIn}
       email={user.email}
-      baysLabel={dealerHome.title}
-      bays={[
-        { href: home, label: dealerHome.all, count: leads.length, current: !chosen },
-        ...LEAD_STATUSES.map((name) => ({
-          href: `${home}?status=${name}`,
-          label: leadStatus[name],
-          count: withStatus(name).length,
-          current: name === chosen,
-          car: CARS[name],
-        })),
-      ]}
+      graphs={
+        <>
+          <BarGraphChoices
+            title={dealerHome.title}
+            total={{ href: home, label: dealerHome.all, count: leads.length, current: !chosen }}
+            bars={LEAD_STATUSES.map((name) => ({
+              href: `${home}?status=${name}`,
+              label: leadStatus[name],
+              count: withStatus(name).length,
+              current: name === chosen,
+            }))}
+          />
+          <WeekGraph
+            weeks={leadsPerWeek(leads.map(({ receivedAt }) => receivedAt))}
+            language={language}
+            words={dealerHome}
+          />
+        </>
+      }
     >
       <div className={office.heading}>
         <h1 className={office.title}>{dealer.name}</h1>

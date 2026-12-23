@@ -33,8 +33,10 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 
 ## Dealer and admin screens: "Front office"
 - Same colors and cars, but a white work area for reading and typing. Built from `src/office`.
-- They fill the window. From 900px: side panel with parking bays on the left, the work on the right. Below that, the bays sit on top.
-- A bay is a lead status with its count. Tapping one shows only those leads. The chosen bay is curb yellow.
+- They fill the window. From 900px: graphs on the left, the work on the right. Below that, the first graph sits on top.
+- Plain bar graphs, one green, no cars: Alvaro's choice over parking bays (2026-12-22).
+- The first graph also picks what the list shows. The chosen bar has a curb yellow background.
+- The graph of leads per week shows only from 900px, so that on a phone the leads come first.
 - Lists are tables where all columns fit, and cards where they do not.
 - Signed-out screens: a parked car on one side, the form on the other.
 

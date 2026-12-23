@@ -35,8 +35,8 @@ export function DealerTable({ dealers, words, languageNames }: Props) {
                   {paused ? words.paused : words.active}
                 </span>
               </td>
-              <td>{zipCodes.join(", ")}</td>
-              <td>{languages.map((language) => languageNames[language]).join(", ")}</td>
+              <td data-label={words.zipCodes}>{zipCodes.join(", ")}</td>
+              <td data-label={words.languages}>{languages.map((language) => languageNames[language]).join(", ")}</td>
               <td>
                 <form action={changePaused.bind(null, id, !paused)}>
                   <button className={forms.quietButton} aria-label={`${change} ${name}`}>

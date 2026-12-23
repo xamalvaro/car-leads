@@ -24,6 +24,9 @@ export const en = {
   dealerHome: {
     title: "Your leads",
     all: "All leads",
+    perWeek: "New leads per week",
+    weekOf: "Week of",
+    thisWeek: "This week",
     none: "No leads here yet.",
     shopper: "Shopper",
     status: "Status",
@@ -43,6 +46,7 @@ export const en = {
     title: "Dealers",
     all: "All dealers",
     none: "No dealers here.",
+    perZipCode: "Dealers getting leads, by ZIP code",
     dealer: "Dealer",
     status: "Status",
     change: "Change",

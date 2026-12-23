@@ -31,6 +31,14 @@ export function layoutProblems(page: Page) {
         problems.push(`text does not fit: ${name}`);
       }
       if (element.matches("a, button") && height < 44) problems.push(`hard to tap: ${name}`);
+      if (element.matches("button, [data-tag]")) {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        const lines = new Set([...text.getClientRects()].map(({ top }) => Math.round(top)));
+        if (lines.size > 1 && !element.childElementCount && !element.textContent?.trim().includes(" ")) {
+          problems.push(`word broken in two: ${name}`);
+        }
+      }
       const hasText = [...element.childNodes].some(
         (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
       );
