@@ -26,7 +26,7 @@ export function About({ language, words }: { language: Language; words: Words })
         </a>
       </p>
       {/* Opens the furthest screen their answers allow */}
-      <Link className={styles.start} href={`/${language}?step=plan`}>
+      <Link className={styles.start} href={`/${language}?step=send`}>
         {about.start}
       </Link>
     </StreetSign>

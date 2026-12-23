@@ -21,6 +21,15 @@
   --color-scene-bulb: #ffe7a3;
   --color-scene-bulb-glow: #ffd87a;
   --color-scene-wire: #0f1238;
+  --color-sunset-high: #93a9ee;
+  --color-sunset-middle: #ffb79a;
+  --color-sunset-low: #ffe0a0;
+  --color-place-wall: #fdf0da;
+  --color-place-wood: #8a5a3a;
+  --color-place-tower: #a9b9d6;
+  --color-place-tower-far: #c9b6dd;
+  --color-place-sea: #3f9fd0;
+  --color-place-sand: #f4dca6;
   --color-panel: #ffffff;
   --color-painted-line: #ffffff;
   --color-text: #262b33;
@@ -67,7 +76,6 @@
   --font-size-count: min(2.25rem, 10vw);
   --font-size-claim: clamp(2rem, 3.8vw, 4.25rem);
   --font-size-choice: min(1.1875rem, 7vw);
-  --font-size-card: min(1.25rem, 10vw);
   --font-size-headline: clamp(min(1.75rem, 10vw), 4vw, 2.625rem);
   --font-size-billboard: clamp(2.625rem, min(5.2vw, 9.5vh), 6rem);
   --font-weight-body: 400;
@@ -79,6 +87,7 @@
   --night-only: 0;
 
   --radius: 6px;
+  --radius-card: 16px;
   --border: 2px;
   --painted-line: 6px;
   --curb: 8px;
@@ -89,6 +98,7 @@
   --motion-car-fly: 520ms;
   --motion-car-leave: 1600ms;
   --motion-camera: 750ms;
+  --motion-drive: 900ms;
   --motion-answer: 620ms;
   --motion-panel: 350ms;
 }
@@ -118,6 +128,7 @@
     --motion-car-lift: 0ms;
     --motion-car-fly: 0ms;
     --motion-camera: 0ms;
+    --motion-drive: 0ms;
     --motion-answer: 0ms;
     --motion-panel: 0ms;
   }

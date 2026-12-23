@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 const PALMS = [
   [-262, 1],
   [-236, 0.8],
@@ -77,12 +79,20 @@ const LIGHTS_FROM = -1200;
 const WIRE = 75;
 const BULBS = [0.08, 0.25, 0.42, 0.58, 0.75, 0.92];
 
-/** Bulbs along the top of the wall, at night. */
+/** Bulbs along the top of the wall, at night. One piece of wire, repeated. */
 function StringLights() {
+  const wire = useId();
   return (
     <g style={{ opacity: "var(--night-only)" }}>
-      {Array.from({ length: 54 }, (_, index) => (
-        <g key={index} transform={`translate(${LIGHTS_FROM + index * WIRE} 2)`}>
+      <pattern
+        id={wire}
+        x={LIGHTS_FROM}
+        y="-2"
+        width={WIRE}
+        height="18"
+        patternUnits="userSpaceOnUse"
+      >
+        <g transform="translate(0 4)">
           <path
             d={`M0 0q${WIRE / 2} 12 ${WIRE} 0`}
             fill="none"
@@ -93,17 +103,14 @@ function StringLights() {
             const y = 24 * along * (1 - along) + 1.6;
             return (
               <g key={along} transform={`translate(${along * WIRE} ${y})`}>
-                <circle
-                  r="4"
-                  fill="var(--color-scene-bulb-glow)"
-                  opacity="0.25"
-                />
+                <circle r="4" fill="var(--color-scene-bulb-glow)" opacity="0.25" />
                 <circle r="1.5" fill="var(--color-scene-bulb)" />
               </g>
             );
           })}
         </g>
-      ))}
+      </pattern>
+      <rect x={LIGHTS_FROM} y="-2" width={54 * WIRE} height="18" fill={`url(#${wire})`} />
     </g>
   );
 }

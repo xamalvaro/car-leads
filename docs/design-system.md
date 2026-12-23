@@ -8,7 +8,7 @@ Reference build, in the project files: mockups/looks/lot2.html (made by mk3.py, 
 | Panel, painted lines | #ffffff |
 | Text on white | #262b33 |
 | Curb yellow: selected answers, language switch, panel edge | #ffd338 |
-| Green: main buttons, progress, plan number | #0b7a5c |
+| Green: main buttons, progress | #0b7a5c |
 | Error text | #b3001b |
 | Family, work, school, errands car | #e2553d, #3f8fd9, #ffd338, #35b48e |
 
@@ -36,28 +36,27 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 
 ## Motion
 - Tapped car flies in: 520ms. Leaving after the request is sent: 1.6s. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
-- The answers are things seen at a dealership (Alvaro's picks, 2026-12-22):
-  - Total: a new car's window sticker. It says "my monthly total", so it is never read as the car's price.
-  - Insurance: an insurance card taped to the hood.
-  - Gas: a pump nozzle in the fuel cap.
+- One thing stands beside the car for each question, like something seen at a dealership (Alvaro's picks, 2026-12-22):
+  - How soon: this month's calendar. The days they have left turn yellow.
   - Down payment: cash on the curb, one bundle for every $500, up to six.
-  - Timing: this month's calendar beside the car. The days they have left turn yellow.
-- The request to a dealer goes on in the same scene, with one thing standing beside the car for each question:
   - Call or visit: a phone that rings, or the calendar, which then marks the day picked.
   - Time of day: a street clock. Contact method: the phone shows a call, a text or an email.
   - Trade-in: the camera moves back to a second car driving in, with its own window sticker.
   - Way to pay: bills, a dealership, a bank or a question mark. Income: a pay slip that fills in.
   - Name: a parking sign that spells the first name as it is typed.
-- The camera stops at each of these. After the request is sent, the cash is gone and the car drives away.
+- On a computer the camera stops at each of these. On a phone the car drives to a new place (Layout). After the request is sent, the cash is gone and the car drives away.
+- Aim for 60 frames a second (Alvaro, 2026-12-22). What moves is a whole layer, moved with `transform`. Never move something inside a large drawing: a phone then draws all of it again for every frame.
 - With reduced motion on, skip the waiting and the flying car.
 - The scene is hidden from screen readers. Every answer is a real button.
 
 ## Layout
-- Under 900px: scene above the questions, 158px high (132px on the plan, 92px where there is something to type or agree to).
+- Under 900px: a **road trip** (Alvaro's pick from three mockups, 2026-12-22). The scene reaches from the top of the screen, behind the header, to the curb. The question is a white card on the road below it.
+  - The car drives to a new place for each part: home, beach, diner, park, post office, gas station, bank, and the car lot at sunset. `src/cars/RoadTrip.tsx` says which step is where, and `src/cars/places.tsx` draws them.
+  - The scene is lower where there is a long form to fill in.
+  - Landing page: the headline, a strip of hills, then the four cars along the wall of the lot.
 - 900px and up: the parking lot fills the whole window, with no empty margins (Alvaro, 2026-12-22).
   - Landing page: the headline stands above the lot, with hills and palm trees behind its wall. The four cars park along the curb.
   - Questions: the street fills the window. The question is a white sign on a post at the right, and the camera centers on the space left of it.
-  - Plan: the car with every answer on it, the result beside it, and the advice in columns across the full width below.
 - The footer is the last strip of the street, inside the window when the page is short.
 - Side margin on a computer: `--window-edge`, 24 to 96px.
 - Works from 320px wide. Buttons at least 44px high.

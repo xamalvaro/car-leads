@@ -1,6 +1,5 @@
 import { useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
-import type { Answers } from "@/budgetPlan/budgetPlan";
 import forms from "@/forms/forms.module.css";
 import type { Language } from "@/language/language";
 import { sendRequest, type FoundDealers } from "@/leads/actions";
@@ -19,12 +18,11 @@ const GENERAL_PROBLEMS = ["dealerGone", "formChanged", "tooMany"] as const;
 
 /** Asks for consent and sends the request. */
 export function SendScreen({
-  request: { zipCode, details, problems },
+  request: { carUse, zipCode, details, problems },
   steps,
   found: {
     dealers: [dealer],
   },
-  answers,
   language,
   words: allWords,
   onCodeSent,
@@ -35,7 +33,6 @@ export function SendScreen({
   request: DealerRequest;
   steps: readonly RequestStep[];
   found: FoundDealers;
-  answers: Answers;
   language: Language;
   words: Words;
   onCodeSent: () => void;
@@ -59,8 +56,8 @@ export function SendScreen({
     const typed: TypedRequest = {
       zipCode,
       dealerId: dealer.id,
+      carUse: carUse!,
       details,
-      answers,
       ad: rememberedAd(),
       agreed,
       consentShown: words.consent,

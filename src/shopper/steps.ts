@@ -1,12 +1,11 @@
-import { budgetPlan, type Answers } from "@/budgetPlan/budgetPlan";
-import { isComplete, QUESTIONS, type Question } from "@/budgetPlan/questions";
 import type { RequestStep } from "./requestSteps";
 
-/** One screen of the shopper's visit. The first question is the landing page. */
-export type Step = Question | "plan" | "zipCode" | RequestStep | "code" | "sent";
+/** One screen of the shopper's visit. The first one is the landing page. */
+export type Step = "carUse" | "zipCode" | RequestStep | "code" | "sent";
 
-/** How far a shopper is with asking for a dealer, after their plan. */
+/** How far a shopper is with asking for a dealer. */
 export type RequestProgress = {
+  carChosen: boolean;
   dealersFound: boolean;
   /** The steps of the request, and the furthest one they can open. */
   steps: readonly RequestStep[];
@@ -15,44 +14,18 @@ export type RequestProgress = {
   sent: boolean;
 };
 
-/** The first unanswered question, or the plan once there is none. */
-export function nextStep(answers: Partial<Answers>): Step {
-  return QUESTIONS.find((question) => answers[question] === undefined) ?? "plan";
-}
-
-/** Where "Back" goes. A shopper changing an answer returns to their plan. */
-export function previousStep(question: Question, answers: Partial<Answers>): Step {
-  return isComplete(answers) ? "plan" : QUESTIONS[QUESTIONS.indexOf(question) - 1];
-}
-
-function furthestStep(
-  answers: Partial<Answers>,
-  { dealersFound, furthest, codeSent }: RequestProgress,
-): Step {
-  // Without room for a car, the plan offers no dealer.
-  if (!isComplete(answers)) return nextStep(answers);
-  if (budgetPlan(answers).verdict.kind !== "enough") return "plan";
+function furthestStep({ carChosen, dealersFound, furthest, codeSent }: RequestProgress): Step {
+  if (!carChosen) return "carUse";
   if (!dealersFound) return "zipCode";
   return codeSent ? "code" : furthest;
 }
 
 /** The step an address asks for, unless something before it is still open. */
-export function stepToShow(
-  requested: string | null,
-  answers: Partial<Answers>,
-  progress: RequestProgress,
-): Step {
-  const steps: readonly Step[] = [
-    ...QUESTIONS,
-    "plan",
-    "zipCode",
-    ...progress.steps,
-    "code",
-    "sent",
-  ];
+export function stepToShow(requested: string | null, progress: RequestProgress): Step {
+  const steps: readonly Step[] = ["carUse", "zipCode", ...progress.steps, "code", "sent"];
   const asked = steps.findIndex((step) => step === requested);
   // The Back button must not lead to sending the same request twice.
-  if (progress.sent && asked > steps.indexOf("plan")) return "sent";
-  const reachable = steps.indexOf(furthestStep(answers, progress));
+  if (progress.sent && asked > 0) return "sent";
+  const reachable = steps.indexOf(furthestStep(progress));
   return steps[Math.max(0, Math.min(asked, reachable))];
 }

@@ -1,37 +1,17 @@
 import { randomInt, randomUUID } from "node:crypto";
-import type { Page } from "@playwright/test";
-import { Pool } from "pg";
-import { LANGUAGES, type Language } from "@/language/language";
+import { LANGUAGES } from "@/language/language";
 import { visitDays } from "@/leads/californiaDay";
 import { CONTACT_EMAIL, MAKER } from "@/words/names";
 import { wordsFor } from "@/words/words";
-import { ownerAddress, PORTS } from "../../database/addresses.mts";
 import { expect, test } from "./checks";
 import { INCOME_SERVER_LOG, INCOME_SITE, textedCode } from "./serverLog";
-import { answerAll, button, expectGoodScreen, heading } from "./shopperPages";
-
-const owner = new Pool({ connectionString: ownerAddress(PORTS.browserTests) });
-test.afterAll(() => owner.end());
+import { openRequest, owner, tapThrough, twoDealers } from "./requests";
+import { button, expectGoodScreen, heading } from "./shopperPages";
 
 // Each test is its own shopper, so together they do not reach the hourly limit.
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders({ "x-forwarded-for": randomUUID() }));
 
 const newMobile = () => `951-55${randomInt(5, 8)}-${String(randomInt(10_000)).padStart(4, "0")}`;
-
-/** Two dealers in a ZIP code of their own. The first has waited longer. */
-async function twoDealers() {
-  const zipCode = String(randomInt(10_000, 90_000));
-  const names = [`Primero ${zipCode}`, `Segundo ${zipCode}`];
-  for (const name of names) {
-    await owner.query(
-      `with dealer as (insert into app.dealers (name) values ($1) returning id),
-         zip as (insert into app.dealer_zip_codes select id, $2 from dealer)
-       insert into app.dealer_languages select id, unnest(array['en', 'es']) from dealer`,
-      [name, zipCode],
-    );
-  }
-  return { zipCode, names };
-}
 
 async function leadsOf(dealer: string) {
   const { rows } = await owner.query(
@@ -43,31 +23,6 @@ async function leadsOf(dealer: string) {
   return rows;
 }
 
-async function openContactForm(page: Page, language: Language, zipCode: string, site = "") {
-  const words = wordsFor(language);
-  await page.goto(`${site}/${language}?utm_source=ad`);
-  await button(page, words.carUse.family).click();
-  await answerAll(page, words, ["$600", "$150", "$100", "$1,000", words.timing.thisWeek]);
-  await button(page, words.plan.findDealer).click();
-  await expect(heading(page)).toHaveText(words.zipCode.title);
-  await page.getByLabel(words.zipCode.label).fill(zipCode);
-  await page.keyboard.press("Enter");
-}
-
-type Words = ReturnType<typeof wordsFor>;
-type TapStep = Exclude<keyof Words["contact"]["steps"], "details">;
-
-/** Answers each question of the request with a tap, checking that it is the one on the screen. */
-async function tapThrough(page: Page, { contact }: Words, answers: [TapStep, string][]) {
-  for (const [step, answer] of answers) {
-    await expect(heading(page)).toHaveText(contact.steps[step].title);
-    await expect(heading(page)).toBeFocused();
-    await expectGoodScreen(page);
-    await button(page, answer).click();
-  }
-  await expect(heading(page)).toHaveText(contact.steps.details.title);
-}
-
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 for (const language of LANGUAGES) {
@@ -77,12 +32,14 @@ for (const language of LANGUAGES) {
   test(`a shopper asks a dealer for a call in ${language}`, async ({ page }) => {
     const { zipCode, names } = await twoDealers();
     const mobile = newMobile();
-    await openContactForm(page, language, zipCode);
+    await openRequest(page, language, zipCode);
     await tapThrough(page, words, [
+      ["timing", contact.timings.thisWeek],
       ["request", contact.requests.call],
       ["callTime", contact.timesOfDay.evening],
       ["contactMethod", contact.contactMethods.text],
       ["tradeIn", contact.tradeIns.paidOff],
+      ["downPayment", "$1,000"],
       ["payment", contact.skip],
     ]);
     await expectGoodScreen(page);
@@ -97,14 +54,17 @@ for (const language of LANGUAGES) {
     await page.getByLabel(contact.mobile).fill(mobile);
 
     // An optional answer: a second tap takes it back.
-    await button(page, words.questions.back).click();
-    await button(page, words.questions.back).click();
-    await expect(heading(page)).toHaveText(contact.steps.tradeIn.title);
+    for (const step of ["payment", "downPayment", "tradeIn"] as const) {
+      await button(page, words.questions.back).click();
+      await expect(heading(page)).toHaveText(contact.steps[step].title);
+    }
     const paidOff = button(page, contact.tradeIns.paidOff);
     await expect(paidOff).toHaveAttribute("aria-pressed", "true");
     await paidOff.click();
     await expect(paidOff).toHaveAttribute("aria-pressed", "false");
     await button(page, contact.skip).click();
+    await expect(button(page, "$1,000")).toHaveAttribute("aria-pressed", "true");
+    await button(page, words.questions.next).click();
     await button(page, contact.payments.cash).click();
     await expect(page.getByLabel(contact.name)).toHaveValue("Test Shopper");
     await button(page, words.questions.next).click();
@@ -151,7 +111,7 @@ for (const language of LANGUAGES) {
     expect(await leadsOf(names[0])).toMatchObject([
       {
         language, mobile, request: "call", call_time: "evening", contact_method: "text",
-        trade_in: null, payment: "cash", total: 600, gas: 100,
+        trade_in: null, payment: "cash", car_use: "family", timing: "thisWeek", down_payment: 1000,
         ad_source: "ad", wording: contact.consent,
       },
     ]);
@@ -159,13 +119,17 @@ for (const language of LANGUAGES) {
     // Going back does not lead to sending it twice.
     await page.goBack();
     await expect(heading(page)).toHaveText(sent.title);
-    await button(page, sent.seePlan).click();
-    await expect(heading(page)).toHaveText(words.plan.title);
+    await button(page, sent.again).click();
+    await expect(heading(page)).toHaveText(words.landing.headline);
+    // Another request starts from nothing.
+    await button(page, words.carUse.work).click();
+    await expect(page.getByLabel(words.zipCode.label)).toHaveValue(zipCode);
   });
 
   test(`a shopper asks for a visit by email in ${language}`, async ({ page }) => {
     const { zipCode, names } = await twoDealers();
-    await openContactForm(page, language, zipCode);
+    await openRequest(page, language, zipCode);
+    await button(page, contact.skip).click();
     await button(page, contact.requests.visit).click();
     await expect(heading(page)).toHaveText(contact.steps.visitDay.title);
     await expect(page.getByRole("group").getByRole("button")).toHaveCount(7);
@@ -177,6 +141,7 @@ for (const language of LANGUAGES) {
       ["visitTime", contact.timesOfDay.evening],
       ["contactMethod", contact.contactMethods.email],
       ["tradeIn", contact.skip],
+      ["downPayment", contact.skip],
       ["payment", contact.skip],
     ]);
     await expect(page.getByLabel(contact.mobile)).toHaveCount(0);
@@ -206,12 +171,12 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(sent.title);
     await expect(page.getByText(sent.visit)).toBeVisible();
     expect(await leadsOf(names[0])).toMatchObject([
-      { email: address, mobile: null, visit_day: visitDays()[6], visit_time: "evening" },
+      { email: address, mobile: null, timing: null, down_payment: null, visit_day: visitDays()[6], visit_time: "evening" },
     ]);
   });
 
   test(`outside the area there is no form in ${language}`, async ({ page }) => {
-    await openContactForm(page, language, "9255");
+    await openRequest(page, language, "9255");
     await expect(page.getByText(words.zipCode.problem)).toBeVisible();
     await expectGoodScreen(page);
     await page.getByLabel(words.zipCode.label).fill("99999");
@@ -219,21 +184,24 @@ for (const language of LANGUAGES) {
     await expect(page.getByText(words.zipCode.outsideTitle)).toBeVisible();
     await expect(page.getByRole("checkbox")).toHaveCount(0);
     await expectGoodScreen(page);
+    await button(page, words.questions.back).click();
+    await expect(heading(page)).toHaveText(words.landing.headline);
+    // An address never opens the form by itself.
     await page.goto(`/${language}?step=details`);
-    await expect(heading(page)).toHaveText(words.zipCode.title);
-    await button(page, words.zipCode.backToPlan).click();
-    await expect(heading(page)).toHaveText(words.plan.title);
+    await expect(heading(page)).toHaveText(words.landing.headline);
   });
 
   test(`the income questions can be switched on and skipped in ${language}`, async ({ page }) => {
     const { zipCode, names } = await twoDealers();
     const mobile = newMobile();
-    await openContactForm(page, language, zipCode, INCOME_SITE);
+    await openRequest(page, language, zipCode, INCOME_SITE);
     await tapThrough(page, words, [
+      ["timing", contact.timings.thisWeek],
       ["request", contact.requests.call],
       ["callTime", contact.skip],
       ["contactMethod", contact.contactMethods.call],
       ["tradeIn", contact.tradeIns.none],
+      ["downPayment", contact.noDownPayment],
       ["payment", contact.payments.notSure],
       ["incomeRange", contact.noIncome],
       ["incomeSource", contact.incomeSources.job],
@@ -259,7 +227,7 @@ for (const language of LANGUAGES) {
     ]);
   });
 
-  test(`about us is one tap away and leads back to the plan in ${language}`, async ({ page }) => {
+  test(`about us is one tap away and leads back to where they were in ${language}`, async ({ page }) => {
     const { about, footer } = words;
     await page.goto(`/${language}`);
     await button(page, words.carUse.family).click();
@@ -276,7 +244,7 @@ for (const language of LANGUAGES) {
     );
     await expectGoodScreen(page);
     await page.getByRole("link", { name: about.start }).click();
-    await expect(heading(page)).toHaveText(words.questions.total.title);
+    await expect(heading(page)).toHaveText(words.zipCode.title);
   });
 
   test(`the footer opens the list of dealerships in ${language}`, async ({ page }) => {
@@ -296,12 +264,14 @@ test.describe(() => {
   test("the car drives away once the request is sent", async ({ page }) => {
     const { contact, code, sent } = wordsFor("en");
     const { zipCode } = await twoDealers();
-    await openContactForm(page, "en", zipCode);
+    await openRequest(page, "en", zipCode);
     await tapThrough(page, wordsFor("en"), [
+      ["timing", contact.timings.thisWeek],
       ["request", contact.requests.call],
       ["callTime", contact.skip],
       ["contactMethod", contact.contactMethods.text],
       ["tradeIn", contact.tradeIns.paidOff],
+      ["downPayment", contact.skip],
       ["payment", contact.skip],
     ]);
     const mobile = newMobile();
@@ -314,8 +284,8 @@ test.describe(() => {
     await page.getByLabel(code.label, { exact: true }).fill(await textedCode(mobile));
     await button(page, code.confirm).click();
     await expect(heading(page)).toHaveText(sent.title);
-    // The car's body, wherever it is drawn
-    const car = page.locator('main svg path[fill="var(--color-car-family)"]').first();
+    // The body of the family car
+    const car = page.locator('main svg path[d^="M10 84V50"]');
     await expect
       .poll(async () => (await car.boundingBox())!.x)
       .toBeGreaterThan(page.viewportSize()!.width);

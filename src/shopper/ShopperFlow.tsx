@@ -2,8 +2,6 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Answers } from "@/budgetPlan/budgetPlan";
-import { isComplete, QUESTIONS, type Question } from "@/budgetPlan/questions";
 import { CarScene } from "@/cars/CarScene";
 import type { CarUse } from "@/cars/carUse";
 import type { Language } from "@/language/language";
@@ -11,27 +9,19 @@ import type { Details } from "@/leads/newLead";
 import { motionTime } from "@/theme/motion";
 import { wordsFor } from "@/words/words";
 import { rememberAd } from "./ad";
-import { currentAnswers, saveAnswer, useAnswers } from "./answers";
 import { CodeScreen } from "./CodeScreen";
 import { changeDealerRequest, currentDealerRequest, useDealerRequest } from "./dealerRequest";
 import { DetailsScreen } from "./DetailsScreen";
 import { Landing } from "./Landing";
-import { PlanScreen } from "./PlanScreen";
-import { QuestionScreen } from "./QuestionScreen";
 import { RequestQuestion, type TapStep } from "./RequestQuestion";
 import { furthestRequestStep, requestSteps, type RequestStep } from "./requestSteps";
 import { SendScreen } from "./SendScreen";
 import { SentScreen } from "./SentScreen";
 import styles from "./ShopperFlow.module.css";
-import {
-  nextStep,
-  previousStep,
-  stepToShow,
-  type Step,
-} from "./steps";
+import { stepToShow, type Step } from "./steps";
 import { ZipCodeScreen } from "./ZipCodeScreen";
 
-/** The shopper's visit: a parked car, five more questions, their plan, then a dealer. */
+/** The shopper's visit: a car, their ZIP code, then their request to a dealer. */
 export function ShopperFlow({ language }: { language: Language }) {
   // The prerendered page has no query, so it always shows the landing page.
   return (
@@ -51,14 +41,14 @@ export function ShopperFlow({ language }: { language: Language }) {
 
 function Steps({ language }: { language: Language }) {
   const words = wordsFor(language);
-  const answers = useAnswers();
   const query = useSearchParams();
   const request = useDealerRequest();
   // Which dealers fit depends on the language, so a change of language asks again
   const found = request.found?.language === language ? request.found : null;
   const asked = requestSteps(request.details, !!found?.askIncome);
   const requested = query.get("step");
-  const step = stepToShow(requested, answers, {
+  const step = stepToShow(requested, {
+    carChosen: !!request.carUse,
     dealersFound: !!found?.dealers.length,
     steps: asked,
     furthest: furthestRequestStep(request.details),
@@ -72,14 +62,10 @@ function Steps({ language }: { language: Language }) {
   useEffect(() => rememberAd(new URLSearchParams(query)), [query]);
 
   function chooseCar(use: CarUse, car: DOMRect) {
-    saveAnswer("carUse", use);
+    // Once more, after an earlier request was sent
+    changeDealerRequest({ carUse: use, sent: null });
     setDrivingFrom(car);
-    openStep(nextStep(currentAnswers()));
-  }
-
-  function answer<Q extends Question>(question: Q, value: Answers[Q]) {
-    saveAnswer(question, value);
-    advance(motionTime("--motion-answer"), () => nextStep(currentAnswers()));
+    openStep("zipCode");
   }
 
   function changeDetails(changed: Partial<Details>) {
@@ -95,65 +81,38 @@ function Steps({ language }: { language: Language }) {
     return steps[steps.indexOf(step) + by] ?? "zipCode";
   }
 
+  const isLongForm = step === "details" || step === "send";
   // Later steps are only reachable with a car chosen
-  if (step === "carUse" || !answers.carUse) {
+  if (step === "carUse" || !request.carUse) {
     return (
       <Landing
         words={words}
-        carUse={answers.carUse}
+        carUse={request.carUse ?? undefined}
         onChoose={chooseCar}
-        onNext={() => openStep(nextStep(answers))}
+        onNext={() => openStep("zipCode")}
       />
     );
   }
 
   return (
     <main
-      className={styles.flow}
+      className={isLongForm ? `${styles.flow} ${styles.longForm}` : styles.flow}
       data-fills-window
       data-under-sky
+      data-road-trip
     >
       <CarScene
-        use={answers.carUse}
-        answers={answers}
+        use={request.carUse}
+        at={step}
         language={language}
         words={words}
         details={isRequestStep(step) || step === "code" ? request.details : undefined}
-        lookAt={isAsking(step) || (isRequestStep(step) && step !== "send") || step === "code" ? step : null}
-        small={step === "details" || step === "send"}
+        lookAt={isTapStep(step) || step === "details" || step === "code" ? step : null}
         leaving={step === "sent"}
         drivingFrom={drivingFrom}
         onArrived={() => setDrivingFrom(null)}
       />
-      <div
-        className={
-          step === "plan" ? `${styles.panel} ${styles.plan}` : styles.panel
-        }
-      >
-        {isAsking(step) && (
-          <QuestionScreen
-            key={step}
-            question={step}
-            answers={answers}
-            words={words}
-            onAnswer={answer}
-            onTyping={stay}
-            onBack={() => openStep(previousStep(step, answers))}
-            onNext={() => openStep(nextStep(answers))}
-          />
-        )}
-        {step === "plan" && isComplete(answers) && (
-          <PlanScreen
-            answers={answers}
-            words={words}
-            onChange={openStep}
-            onFindDealer={() => {
-              // Asking once more, after an earlier request was sent
-              changeDealerRequest({ sent: null });
-              openStep("zipCode");
-            }}
-          />
-        )}
+      <div className={styles.panel}>
         {step === "zipCode" && (
           <ZipCodeScreen
             request={request}
@@ -162,9 +121,9 @@ function Steps({ language }: { language: Language }) {
             // After a change of language, back to the question they were at
             onFound={() => {
               if (requested === "code") openStep("send");
-              else if (!asked.some((name) => name === requested)) openStep("request");
+              else if (!asked.some((name) => name === requested)) openStep("timing");
             }}
-            onBack={() => openStep("plan")}
+            onBack={() => openStep("carUse")}
           />
         )}
         {isTapStep(step) && (
@@ -197,12 +156,11 @@ function Steps({ language }: { language: Language }) {
             onBack={() => openStep(besideStep("details", -1))}
           />
         )}
-        {step === "send" && isComplete(answers) && found && (
+        {step === "send" && found && (
           <SendScreen
             request={request}
             steps={asked}
             found={found}
-            answers={answers}
             language={language}
             words={words}
             onCodeSent={() => openStep("code")}
@@ -221,16 +179,11 @@ function Steps({ language }: { language: Language }) {
           />
         )}
         {step === "sent" && request.sent && (
-          <SentScreen sent={request.sent} words={words} onPlan={() => openStep("plan")} />
+          <SentScreen sent={request.sent} words={words} onAgain={() => openStep("carUse")} />
         )}
       </div>
     </main>
   );
-}
-
-/** Whether this step is a question about the car, after the landing page. */
-function isAsking(step: Step): step is Exclude<Question, "carUse"> {
-  return step !== "carUse" && QUESTIONS.some((question) => question === step);
 }
 
 function isRequestStep(step: Step): step is RequestStep {
@@ -238,7 +191,7 @@ function isRequestStep(step: Step): step is RequestStep {
 }
 
 function isTapStep(step: Step): step is TapStep {
-  const others: readonly Step[] = [...QUESTIONS, "plan", "zipCode", "details", "send", "code", "sent"];
+  const others: readonly Step[] = ["carUse", "zipCode", "details", "send", "code", "sent"];
   return !others.includes(step);
 }
 

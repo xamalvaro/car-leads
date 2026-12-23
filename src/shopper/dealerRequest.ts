@@ -1,10 +1,13 @@
 import { useSyncExternalStore } from "react";
+import type { CarUse } from "@/cars/carUse";
 import type { FoundDealers } from "@/leads/actions";
 import type { Details, Problem, TypedRequest } from "@/leads/newLead";
 import type { Language } from "@/language/language";
 
 /** The shopper's request to a dealer, while they are working on it. */
 export type DealerRequest = {
+  /** The car they tapped on the landing page. */
+  carUse: CarUse | null;
   zipCode: string;
   /** The dealers for this ZIP code and language. The request goes to the first one. */
   found: (FoundDealers & { language: Language }) | null;
@@ -17,9 +20,11 @@ export type DealerRequest = {
 };
 
 const NOTHING: DealerRequest = {
+  carUse: null,
   zipCode: "",
   found: null,
   details: {
+    timing: null,
     request: null,
     visitDay: null,
     visitTime: null,
@@ -30,6 +35,7 @@ const NOTHING: DealerRequest = {
     email: "",
     wantedCar: "",
     tradeIn: null,
+    downPayment: null,
     payment: null,
     incomeRange: null,
     incomeSource: null,
@@ -40,7 +46,7 @@ const NOTHING: DealerRequest = {
   sent: null,
 };
 
-// In memory only: it survives a change of language, but contact details are never
+// In memory only: it survives a change of language, but nothing is ever
 // written to a phone or computer that others may use too.
 let current = NOTHING;
 const listeners = new Set<() => void>();
@@ -64,7 +70,7 @@ export function changeDealerRequest(change: Partial<DealerRequest>) {
 
 /** Forgets the contact details once they are with the dealer. */
 export function finishDealerRequest(sent: DealerRequest["sent"]) {
-  changeDealerRequest({ ...NOTHING, zipCode: current.zipCode, sent });
+  changeDealerRequest({ ...NOTHING, carUse: current.carUse, zipCode: current.zipCode, sent });
 }
 
 function subscribe(listener: () => void) {

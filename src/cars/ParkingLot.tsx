@@ -22,14 +22,11 @@ export function ParkingLot({
       aria-labelledby="car-use-question"
       className={styles.lot}
     >
-      <svg
-        className={styles.skyline}
-        viewBox="-300 -72 900 72"
-        preserveAspectRatio="xMidYMax meet"
-        aria-hidden="true"
-      >
-        <Skyline sunX={400} />
-      </svg>
+      <div className={styles.skyline} aria-hidden="true">
+        <svg viewBox="-300 -72 900 72" preserveAspectRatio="xMidYMax meet">
+          <Skyline sunX={400} />
+        </svg>
+      </div>
       <h2 id="car-use-question" className={styles.question}>
         {question}
       </h2>

@@ -24,7 +24,7 @@ export function Dealerships({ names, language, words }: Props) {
       )}
       <p>{dealerships.money}</p>
       {/* Opens the furthest screen their answers allow */}
-      <Link className={styles.start} href={`/${language}?step=plan`}>
+      <Link className={styles.start} href={`/${language}?step=send`}>
         {about.start}
       </Link>
     </StreetSign>

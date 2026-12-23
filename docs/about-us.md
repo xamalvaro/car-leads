@@ -1,14 +1,14 @@
 # "About us" text
 
-Alvaro approved the English on 2026-12-23. The Spanish is a translation still to be written, then checked by a fluent speaker. A lawyer checks both before launch, above all "How we make money". An optional line about why Alvaro started this can be added in his own words.
+Alvaro approved the first English version on 2026-12-23. The title and the first three paragraphs were rewritten the same day, when the budget plan was taken out, and wait for Alvaro's OK. A fluent speaker checks the Spanish, and a lawyer checks both before launch, above all "How we make money". An optional line about why Alvaro started this can be added in Alvaro's own words.
 
-> **Know your number before you step on the lot.**
+> **Car shopping, on your terms.**
 >
-> Car shopping usually starts with someone else telling you what you can afford. We think it should start with you.
+> Car shopping usually starts with someone else deciding what happens next. We think it should start with you.
 >
-> Answer a few quick questions and get a free car budget plan that counts insurance and gas, not just the car. It's yours to keep, even if you never share your name.
+> Tell us what you need a car for, how soon, and how you want to be contacted. It only takes a few taps, and you can skip what you'd rather not answer.
 >
-> Want help finding the car? We'll connect you with one local dealership, and only if you say so. We never ask for your Social Security number.
+> We send your request to one local dealership, and only if you agree. We never ask for your Social Security number.
 >
 > **How we make money:** We're not a dealership or a lender. Dealerships may pay us to be on this site. You never do.
 >

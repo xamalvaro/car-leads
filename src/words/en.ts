@@ -75,12 +75,12 @@ export const en = {
   },
   nightView: "Night view",
   landing: {
-    headline: "Know your car budget before you visit a dealership",
-    intro: "Six quick questions. You get a plan to take with you, free.",
+    headline: "We connect you with one dealership near you",
+    intro: "Tell us what you need in a few taps. They contact you the way you choose.",
     promises: {
       noSocialSecurity: "No Social Security number",
       noCreditCheck: "No credit check",
-      noContactDetails: "No contact details needed to see your plan",
+      oneDealership: "Only one dealership gets your details",
     },
     carUseQuestion: "What is the car mostly for?",
   },
@@ -90,45 +90,9 @@ export const en = {
     school: "School",
     errands: "Errands",
   },
-  questions: {
-    total: {
-      title: "How much can you spend each month?",
-      help: "Everything together: the car, insurance and gas.",
-    },
-    insurance: { title: "Insurance per month?", help: "A rough guess is fine." },
-    gas: { title: "Gas per month?", help: "A rough guess is fine." },
-    downPayment: {
-      title: "How much could you put down?",
-      help: "One time, on the day you buy.",
-    },
-    timing: { title: "How soon do you need a car?", help: "Your first steps depend on this." },
-    progress: "{number} of {count}",
-    unsure: "I’m not sure",
-    otherAmount: "Other amount",
-    typeAmount: "Type an amount",
-    useAmount: "Use this",
-    wrongAmount: "Enter whole dollars, from {least} to {most}.",
-    back: "Back",
-    next: "Next",
-  },
-  answerNames: {
-    carUse: "Use",
-    total: "Total each month",
-    insurance: "Insurance",
-    gas: "Gas",
-    downPayment: "Down payment",
-    timing: "Timing",
-  },
-  timing: {
-    thisWeek: "This week",
-    thisMonth: "This month",
-    justLooking: "No rush, just looking",
-  },
+  questions: { progress: "{number} of {count}", back: "Back", next: "Next" },
   onTheCar: {
-    myMonthlyTotal: "MY MONTHLY TOTAL",
-    everythingTogether: "car + insurance + gas",
-    myInsurance: "MY INSURANCE",
-    everyMonth: "every month",
+    signs: { coffee: "COFFEE", mail: "MAIL", gas: "GAS" },
     noRush: "No rush",
     myTradeIn: "MY TRADE-IN",
     tradeIns: { paidOff: "Paid off", stillPaying: "Still paying" },
@@ -136,104 +100,6 @@ export const en = {
     dealership: "DEALER",
     bank: "BANK",
     parkingFor: "PARKING FOR",
-  },
-  noDownPayment: "Nothing yet",
-  plan: {
-    title: "Your budget plan",
-    left: {
-      complete: "for the car itself, each month",
-      insurance: "each month, before insurance",
-      gas: "each month, before gas",
-      insuranceAndGas: "each month, before insurance and gas",
-      over: "over your monthly total, before paying for a car",
-    },
-    note: "Worked out from your answers. This is not a loan offer.",
-    missing: {
-      title: "Still missing",
-      text: "This plan leaves out what you weren’t sure about, so there will be less for a car. Find out, then change your answer.",
-      insurance: "Insurance: ask for a quote.",
-      gas: "Gas: add up what you paid last month.",
-    },
-    overspent: {
-      title: "These numbers leave nothing for a car",
-      text: "Try different numbers, or compare insurance quotes.",
-    },
-    tooLittle: {
-      title: "That is very little for a car",
-      text: "So we won’t suggest one yet. A car that costs less to insure, or a bit more time to save, could change this.",
-    },
-    carType: {
-      family: {
-        title: "A small SUV or midsize sedan could suit a family",
-        text: "Bring the car seats and try them in the back.",
-      },
-      work: {
-        title: "A pickup or roomy sedan could suit work",
-        text: "Bring your biggest tool or bag and see if it fits.",
-      },
-      school: {
-        title: "A compact hatchback could suit school",
-        text: "Ask what insurance costs for every driver.",
-      },
-      errands: {
-        title: "A compact sedan could suit errands",
-        text: "Try parking it before you decide.",
-      },
-    },
-    firstSteps: {
-      title: "Do this first",
-      thisWeek: {
-        one: "Get an insurance quote today, before you choose a car.",
-        two: "Put your documents in one folder tonight.",
-        three: "Call ahead, so the car you want is there.",
-      },
-      thisMonth: {
-        one: "Get insurance quotes for two kinds of car.",
-        two: "Visit at least two places before you decide.",
-        three: "Sleep on it before you sign.",
-      },
-      justLooking: {
-        one: "Keep this plan. Nothing in it expires.",
-        two: "Get one insurance quote, so your number is real.",
-        three: "Set money aside each month to grow your down payment.",
-      },
-    },
-    askDealer: {
-      title: "Ask the dealership",
-      text: "We don’t show car prices here, so make this your first question.",
-      car: "What do you have that fits {amount} a month, with every fee included?",
-      carInsuranceAndGas:
-        "My total is {amount} a month, with insurance and gas included. What fits that?",
-      fullPrice: "What is the full price with every fee?",
-      mechanic: "Can my own mechanic look at it first?",
-    },
-    downPayment: {
-      some: {
-        title: "Your {amount} down",
-        text: "Ask what fees are due that day, so they don’t surprise you. Keep a little back for the first insurance bill.",
-      },
-      none: {
-        title: "Nothing down yet",
-        text: "Tell the dealership at the start. Ask what changes if you wait and save first.",
-      },
-      unsure: {
-        title: "Not sure what to put down?",
-        text: "Decide your limit at home, before anyone asks. Keep a little back for fees and insurance.",
-      },
-    },
-    bring: {
-      title: "Bring with you",
-      license: "Driver’s license",
-      income: "Proof of income",
-      address: "Proof of address",
-      insurance: "Proof of insurance, if you have it. If not, bring a quote.",
-    },
-    findDealer: "Find a dealership near me",
-    copy: "Copy my plan to share",
-    copied: "Copied. Paste it in a message.",
-    copyFailed: "Copying didn’t work here. Take a screenshot instead.",
-    changeNumbers: "Change my numbers",
-    changeOne: "Change an answer",
   },
   zipCode: {
     title: "What’s your ZIP code?",
@@ -243,8 +109,7 @@ export const en = {
     problem: "Enter a 5-digit ZIP code.",
     outsideTitle: "We’re not in your area yet",
     outside:
-      "We won’t ask for your details, because no dealership near you is taking part. Your plan still works anywhere.",
-    backToPlan: "Back to my plan",
+      "We won’t ask for your details, because no dealership near you is taking part.",
   },
   contact: {
     title: "Ready to send your request?",
@@ -254,6 +119,7 @@ export const en = {
       stop: "You can ask them to stop at any time.",
     },
     steps: {
+      timing: { title: "How soon do you need a car?", help: "Optional. It helps them get ready for you." },
       request: {
         title: "Would you like a call or a visit?",
         help: "We send your request to one dealership near you.",
@@ -269,19 +135,30 @@ export const en = {
         help: "You can ask them to stop at any time.",
       },
       tradeIn: { title: "Do you have a car to trade in?", help: "Optional. It helps them get ready for you." },
+      downPayment: {
+        title: "How much could you put down?",
+        help: "Optional. It’s what you’d pay on the day you buy.",
+      },
       payment: { title: "How do you plan to pay?", help: "Optional. You can change your mind later." },
       incomeRange: {
         title: "What’s your monthly income before tax?",
-        help: "Optional. It doesn’t change your plan or your request.",
+        help: "Optional. It doesn’t change your request.",
       },
       incomeSource: {
         title: "Where does your income come from?",
-        help: "Optional. It doesn’t change your plan or your request.",
+        help: "Optional. It doesn’t change your request.",
       },
       incomeTime: { title: "How long have you had that income?", help: "Optional. A rough guess is fine." },
       details: { title: "Who should they ask for?", help: "Only one dealership near you gets this." },
     },
     skip: "Skip",
+    timings: {
+      thisWeek: "This week",
+      thisMonth: "This month",
+      justLooking: "No rush, just looking",
+    },
+    noDownPayment: "Nothing yet",
+    orMore: "{amount} or more",
     requests: { call: "Call me", visit: "I’d like to visit" },
     timesOfDay: { morning: "Morning", afternoon: "Afternoon", evening: "Evening" },
     contactMethods: { call: "Call", text: "Text", email: "Email" },
@@ -354,20 +231,20 @@ export const en = {
     title: "We got your request",
     call: "A dealership near you will call you.",
     visit: "A dealership near you will contact you to confirm a time for your visit.",
-    seePlan: "See my plan",
+    again: "Back to the first page",
   },
   about: {
     link: "About us",
-    title: "Know your number before you step on the lot.",
-    why: "Car shopping usually starts with someone else telling you what you can afford. We think it should start with you.",
-    plan: "Answer a few quick questions and get a free car budget plan that counts insurance and gas, not just the car. It’s yours to keep, even if you never share your name.",
+    title: "Car shopping, on your terms.",
+    why: "Car shopping usually starts with someone else deciding what happens next. We think it should start with you.",
+    plan: "Tell us what you need a car for, how soon, and how you want to be contacted. It only takes a few taps, and you can skip what you’d rather not answer.",
     dealer:
-      "Want help finding the car? We’ll connect you with one local dealership, and only if you say so. We never ask for your Social Security number.",
+      "We send your request to one local dealership, and only if you agree. We never ask for your Social Security number.",
     moneyTitle: "How we make money:",
     money:
       "We’re not a dealership or a lender. Dealerships may pay us to be on this site. You never do.",
     questions: "Questions, or want us to stop contacting you?",
-    start: "Go to my plan",
+    start: "Get started",
   },
   dealerships: {
     title: "Dealerships we work with",

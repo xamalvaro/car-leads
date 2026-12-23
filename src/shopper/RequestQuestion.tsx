@@ -3,16 +3,19 @@ import type { Language } from "@/language/language";
 import { visitDays } from "@/leads/californiaDay";
 import {
   CONTACT_METHODS,
+  DOWN_PAYMENTS,
   INCOME_RANGES,
   INCOME_SOURCES,
   INCOME_TIMES,
   PAYMENTS,
   REQUESTS,
   TIMES_OF_DAY,
+  TIMINGS,
   TRADE_INS,
   type Details,
 } from "@/leads/newLead";
-import type { Words } from "@/words/words";
+import { formatDollars } from "@/money/dollars";
+import { fill, type Words } from "@/words/words";
 import { Choice, Choices } from "./Choice";
 import { PanelButton } from "./PanelButton";
 import { Progress } from "./Progress";
@@ -25,7 +28,7 @@ export type TapStep = Exclude<RequestStep, "details" | "send">;
 const REQUIRED: readonly TapStep[] = ["request", "visitDay", "visitTime", "contactMethod"];
 const PRIVATE: readonly TapStep[] = ["incomeRange", "incomeSource", "incomeTime"];
 
-/** One question about the shopper's request, like the ones about their budget. */
+/** One question about the shopper's request, answered with one tap. */
 export function RequestQuestion({
   step,
   steps,
@@ -106,8 +109,10 @@ function choicesFor(
   step: TapStep,
   words: Words["contact"],
   language: Language,
-): (readonly [value: string, label: string])[] {
+): (readonly [value: string | number, label: string])[] {
   switch (step) {
+    case "timing":
+      return TIMINGS.map((value) => [value, words.timings[value]]);
     case "request":
       return REQUESTS.map((value) => [value, words.requests[value]]);
     case "visitDay":
@@ -119,6 +124,13 @@ function choicesFor(
       return CONTACT_METHODS.map((value) => [value, words.contactMethods[value]]);
     case "tradeIn":
       return TRADE_INS.map((value) => [value, words.tradeIns[value]]);
+    case "downPayment":
+      return DOWN_PAYMENTS.map((value, index) => {
+        const amount = formatDollars(value);
+        if (value === 0) return [value, words.noDownPayment];
+        const last = index === DOWN_PAYMENTS.length - 1;
+        return [value, last ? fill(words.orMore, { amount }) : amount];
+      });
     case "payment":
       return PAYMENTS.map((value) => [value, words.payments[value]]);
     case "incomeRange":

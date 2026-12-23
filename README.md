@@ -1,6 +1,6 @@
 # Car leads
 
-A site where shoppers in Southern California work out a car budget, in English or Spanish, and ask a dealer to contact them. Start with [PROGRESS.md](PROGRESS.md), then [the spec](docs/SPEC.md), [glossary](GLOSSARY.md) and [coding standards](coding-standards.md).
+A site where shoppers in Southern California ask a car dealer to contact them, in English or Spanish. Start with [PROGRESS.md](PROGRESS.md), then [the spec](docs/SPEC.md), [glossary](GLOSSARY.md) and [coding standards](coding-standards.md).
 
 ## Run it
 
@@ -70,10 +70,9 @@ Not done yet. When there is one, its owner does this once:
 
 - `src/words`: every phrase, in English and Spanish. The site's name, contact email and footer link are in `names.ts`
 - `src/theme/theme.css`: every color, type and motion value
-- `src/shopper`: the six questions, the plan, asking for a dealer, and "About us"
-- `src/budgetPlan`: works out the plan from the answers, with no screen code
-- `src/cars`: the car drawings, the parking lot and the scene with the moving camera
-- `src/money`: reading and writing dollar amounts
+- `src/shopper`: the shopper's screens, from picking a car to sending the request, and "About us"
+- `src/cars`: the car drawings, the parking lot and the scene around the car: a street on a computer, a road trip on a phone
+- `src/money`: writing dollar amounts
 - `src/language`: picking and switching language
 - `src/signIn`: sign-in links, sessions and signing out
 - `src/dealers`: adding, pausing and listing dealers

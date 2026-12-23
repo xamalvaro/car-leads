@@ -139,6 +139,29 @@ for (const language of LANGUAGES) {
     expect(await signInLinks(email)).toEqual([]);
   });
 
+  test(`a full graph beside a long list leaves "Sign out" within reach in ${language}`, async ({ page }) => {
+    const { email } = await makeAdmin(owner);
+    const { rows } = await owner.query<{ id: string }>(
+      "insert into app.dealers (name) select 'Long list ' || generate_series(1, 25) returning id",
+    );
+    const ids = rows.map(({ id }) => id);
+    try {
+      await owner.query(
+        "insert into app.dealer_zip_codes select $1, generate_series(92501, 92508)::text",
+        [ids[0]],
+      );
+      await signIn(page, language, email);
+      await expect(page).toHaveURL(`/${language}/admin`);
+      const signOut = page.getByRole("button", { name: words.signIn.signOut });
+      await signOut.scrollIntoViewIfNeeded();
+      await expect(signOut).toBeInViewport({ ratio: 1 });
+    } finally {
+      // Left behind, they would slow down every later test of this page
+      await owner.query("delete from app.dealer_zip_codes where dealer_id = $1", [ids[0]]);
+      await owner.query("delete from app.dealers where id = any($1)", [ids]);
+    }
+  });
+
   test(`the admin adds and pauses a dealer in ${language}`, async ({ page }) => {
     const { admin } = words;
     const { email: adminEmail } = await makeAdmin(owner);

@@ -1,8 +1,9 @@
 .page {
   --color-on-page: var(--color-text-on-asphalt);
+  --page-padding: 14px;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 10px 14px 40px;
+  padding: 10px var(--page-padding) 40px;
 }
 
 .header {
@@ -21,7 +22,8 @@
 
 @media (min-width: 701px) {
   .page {
-    padding: 14px 24px 48px;
+    --page-padding: 24px;
+    padding: 14px var(--page-padding) 48px;
   }
 }
 
@@ -43,6 +45,37 @@
       var(--color-sky-low)
     )
     0 0 / 100% var(--sky-height) no-repeat var(--color-sky-low);
+}
+
+/* On a phone the questions are a road trip, from the top of the page. The header is in
+   front of it, and the page goes on as the road. */
+@media (max-width: 899px) {
+  .page:has(> [data-road-trip]) {
+    --color-on-page: var(--color-text-on-asphalt);
+    position: relative;
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr);
+    max-width: none;
+    padding: 0;
+    background: var(--color-scene-ground);
+  }
+
+  .page:has(> [data-road-trip]) > .header,
+  .page > [data-road-trip] {
+    grid-area: 1 / 1;
+  }
+
+  .page:has(> [data-road-trip]) > .header {
+    --color-on-page: var(--color-text-on-sky);
+    z-index: 2;
+    align-self: start;
+    padding: 10px 14px;
+  }
+
+  .page:has(> [data-road-trip]) > footer {
+    align-content: start;
+    padding: 0 14px 24px;
+  }
 }
 
 /* On a computer, a page can fill the whole window instead of a centered column */

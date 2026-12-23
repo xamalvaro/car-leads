@@ -1,21 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { Answers } from "@/budgetPlan/budgetPlan";
 import { visitDays } from "@/leads/californiaDay";
-import { parseAnswers } from "@/shopper/answers";
 import { furthestRequestStep, requestSteps } from "@/shopper/requestSteps";
-import { nextStep, previousStep, stepToShow, type RequestProgress } from "@/shopper/steps";
+import { stepToShow, type RequestProgress } from "@/shopper/steps";
 import { typedRequest } from "../madeUpRequest";
 
-const all: Answers = {
-  carUse: "work",
-  total: 500,
-  insurance: "unsure",
-  gas: 0,
-  downPayment: 0,
-  timing: "thisWeek",
-};
-
 const NOTHING_YET: RequestProgress = {
+  carChosen: false,
   dealersFound: false,
   steps: requestSteps({ request: null, incomeSource: null }, false),
   furthest: "request",
@@ -24,45 +14,30 @@ const NOTHING_YET: RequestProgress = {
 };
 
 describe("steps", () => {
-  it("asks the questions in order, then shows the plan", () => {
-    expect(nextStep({})).toBe("carUse");
-    expect(nextStep({ carUse: "work", total: 500 })).toBe("insurance");
-    expect(nextStep(all)).toBe("plan");
-  });
+  const withCar = { ...NOTHING_YET, carChosen: true };
+  const found = { ...withCar, dealersFound: true };
 
-  it("goes back one question, or to the plan when changing an answer", () => {
-    expect(previousStep("gas", { carUse: "work", total: 500, insurance: 100 })).toBe("insurance");
-    expect(previousStep("gas", all)).toBe("plan");
-  });
-
-  it("never skips a question, whatever the address says", () => {
-    expect(stepToShow("plan", {}, NOTHING_YET)).toBe("carUse");
-    expect(stepToShow("plan", { carUse: "work" }, NOTHING_YET)).toBe("total");
-    expect(stepToShow("total", all, NOTHING_YET)).toBe("total");
-    expect(stepToShow("plan", all, NOTHING_YET)).toBe("plan");
-    expect(stepToShow("nonsense", all, NOTHING_YET)).toBe("carUse");
-    expect(stepToShow(null, all, NOTHING_YET)).toBe("carUse");
+  it("starts with a car, whatever the address says", () => {
+    expect(stepToShow("send", NOTHING_YET)).toBe("carUse");
+    expect(stepToShow(null, found)).toBe("carUse");
+    expect(stepToShow("nonsense", found)).toBe("carUse");
   });
 
   it("asks for the ZIP code, then about the request, then the code", () => {
-    const found = { ...NOTHING_YET, dealersFound: true };
-    expect(stepToShow("sent", all, NOTHING_YET)).toBe("zipCode");
-    expect(stepToShow("sent", all, found)).toBe("request");
-    expect(stepToShow("payment", all, { ...found, furthest: "details" })).toBe("payment");
-    expect(stepToShow("sent", all, { ...found, furthest: "send" })).toBe("send");
-    expect(stepToShow("sent", all, { ...found, codeSent: true })).toBe("code");
-    expect(stepToShow("details", all, { ...found, codeSent: true })).toBe("details");
-  });
-
-  it("offers no dealer without room for a car", () => {
-    const found = { ...NOTHING_YET, dealersFound: true };
-    expect(stepToShow("request", { ...all, total: 150 }, found)).toBe("plan");
+    expect(stepToShow("sent", withCar)).toBe("zipCode");
+    expect(stepToShow("timing", found)).toBe("timing");
+    expect(stepToShow("sent", found)).toBe("request");
+    expect(stepToShow("payment", { ...found, furthest: "details" })).toBe("payment");
+    expect(stepToShow("sent", { ...found, furthest: "send" })).toBe("send");
+    expect(stepToShow("sent", { ...found, codeSent: true })).toBe("code");
+    expect(stepToShow("details", { ...found, codeSent: true })).toBe("details");
   });
 
   it("does not go back to the form once the request is sent", () => {
-    const sent = { ...NOTHING_YET, sent: true };
-    expect(stepToShow("send", all, sent)).toBe("sent");
-    expect(stepToShow("plan", all, sent)).toBe("plan");
+    const sent = { ...withCar, sent: true };
+    expect(stepToShow("send", sent)).toBe("sent");
+    expect(stepToShow("zipCode", sent)).toBe("sent");
+    expect(stepToShow(null, sent)).toBe("carUse");
   });
 });
 
@@ -72,7 +47,8 @@ describe("the steps of a request", () => {
   it("asks for a day only for a visit, and about income only while that is on", () => {
     const call = requestSteps({ request: "call", incomeSource: "job" }, false);
     expect(call).toEqual([
-      "request", "callTime", "contactMethod", "tradeIn", "payment", "details", "send",
+      "timing", "request", "callTime", "contactMethod", "tradeIn", "downPayment", "payment",
+      "details", "send",
     ]);
     const visit = requestSteps({ request: "visit", incomeSource: null }, true);
     expect(visit).toContain("visitDay");
@@ -91,21 +67,5 @@ describe("the steps of a request", () => {
     const ready = { ...details, request: "call", contactMethod: "call" } as const;
     expect(furthestRequestStep(ready)).toBe("details");
     expect(furthestRequestStep({ ...ready, name: "Test Shopper" })).toBe("send");
-  });
-});
-
-describe("parseAnswers", () => {
-  it("reads back every answer", () => {
-    expect(parseAnswers(JSON.stringify(all))).toEqual(all);
-  });
-
-  it("drops answers that make no sense", () => {
-    const saved = { ...all, carUse: "racing", total: 0, insurance: -5, gas: "12", extra: 1 };
-    expect(parseAnswers(JSON.stringify(saved))).toEqual({
-      downPayment: 0,
-      timing: "thisWeek",
-    });
-    expect(parseAnswers("null")).toEqual({});
-    expect(parseAnswers(null)).toEqual({});
   });
 });

@@ -7,11 +7,11 @@ import styles from "./QuestionScreen.module.css";
 export function SentScreen({
   sent: { request },
   words: { sent: words },
-  onPlan,
+  onAgain,
 }: {
   sent: NonNullable<DealerRequest["sent"]>;
   words: Words;
-  onPlan: () => void;
+  onAgain: () => void;
 }) {
   return (
     <div className={styles.screen}>
@@ -19,7 +19,7 @@ export function SentScreen({
         {words.title}
       </h1>
       <p id="sent-next">{words[request]}</p>
-      <PanelButton onClick={onPlan}>{words.seePlan}</PanelButton>
+      <PanelButton onClick={onAgain}>{words.again}</PanelButton>
     </div>
   );
 }

@@ -81,7 +81,7 @@ export function ZipCodeScreen({
         )}
       </div>
       <div className={styles.navigation}>
-        <PanelButton onClick={onBack}>{words.zipCode.backToPlan}</PanelButton>
+        <PanelButton onClick={onBack}>{words.questions.back}</PanelButton>
         {!outside && (
           <PanelButton main submit busy={checking}>
             {words.zipCode.check}
