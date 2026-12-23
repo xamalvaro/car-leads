@@ -40,7 +40,8 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 ### 2026-12-22: No budget steps, road trip on phones, 60 frames a second
 - Asked by Alvaro: take out the first six steps, 60 frames a second on phone and computer, and a better background on phones (picked "Road trip" from three mockups)
 - Done: picking a car leads straight to the ZIP code. The budget questions, the plan and their code are gone, and a new migration drops their columns. New words for the landing page and "About us"
-- Waiting for Alvaro: whether how soon and the down payment stay as optional questions (built that way), and the new "About us" text
+- How soon and the down payment stay as optional questions (Alvaro, 2026-12-23)
+- Waiting for Alvaro: the new "About us" text
 - Reloading the page starts over, because nothing the shopper types is kept in the browser's storage
 - Speed, on a simulated phone with a processor slowed down four times: 57 to 60 frames a second on every question, against 40 to 59 before. One short hitch of about a tenth of a second when the scene first opens
 - Merge danger: easy to undo while there is no hosted database

@@ -8,7 +8,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 ## Decided by Alvaro
 - Own lead site plus a small lead tracker, serving many dealers.
 - Shoppers in Southern California, English and Spanish. Each ad opens the site in its own language.
-- No budget questions and no budget plan: "there is no reason for them to figure out their budget before buying the car" (Alvaro, 2026-12-22). This replaces the plan that ticket 2 built. Proposed by Claude, not yet confirmed: what the car is for stays as the start, and how soon and the down payment stay as questions they can skip.
+- No budget questions and no budget plan: "there is no reason for them to figure out their budget before buying the car" (Alvaro, 2026-12-22). This replaces the plan that ticket 2 built. What the car is for stays as the start, and how soon and the down payment stay as questions they can skip (Alvaro, 2026-12-23).
 - Same flat monthly fee for every dealer, limited data, written consent. The consent line says "a dealership near me", without the name (Alvaro, 2026-12-22).
 
 - Contact step lets the shopper ask for a call or a visit time (Alvaro, 2026-12-23).
