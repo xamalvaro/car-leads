@@ -320,7 +320,7 @@ export const en = {
     },
     noIncome: "I’d rather not say",
     consent:
-      "I agree that {dealer} may call, text and email me about my request, and that my details will be shared with them. Consent isn’t required to buy a car.",
+      "I agree that a dealership near me may call, text and email me about my request, and that my details will be shared with them. Consent isn’t required to buy a car.",
     send: "Send my request",
     problems: {
       request: "Choose a call or a visit.",

@@ -5,7 +5,7 @@ import { isOn } from "@/database/settings";
 import { isLanguage, type Language } from "@/language/language";
 import { matchDealers, type MatchedDealer } from "@/matching/matching";
 import { phoneCodes } from "@/phoneCodes/phoneCodes";
-import { fill, wordsFor } from "@/words/words";
+import { wordsFor } from "@/words/words";
 import { allowRequest } from "./attempts";
 import { createLead } from "./leads";
 import { checkNewLead, FORM_VERSION, isZipCode, type Problem, type TypedRequest } from "./newLead";
@@ -52,9 +52,9 @@ export async function sendRequest(
   const { lead, problems } = checkNewLead(typed, { askIncome: isOn("INCOME_QUESTION") });
   if (!lead) return refused(...problems);
 
-  const dealer = (await matchDealers(lead.zipCode, language)).find(({ id }) => id === lead.dealerId);
-  if (!dealer) return refused("dealerGone");
-  const wording = fill(wordsFor(language).contact.consent, { dealer: dealer.name });
+  const dealers = await matchDealers(lead.zipCode, language);
+  if (!dealers.some(({ id }) => id === lead.dealerId)) return refused("dealerGone");
+  const wording = wordsFor(language).contact.consent;
   // The page is older than the site. What we save must be what the shopper saw.
   if (typed.consentShown !== wording) return refused("formChanged");
 

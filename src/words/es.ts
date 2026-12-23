@@ -332,7 +332,7 @@ export const es: Words = {
     },
     noIncome: "Prefiero no decirlo",
     consent:
-      "Acepto que {dealer} me llame, me mande mensajes de texto y me escriba por correo sobre mi solicitud, y que mis datos se compartan con ellos. No es necesario aceptar para comprar un auto.",
+      "Acepto que un concesionario cerca de mí me llame, me mande mensajes de texto y me escriba por correo sobre mi solicitud, y que mis datos se compartan con ellos. No es necesario aceptar para comprar un auto.",
     send: "Enviar mi solicitud",
     problems: {
       request: "Elige una llamada o una visita.",

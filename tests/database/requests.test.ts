@@ -7,7 +7,7 @@ import { visitDays } from "@/leads/californiaDay";
 import { createLead } from "@/leads/leads";
 import { checkNewLead, type TypedRequest } from "@/leads/newLead";
 import { listDealerNames, matchDealers } from "@/matching/matching";
-import { fill, wordsFor } from "@/words/words";
+import { wordsFor } from "@/words/words";
 import { typedRequest } from "../madeUpRequest";
 import { owner } from "./people";
 
@@ -41,12 +41,11 @@ async function addDealer(zipCode: string, name = "Test dealer", languages: Langu
   return rows[0].id;
 }
 
-const consent = (dealer: string, language: Language = "en") =>
-  fill(wordsFor(language).contact.consent, { dealer });
+const consent = (language: Language = "en") => wordsFor(language).contact.consent;
 
 async function requestTo(zipCode: string, name = "Test dealer") {
   const dealerId = await addDealer(zipCode, name);
-  const typed = typedRequest({ zipCode, dealerId, consentShown: consent(name) });
+  const typed = typedRequest({ zipCode, dealerId, consentShown: consent() });
   typed.details.mobile = newMobile();
   return typed;
 }
@@ -115,7 +114,7 @@ describe("a request", () => {
     const typed = typedRequest({
       zipCode,
       dealerId,
-      consentShown: consent("Autos García", "es"),
+      consentShown: consent("es"),
       ad: { source: "facebook", campaign: "x".repeat(300) },
       details: { mobile, wantedCar: " Honda Civic ", callTime: "evening", tradeIn: "paidOff", payment: "dealerFinancing" },
     });
@@ -129,7 +128,7 @@ describe("a request", () => {
       contact_method: "call", request: "call", wanted_car: "Honda Civic",
       call_time: "evening", trade_in: "paidOff", payment: "dealerFinancing", income_range: null, income_source: null, income_time: null,
       ad_source: "facebook", ad_campaign: "x".repeat(100), ad_content: null, mobile_confirmed: true, duplicate_mobile: false,
-      wording: consent("Autos García", "es"), dealer_name: "Autos García",
+      wording: consent("es"), dealer_name: "Autos García",
     });
     expect(lead.form_version).not.toBe("");
     expect(Date.now() - lead.agreed_at.getTime()).toBeLessThan(60_000);
@@ -209,10 +208,10 @@ describe("a request", () => {
     expect(await sendRequest("en", typed, lastCode())).toEqual(refused);
   });
 
-  it("is refused when the consent on the screen names another dealer", async () => {
+  it("is refused when the consent on the screen is not the current wording", async () => {
     const typed = await requestTo(newZipCode());
     const refused = { status: "problems", problems: ["formChanged"] };
-    expect(await sendRequest("en", { ...typed, consentShown: consent("Other") }, null)).toEqual(refused);
+    expect(await sendRequest("en", { ...typed, consentShown: "I agree." }, null)).toEqual(refused);
   });
 
   it("saves the income answers only while the questions are on", async () => {
@@ -293,10 +292,10 @@ describe("the database", () => {
     expect(await leadsOf(typed.dealerId)).toHaveLength(1);
   });
 
-  it("saves neither when the consent does not name the dealer", async () => {
+  it("saves neither when the consent record is not complete", async () => {
     const typed = await requestTo(newZipCode());
     const { lead } = checkNewLead(typed, { askIncome: false });
-    const wrong = { wording: "I agree to something else", formVersion: "test" };
+    const wrong = { wording: typed.consentShown, formVersion: "" };
     await expect(createLead(lead!, "en", wrong, false)).rejects.toThrow("consent_records");
     const { rowCount } = await owner.query("select from app.leads where dealer_id = $1", [
       typed.dealerId,

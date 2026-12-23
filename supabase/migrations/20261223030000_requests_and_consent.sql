@@ -53,10 +53,10 @@ create table app.consent_records (
   -- Exactly as it was on the shopper's screen.
   wording text not null,
   language text not null check (language in ('en', 'es')),
+  -- Who got the request. The wording itself only says "a dealership near me".
   dealer_name text not null,
   form_version text not null check (form_version <> ''),
-  agreed_at timestamptz not null default now(),
-  check (position(dealer_name in wording) > 0)
+  agreed_at timestamptz not null default now()
 );
 
 -- No lead without a consent record. Checked when the work is saved, for everyone,

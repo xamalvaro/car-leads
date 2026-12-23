@@ -20,7 +20,7 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 
 **Prove it with tests**
 - No lead can exist without a consent record, tested at the database.
-- The consent line names the one dealer who gets the lead, and the saved wording is the one that was on screen.
+- The consent line says "a dealership near me". The saved wording is the one that was on screen, and the record also keeps the name of the dealer who got the lead.
 - A shopper outside the area cannot submit, even by calling the server directly.
 - With the income setting off, the question is not shown, and an income value sent straight to the server is not saved. With it on, skipping it never blocks the request.
 - A visit request without a day and time of day, or with a day outside the next seven, is refused with a clear message in both languages.

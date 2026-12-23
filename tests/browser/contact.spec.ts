@@ -4,7 +4,7 @@ import { Pool } from "pg";
 import { LANGUAGES, type Language } from "@/language/language";
 import { visitDays } from "@/leads/californiaDay";
 import { CONTACT_EMAIL, MAKER } from "@/words/names";
-import { fill, wordsFor } from "@/words/words";
+import { wordsFor } from "@/words/words";
 import { ownerAddress, PORTS } from "../../database/addresses.mts";
 import { expect, test } from "./checks";
 import { INCOME_SERVER_LOG, INCOME_SITE, textedCode } from "./serverLog";
@@ -111,12 +111,11 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(contact.title);
     await expectGoodScreen(page);
 
-    // Only what the shopper agrees to names the dealer, the one who has waited longest.
+    // The dealers in the area are never named.
     const box = page.getByRole("checkbox");
     await expect(box).not.toBeChecked();
-    await expect(box).toHaveAccessibleName(fill(contact.consent, { dealer: names[0] }));
-    await expect(page.getByText(names[0])).toHaveCount(1);
-    await expect(page.getByText(names[1])).toHaveCount(0);
+    await expect(box).toHaveAccessibleName(contact.consent);
+    for (const name of names) await expect(page.getByText(name)).toHaveCount(0);
     await button(page, contact.send).click();
     await expect(page.getByText(consent)).toBeVisible();
     await expect(box).toBeFocused();
@@ -153,7 +152,7 @@ for (const language of LANGUAGES) {
       {
         language, mobile, request: "call", call_time: "evening", contact_method: "text",
         trade_in: null, payment: "cash", total: 600, gas: 100,
-        ad_source: "ad", wording: fill(contact.consent, { dealer: names[0] }),
+        ad_source: "ad", wording: contact.consent,
       },
     ]);
 

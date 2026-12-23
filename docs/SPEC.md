@@ -9,7 +9,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 - Own lead site plus a small lead tracker, serving many dealers.
 - Budget-first shoppers in Southern California, English and Spanish. Each ad opens the site in its own language.
 - Shoppers get a budget plan before sharing contact details.
-- Same flat monthly fee for every dealer, limited data, written consent naming the dealer.
+- Same flat monthly fee for every dealer, limited data, written consent. The consent line says "a dealership near me", without the name (Alvaro, 2026-12-22).
 
 - Contact step lets the shopper ask for a call or a visit time (Alvaro, 2026-12-23).
 - Contact step can ask an income range, instead of a driver's license question (Alvaro, 2026-12-23). Built switched off until the GM and a lawyer agree.
@@ -22,7 +22,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
 |---|---|---|
-| Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. The shopper sees "a dealership near you", and the name only in the consent line and in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent line still proves who the shopper agreed to hear from. |
+| Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. The shopper sees "a dealership near you", and names only in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent record keeps the name of the dealer who got the request. |
 | How does the dealer get a lead? | Email with a link that opens that lead. Text alerts once the sender registration is done. | Works on day one, no new habit to learn. |
 | How do dealers sign in? | A link sent to their email, no password. | Less friction, no passwords to protect. |
 | Which area first? | ZIP codes near Moreno Valley. Others see the budget plan and a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
@@ -39,7 +39,7 @@ No ad money is spent without Alvaro's separate OK.
    - If insurance and gas use up the total, or $150 or less is left (Claude's cutoff), suggest no car and let them change their numbers.
    - Any single answer can be changed from the plan. The plan can be copied without contact details.
 4. **ZIP code**, before any dealer is named. Outside the area: no contact form, and the plan still works.
-5. **Request**, one question per screen in the car scene, like the budget questions (Alvaro, 2026-12-22): a call or a visit, best time to call or the visit's day and time, preferred contact method, trade-in, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. The consent line is the only place that names the dealer. Optional questions can be skipped.
+5. **Request**, one question per screen in the car scene, like the budget questions (Alvaro, 2026-12-22): a call or a visit, best time to call or the visit's day and time, preferred contact method, trade-in, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
    - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven and morning, afternoon or evening. It is a request, not a booking: the page says the dealership will confirm the time.
    - **Mobile number**: confirmed with a texted code before the request is sent. If the code doesn't arrive, the shopper can resend it, fix the number or switch to email. Someone who gives only an email skips this.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
@@ -97,7 +97,7 @@ Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Cos
 - [ ] Twilio account set up by Alvaro with a spending alert, and texted codes switched on and tested
 - [ ] Privacy policy published
 - [ ] Final brand name and web address chosen and checked as available (Lot Ready is only the working name)
-- [ ] A lawyer has confirmed the consent line may say "shared with" without "sold to"
+- [ ] A lawyer has confirmed the consent line may leave out the dealer's name and "sold to"
 - [ ] Each dealership has agreed to be named on the public list
 - [ ] alvaroscustomsoftware.com is live, so the footer link works, and the contact email is read by someone
 - [ ] "About us" checked by the lawyer, and its Spanish by a fluent speaker

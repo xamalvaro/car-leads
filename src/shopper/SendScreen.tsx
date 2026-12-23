@@ -5,7 +5,7 @@ import forms from "@/forms/forms.module.css";
 import type { Language } from "@/language/language";
 import { sendRequest, type FoundDealers } from "@/leads/actions";
 import type { TypedRequest } from "@/leads/newLead";
-import { fill, type Words } from "@/words/words";
+import type { Words } from "@/words/words";
 import { rememberedAd } from "./ad";
 import { changeDealerRequest, finishDealerRequest, type DealerRequest } from "./dealerRequest";
 import { PanelButton } from "./PanelButton";
@@ -51,8 +51,6 @@ export function SendScreen({
   const [sending, startSending] = useTransition();
   const box = useRef<HTMLInputElement>(null);
 
-  // The only place that names the dealer: it is what the shopper agrees to
-  const consent = fill(words.consent, { dealer: dealer.name });
   const generalProblem = GENERAL_PROBLEMS.find((name) => problems.includes(name));
   const general = failed ? words.failed : generalProblem && words.problems[generalProblem];
   const noConsent = problems.includes("consent");
@@ -65,7 +63,7 @@ export function SendScreen({
       answers,
       ad: rememberedAd(),
       agreed,
-      consentShown: consent,
+      consentShown: words.consent,
       website: trap,
     };
     setFailed(false);
@@ -142,7 +140,7 @@ export function SendScreen({
               changeDealerRequest({ problems: problems.filter((name) => name !== "consent") });
             }}
           />
-          <span>{consent}</span>
+          <span>{words.consent}</span>
         </label>
         {noConsent && (
           <p id="consent-problem" className={forms.problem}>

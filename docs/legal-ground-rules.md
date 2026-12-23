@@ -51,7 +51,8 @@ ZIP code is an addition to what was discussed, because leads need to be matched 
 ## 3. Consent: clear, written and saved
 
 - Use a consent box that starts unticked, next to the submit button.
-- Name the dealers who will contact the person, and say their details will be shared with those dealers. Alvaro took "or sold to" out of the consent line (2026-12-22); that dealerships may pay us is said on the "about us" and "dealerships we work with" pages. A lawyer must confirm this is enough before real shoppers use the form, because sharing details for money can count as selling them.
+- Say who will contact the person, and that their details will be shared with them. The researched advice is to name the dealers and to say "shared with or sold to". Alvaro chose otherwise (2026-12-22): the consent line says "a dealership near me" and "shared with them". The "dealerships we work with" page names every dealer and says they may pay us, and the consent record keeps the name of the dealer who got the request.
+- A lawyer must confirm that choice before real shoppers use the form. Not naming the dealer is weaker proof of consent, and sharing details for money can count as selling them.
 - Cover calls, texts and email, and say that consent is not required to buy a car.
 - For each lead, save the exact form shown, the consent given, the date, the purpose, and the name and phone number. Keep it for five years.
 - Offer an easy opt-out. Stop contact within 10 business days and pass the opt-out to every dealer who received the lead.

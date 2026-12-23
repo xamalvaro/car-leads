@@ -23,12 +23,15 @@
 
 .agree {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 12px;
+  gap: 8px 12px;
   min-height: var(--tap-target);
 }
 
+/* Drops below the box when large text leaves no room for its longest word beside it */
 .agree span {
+  flex: 1 1 min(100%, 11em);
   min-width: 0;
 }
 
@@ -38,6 +41,8 @@
   height: 26px;
   margin: 0;
   accent-color: var(--color-action);
+  /* Never drawn dark, which would look ticked */
+  color-scheme: light;
 }
 
 .trap {

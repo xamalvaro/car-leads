@@ -15,7 +15,7 @@
 - Each ad opens the site in the ad's own language (Alvaro, 2026-12-22). Proposed with it: visible EN/ES switch; language saved on the lead; form, consent and confirmation in that language; results compared by language; Spanish checked by a fluent speaker.
 - Own site plus a small lead tracker (Alvaro, 2026-12-22): adr/0002
 - Serves many dealerships, not one (Alvaro, 2026-12-22)
-- Flat monthly fee, limited data and written consent naming the dealers (Alvaro, 2026-12-22): adr/0001. Details: legal-ground-rules.md (only those three points are approved; the finer details, including collecting ZIP code, are proposed).
+- Flat monthly fee, limited data and written consent (Alvaro, 2026-12-22), which no longer names the dealer (Alvaro, 2026-12-22; a lawyer must confirm): adr/0001. Details: legal-ground-rules.md (only those three points are approved; the finer details, including collecting ZIP code, are proposed).
 - Launch area: Southern California (Alvaro, 2026-12-22)
 - Warm contact: Alvaro's brother knows the GM of a dealership in Moreno Valley. Possible first pilot dealer; the GM has not been asked yet as far as we know.
 
@@ -74,7 +74,7 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 - Ranking: Parking lot, Key tags, Owner's manual, Road trip, Window sticker, Dashboard, Fill-up, Freeway signs, Envelopes, Toy garage (Claude playing a shopper, no real shoppers)
 - Fixed: unsure answers no longer treat the whole budget as car money, no car suggested at $150 a month or less (our own cutoff, to confirm), single answers can be changed, dealership button near the top of the plan, Parking lot asks one question per screen
 - Evidence: 60 runs of the whole flow, 0 findings
-- Must be true before launch: "Only [dealer] gets your details", and the lawyer checks the "may pay us" and consent wording
+- Must be true before launch: "Only one dealership near you gets your details", and the lawyer checks the "may pay us" and consent wording
 ### 2026-12-22: Five more looks from the shopper review
 - Done: five new versions on a reworked flow (/mnt/project-files/mockups/looks/flow.js): tappable amounts, "I'm not sure", ZIP before dealer, plan uses every answer, plan can be copied without contact details. Freeway signs phone bug fixed
 - Evidence: whole flow run in 60 combinations (5 looks, 6 widths, 2 languages, phone emulation under 700 px), 0 findings
