@@ -43,7 +43,7 @@ Launch area: Southern California, possibly starting with a dealership in Moreno 
 | Name | Budget | Social Security number |
 | Phone and email | Buying timeline | Credit report or score |
 | Car they want | Trade-in details | Full loan application |
-| ZIP code, to match a dealer | | Bank account details |
+| ZIP code, to match a dealer | Income range, switched off until the GM and a lawyer agree | Bank account details |
 
 ZIP code is an addition to what was discussed, because leads need to be matched to nearby dealers.
 

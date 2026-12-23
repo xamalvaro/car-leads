@@ -11,6 +11,9 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 - Shoppers get a budget plan before sharing contact details.
 - Same flat monthly fee for every dealer, limited data, written consent naming the dealer.
 
+- Contact step lets the shopper ask for a call or a visit time (Alvaro, 2026-12-23).
+- Contact step can ask an income range, instead of a driver's license question (Alvaro, 2026-12-23). Built switched off until the GM and a lawyer agree.
+
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
 |---|---|---|
@@ -31,13 +34,15 @@ No ad money is spent without Alvaro's separate OK.
    - If insurance and gas use up the total, or $150 or less is left (Claude's cutoff), suggest no car and let them change their numbers.
    - Any single answer can be changed from the plan. The plan can be copied without contact details.
 4. **ZIP code**, before any dealer is named. Outside the area: no contact form, and the plan still works.
-5. **Contact**: suggested dealer (can change), what happens next, preferred contact method, name, mobile or email to match that method, car they want (optional), consent box that starts unticked and resets if the dealer changes.
+5. **Contact**: suggested dealer (can change), what happens next, preferred contact method, name, mobile or email to match that method, car they want (optional), a call or a visit, income range (optional, switched off for now), consent box that starts unticked and resets if the dealer changes.
+   - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven and morning, afternoon or evening. It is a request, not a booking: the page says the dealership will confirm the time.
+   - **Income range**: monthly income before tax, in tappable ranges, with "I'd rather not say". It never changes the plan, the dealer match or whether the shopper can send the request. While switched off it is neither shown nor saved.
 6. **Confirmation**: only says the request was received and which dealer will call. No vehicle or price details.
 
 Language, budget answers and the ad that brought them are saved on the lead. All text, consent included, exists in both languages. A fluent Spanish speaker checks it before launch.
 
 ## Lead tracker (dealer)
-- List of our leads for that dealer only, newest first, with language, budget answers, timing and contact details.
+- List of our leads for that dealer only, newest first, with language, budget answers, timing, contact details, call or visit request, and income range if given.
 - Lead status: new, reached, came in, sold. One tap to change, and to undo.
 - "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
 - "Asked us to stop" flags an opt-out, which reaches Alvaro.
@@ -49,6 +54,10 @@ Language, budget answers and the ad that brought them are saved on the lead. All
 
 ## Pilot targets (Claude's guesses, to compare against)
 Usable leads at $60 or less each, at least half reached, at least one in five coming in. Fewer than about 100 leads cannot give a reliable close rate.
+
+## Open: waiting for Alvaro
+- Confirming phone numbers with a texted code, and which service sends it. Not in ticket 4 until he decides.
+- A stronger reason to share details, the brand name, and what "about us" says. The line that the dealership will contact shoppers about cars that fit their plan also needs the GM's yes.
 
 ## Not in version one
 Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers, AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
@@ -74,6 +83,7 @@ Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Cos
 - [ ] The Moreno Valley GM agrees to the pilot
 - [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration
 - [ ] The "only this dealer gets your details" and "may pay us" lines are true and checked by the lawyer
+- [ ] The GM and a lawyer agree to the income question, or it stays switched off
 - [ ] Privacy policy published
 - [ ] Brand name and web address chosen
 - [ ] Alvaro OKs the ad spend
