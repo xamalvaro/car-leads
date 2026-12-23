@@ -108,8 +108,8 @@ export function SendScreen({
       </h1>
 
       <ul className={styles.next}>
-        <li>{words.next.offer}</li>
         <li>{words.next.only}</li>
+        <li>{words.next.offer}</li>
         <li>{words.next.start}</li>
         <li>{words.next.stop}</li>
       </ul>
