@@ -1,4 +1,6 @@
 import { defineConfig } from "@playwright/test";
+import { PORTS, siteAddress } from "./database/addresses.mts";
+import { SERVER_LOG } from "./tests/browser/serverLog";
 
 const PORT = 3100;
 const phone = { hasTouch: true, isMobile: true };
@@ -20,9 +22,22 @@ export default defineConfig({
     { name: "small laptop", use: { viewport: { width: 1024, height: 700 } } },
     { name: "computer", use: { viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
-    command: `npm run start -- --port ${PORT}`,
-    url: `http://localhost:${PORT}/en`,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `node database/start.mts ${PORTS.browserTests}`,
+      wait: { stdout: /Local database ready/ },
+      // Time to stop Postgres and delete its files.
+      gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
+    },
+    {
+      command: `npm run start -- --port ${PORT} > "${SERVER_LOG}"`,
+      url: `http://localhost:${PORT}/en`,
+      reuseExistingServer: false,
+      env: {
+        DATABASE_URL: siteAddress(PORTS.browserTests),
+        SITE_ADDRESS: `http://localhost:${PORT}`,
+        SIGN_IN_LINKS: "log",
+      },
+    },
+  ],
 });

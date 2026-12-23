@@ -36,6 +36,13 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-22: Ticket 3, dealers, sign-in and access rules
+- Done: tables for dealers, users, ZIP codes, languages and leads with access rules in the database; sign-in by link, written to the log for now; dealer page with its leads, a bar graph by lead status and one of leads per week; admin page to add and pause a dealer; local database with made-up data (`npm run db`)
+- Evidence: tests run against a real Postgres and in the browser, in both languages at 320, 390, 768, 1024 and 1440 px, by day and by night
+- Merge danger: easy to undo, no hosted database and no real data. Access to personal data depends on it, so review it carefully
+- Look: "Front office", chosen by Alvaro (2026-12-22) from three mock-ups after the first screens left too much empty space: full window, plain bar graphs at the side, a white work area
+- Notes: adr/0004. The dealer's lead list is here already, to read only; ticket 5 adds the lead page, changing a status, "Bad lead" and "Asked us to stop". Leads still lack budget answers, contact method, car wanted, ad source and consent record (ticket 4). Admin cannot read leads; tickets 5 and 6 decide what the results need. Ticket 5 sends the link by email: do it after the page has answered, so the wait does not reveal who is a dealer, and add a daily limit (now five working links at a time)
+- Review by a separate session: dealers could not reach each other's leads. It found that a sign-in form sent before scripts load froze the site, and that a look-alike email could have received someone else's link. Both fixed and tested
 ### 2026-12-22: Ticket 2, questions, moving camera and budget plan
 - Done: tapping a car drives it into a scene where the camera moves to the part each question is about. Six questions, the budget plan, copying it and changing one answer. Answers stay in the browser tab, so switching language, reloading and the Back button keep them
 - Asked by Alvaro after the first version: no dead space on a computer, so the parking lot now fills the whole window (design-system.md, Layout). Insurance is "seguranza" in Spanish, never "seguro" (GLOSSARY.md, and a test checks it)
