@@ -22,7 +22,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
 |---|---|---|
-| Who picks the dealer? | Site suggests one, shopper can change it. Ties go to the dealer who has waited longest for a lead. | Fair when every dealer pays the same, and the dealer's name must be on the consent line. |
+| Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. The shopper sees "a dealership near you", and the name only in the consent line and in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent line still proves who the shopper agreed to hear from. |
 | How does the dealer get a lead? | Email with a link that opens that lead. Text alerts once the sender registration is done. | Works on day one, no new habit to learn. |
 | How do dealers sign in? | A link sent to their email, no password. | Less friction, no passwords to protect. |
 | Which area first? | ZIP codes near Moreno Valley. Others see the budget plan and a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
@@ -39,7 +39,7 @@ No ad money is spent without Alvaro's separate OK.
    - If insurance and gas use up the total, or $150 or less is left (Claude's cutoff), suggest no car and let them change their numbers.
    - Any single answer can be changed from the plan. The plan can be copied without contact details.
 4. **ZIP code**, before any dealer is named. Outside the area: no contact form, and the plan still works.
-5. **Request**, one question per screen in the car scene, like the budget questions (Alvaro, 2026-12-22): a call or a visit, best time to call or the visit's day and time, preferred contact method, trade-in, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen names the suggested dealer (can change), says what happens next, and has the consent box, which starts unticked and resets if the dealer changes. Optional questions can be skipped.
+5. **Request**, one question per screen in the car scene, like the budget questions (Alvaro, 2026-12-22): a call or a visit, best time to call or the visit's day and time, preferred contact method, trade-in, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. The consent line is the only place that names the dealer. Optional questions can be skipped.
    - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven and morning, afternoon or evening. It is a request, not a booking: the page says the dealership will confirm the time.
    - **Mobile number**: confirmed with a texted code before the request is sent. If the code doesn't arrive, the shopper can resend it, fix the number or switch to email. Someone who gives only an email skips this.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
@@ -47,7 +47,7 @@ No ad money is spent without Alvaro's separate OK.
    - **Way to pay**: cash, a dealership loan, their own bank, or not sure. It is what they plan, not an application.
    - **Income range**: monthly income before tax, in tappable ranges, with "I'd rather not say". It never changes the plan, the dealer match or whether the shopper can send the request. While switched off it is neither shown nor saved.
    - **Income source**: a job, their own business or somewhere else, then for how long. Same switch and same rules as the range. "Somewhere else" on purpose does not ask about benefits or support payments.
-6. **Confirmation**: only says the request was received and which dealer will call. No vehicle or price details.
+6. **Confirmation**: only says the request was received and that a dealership near them will be in touch. No vehicle or price details.
 
 Language, budget answers and the ad that brought them are saved on the lead. All text, consent included, exists in both languages. A fluent Spanish speaker checks it before launch.
 
@@ -97,6 +97,8 @@ Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Cos
 - [ ] Twilio account set up by Alvaro with a spending alert, and texted codes switched on and tested
 - [ ] Privacy policy published
 - [ ] Final brand name and web address chosen and checked as available (Lot Ready is only the working name)
+- [ ] A lawyer has confirmed the consent line may say "shared with" without "sold to"
+- [ ] Each dealership has agreed to be named on the public list
 - [ ] alvaroscustomsoftware.com is live, so the footer link works, and the contact email is read by someone
 - [ ] "About us" checked by the lawyer, and its Spanish by a fluent speaker
 - [ ] Alvaro OKs the ad spend

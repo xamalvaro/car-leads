@@ -247,11 +247,9 @@ export const en = {
     backToPlan: "Back to my plan",
   },
   contact: {
-    title: "Ask {dealer} to contact you",
-    whichDealer: "Which dealership?",
-    whichDealerHelp: "All of these take shoppers in your area.",
+    title: "Ready to send your request?",
     next: {
-      only: "Only {dealer} gets your details. No other dealership does.",
+      only: "Only one dealership near you gets your details.",
       start: "They start with the way you choose.",
       stop: "You can ask them to stop at any time.",
     },
@@ -281,7 +279,7 @@ export const en = {
         help: "Optional. It doesn’t change your plan or your request.",
       },
       incomeTime: { title: "How long have you had that income?", help: "Optional. A rough guess is fine." },
-      details: { title: "Who should they ask for?", help: "Only the dealership you choose gets this." },
+      details: { title: "Who should they ask for?", help: "Only one dealership near you gets this." },
     },
     skip: "Skip",
     requests: { call: "Call me", visit: "I’d like to visit" },
@@ -322,8 +320,7 @@ export const en = {
     },
     noIncome: "I’d rather not say",
     consent:
-      "I agree that {dealer} may call, text and email me about my request, and that my details will be shared with or sold to them. Consent isn’t required to buy a car.",
-    whySold: "Why “sold”? {dealer} may pay us to be on this site.",
+      "I agree that {dealer} may call, text and email me about my request, and that my details will be shared with them. Consent isn’t required to buy a car.",
     send: "Send my request",
     problems: {
       request: "Choose a call or a visit.",
@@ -355,8 +352,8 @@ export const en = {
   },
   sent: {
     title: "We got your request",
-    call: "{dealer} will call you.",
-    visit: "{dealer} will contact you to confirm a time for your visit.",
+    call: "A dealership near you will call you.",
+    visit: "A dealership near you will contact you to confirm a time for your visit.",
     seePlan: "See my plan",
   },
   about: {
@@ -371,6 +368,12 @@ export const en = {
       "We’re not a dealership or a lender. Dealerships may pay us to be on this site. You never do.",
     questions: "Questions, or want us to stop contacting you?",
     start: "Go to my plan",
+  },
+  dealerships: {
+    title: "Dealerships we work with",
+    help: "If you ask for a call or a visit, your request goes to one of these, and only if you agree.",
+    money: "Dealerships may pay us to be on this site and to get requests like yours. You never pay us.",
+    none: "There are no dealerships on the list right now.",
   },
   footer: { builtBy: "Built by" },
 };

@@ -6,22 +6,19 @@ import type { Language } from "@/language/language";
 /** The shopper's request to a dealer, while they are working on it. */
 export type DealerRequest = {
   zipCode: string;
-  /** The dealers for this ZIP code, for a shopper who speaks this language. */
+  /** The dealers for this ZIP code and language. The request goes to the first one. */
   found: (FoundDealers & { language: Language }) | null;
-  /** The dealer the shopper picked instead of the suggested one. */
-  dealerId: string | null;
   details: Details;
   /** What the shopper still has to correct. */
   problems: Problem[];
   /** Filled in and ready, waiting for the code we texted. */
-  waiting: { request: TypedRequest; mobile: string; dealer: string } | null;
-  sent: { dealer: string; request: "call" | "visit" } | null;
+  waiting: { request: TypedRequest; mobile: string } | null;
+  sent: { request: "call" | "visit" } | null;
 };
 
 const NOTHING: DealerRequest = {
   zipCode: "",
   found: null,
-  dealerId: null,
   details: {
     request: null,
     visitDay: null,

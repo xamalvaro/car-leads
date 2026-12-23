@@ -252,11 +252,9 @@ export const es: Words = {
     backToPlan: "Volver a mi plan",
   },
   contact: {
-    title: "Pide que {dealer} te contacte",
-    whichDealer: "¿Qué concesionario?",
-    whichDealerHelp: "Todos estos atienden a compradores de tu zona.",
+    title: "¿Enviamos tu solicitud?",
     next: {
-      only: "Solo {dealer} recibe tus datos. Ningún otro concesionario los recibe.",
+      only: "Solo un concesionario cerca de ti recibe tus datos.",
       start: "Empiezan por el medio que elijas.",
       stop: "Puedes pedirles que paren en cualquier momento.",
     },
@@ -292,7 +290,7 @@ export const es: Words = {
         title: "¿Desde hace cuánto tienes ese ingreso?",
         help: "Opcional. Un cálculo aproximado está bien.",
       },
-      details: { title: "¿Por quién deben preguntar?", help: "Solo el concesionario que elijas recibe esto." },
+      details: { title: "¿Por quién deben preguntar?", help: "Solo un concesionario cerca de ti recibe esto." },
     },
     skip: "Omitir",
     requests: { call: "Que me llamen", visit: "Quiero ir a verlos" },
@@ -334,8 +332,7 @@ export const es: Words = {
     },
     noIncome: "Prefiero no decirlo",
     consent:
-      "Acepto que {dealer} me llame, me mande mensajes de texto y me escriba por correo sobre mi solicitud, y que mis datos se compartan con ellos o se les vendan. No es necesario aceptar para comprar un auto.",
-    whySold: "¿Por qué “vendan”? {dealer} puede pagarnos por estar en este sitio.",
+      "Acepto que {dealer} me llame, me mande mensajes de texto y me escriba por correo sobre mi solicitud, y que mis datos se compartan con ellos. No es necesario aceptar para comprar un auto.",
     send: "Enviar mi solicitud",
     problems: {
       request: "Elige una llamada o una visita.",
@@ -369,8 +366,8 @@ export const es: Words = {
   },
   sent: {
     title: "Recibimos tu solicitud",
-    call: "{dealer} te llamará.",
-    visit: "{dealer} te contactará para confirmar la hora de tu visita.",
+    call: "Un concesionario cerca de ti te llamará.",
+    visit: "Un concesionario cerca de ti te contactará para confirmar la hora de tu visita.",
     seePlan: "Ver mi plan",
   },
   about: {
@@ -385,6 +382,13 @@ export const es: Words = {
       "No somos un concesionario ni prestamos dinero. Los concesionarios pueden pagarnos por estar en este sitio. Tú nunca pagas.",
     questions: "¿Tienes preguntas o quieres que dejemos de contactarte?",
     start: "Ir a mi plan",
+  },
+  dealerships: {
+    title: "Concesionarios con los que trabajamos",
+    help: "Si pides una llamada o una visita, tu solicitud le llega a uno de estos, y solo si estás de acuerdo.",
+    money:
+      "Los concesionarios pueden pagarnos por estar en este sitio y por recibir solicitudes como la tuya. Tú nunca nos pagas.",
+    none: "Ahora no hay concesionarios en la lista.",
   },
   footer: { builtBy: "Hecho por" },
 };

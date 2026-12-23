@@ -6,7 +6,7 @@ import { findDealers, sendRequest } from "@/leads/actions";
 import { visitDays } from "@/leads/californiaDay";
 import { createLead } from "@/leads/leads";
 import { checkNewLead, type TypedRequest } from "@/leads/newLead";
-import { matchDealers } from "@/matching/matching";
+import { listDealerNames, matchDealers } from "@/matching/matching";
 import { fill, wordsFor } from "@/words/words";
 import { typedRequest } from "../madeUpRequest";
 import { owner } from "./people";
@@ -70,6 +70,16 @@ async function leadsOf(dealerId: string) {
 }
 
 describe("matching", () => {
+  it("lists every dealer by name for the public, except paused ones", async () => {
+    const zipCode = newZipCode();
+    await addDealer(zipCode, `Listed ${zipCode}`);
+    const paused = await addDealer(zipCode, `Paused ${zipCode}`);
+    await owner.query("update app.dealers set paused = true where id = $1", [paused]);
+    const names = await listDealerNames();
+    expect(names).toContain(`Listed ${zipCode}`);
+    expect(names).not.toContain(`Paused ${zipCode}`);
+  });
+
   it("needs the ZIP code and the language, and leaves out paused dealers", async () => {
     const zipCode = newZipCode();
     const english = await addDealer(zipCode);

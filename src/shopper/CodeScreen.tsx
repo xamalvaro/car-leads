@@ -10,7 +10,7 @@ import { TextField } from "./TextField";
 
 /** Checks the mobile number with the code we texted, then sends the request. */
 export function CodeScreen({
-  waiting: { request, mobile, dealer },
+  waiting: { request, mobile },
   language,
   words,
   onSent,
@@ -42,7 +42,7 @@ export function CodeScreen({
       try {
         const result = await sendRequest(language, request, code);
         if (result.status === "saved") {
-          finishDealerRequest({ dealer, request: request.details.request ?? "call" });
+          finishDealerRequest({ request: request.details.request ?? "call" });
           onSent();
         } else if (result.status === "codeSent") {
           setTyped("");

@@ -108,16 +108,15 @@ for (const language of LANGUAGES) {
     await button(page, contact.payments.cash).click();
     await expect(page.getByLabel(contact.name)).toHaveValue("Test Shopper");
     await button(page, words.questions.next).click();
-    await expect(heading(page)).toHaveText(fill(contact.title, { dealer: names[0] }));
+    await expect(heading(page)).toHaveText(contact.title);
     await expectGoodScreen(page);
 
-    // Another dealer: the box is empty again and names the new one.
+    // Only what the shopper agrees to names the dealer, the one who has waited longest.
     const box = page.getByRole("checkbox");
     await expect(box).not.toBeChecked();
-    await box.check();
-    await button(page, names[1]).click();
-    await expect(box).not.toBeChecked();
-    await expect(box).toHaveAccessibleName(fill(contact.consent, { dealer: names[1] }));
+    await expect(box).toHaveAccessibleName(fill(contact.consent, { dealer: names[0] }));
+    await expect(page.getByText(names[0])).toHaveCount(1);
+    await expect(page.getByText(names[1])).toHaveCount(0);
     await button(page, contact.send).click();
     await expect(page.getByText(consent)).toBeVisible();
     await expect(box).toBeFocused();
@@ -132,7 +131,7 @@ for (const language of LANGUAGES) {
     await expect(page.getByText(code.wrong)).toBeVisible();
     await expect(field).toBeFocused();
     await expectGoodScreen(page);
-    expect(await leadsOf(names[1])).toEqual([]);
+    expect(await leadsOf(names[0])).toEqual([]);
 
     const first = await textedCode(mobile);
     await button(page, code.again).click();
@@ -147,14 +146,14 @@ for (const language of LANGUAGES) {
     await button(page, code.confirm).click();
 
     await expect(heading(page)).toHaveText(sent.title);
-    await expect(page.getByText(fill(sent.call, { dealer: names[1] }))).toBeVisible();
+    await expect(page.getByText(sent.call)).toBeVisible();
     await expectGoodScreen(page);
-    expect(await leadsOf(names[0])).toEqual([]);
-    expect(await leadsOf(names[1])).toMatchObject([
+    expect(await leadsOf(names[1])).toEqual([]);
+    expect(await leadsOf(names[0])).toMatchObject([
       {
         language, mobile, request: "call", call_time: "evening", contact_method: "text",
         trade_in: null, payment: "cash", total: 600, gas: 100,
-        ad_source: "ad", wording: fill(contact.consent, { dealer: names[1] }),
+        ad_source: "ad", wording: fill(contact.consent, { dealer: names[0] }),
       },
     ]);
 
@@ -197,7 +196,7 @@ for (const language of LANGUAGES) {
     const other = language === "en" ? "es" : "en";
     await page.getByRole("link", { name: other.toUpperCase() }).click();
     await button(page, wordsFor(other).zipCode.check).click();
-    await expect(heading(page)).toHaveText(fill(wordsFor(other).contact.title, { dealer: names[0] }));
+    await expect(heading(page)).toHaveText(wordsFor(other).contact.title);
     await expect(page.getByRole("checkbox")).not.toBeChecked();
     await page.getByRole("link", { name: language.toUpperCase() }).click();
     await button(page, words.zipCode.check).click();
@@ -206,7 +205,7 @@ for (const language of LANGUAGES) {
     await button(page, contact.send).click();
 
     await expect(heading(page)).toHaveText(sent.title);
-    await expect(page.getByText(fill(sent.visit, { dealer: names[0] }))).toBeVisible();
+    await expect(page.getByText(sent.visit)).toBeVisible();
     expect(await leadsOf(names[0])).toMatchObject([
       { email: address, mobile: null, visit_day: visitDays()[6], visit_time: "evening" },
     ]);
@@ -280,6 +279,16 @@ for (const language of LANGUAGES) {
     await page.getByRole("link", { name: about.start }).click();
     await expect(heading(page)).toHaveText(words.questions.total.title);
   });
+
+  test(`the footer opens the list of dealerships in ${language}`, async ({ page }) => {
+    const { names } = await twoDealers();
+    await page.goto(`/${language}`);
+    await page.getByRole("link", { name: words.dealerships.title }).click();
+    await expect(heading(page)).toHaveText(words.dealerships.title);
+    await expect(page).toHaveTitle(words.dealerships.title);
+    for (const name of names) await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expectGoodScreen(page);
+  });
 }
 
 test.describe(() => {
@@ -302,6 +311,7 @@ test.describe(() => {
     await button(page, wordsFor("en").questions.next).click();
     await page.getByRole("checkbox").check();
     await button(page, contact.send).click();
+    await expect(heading(page)).toHaveText(code.title);
     await page.getByLabel(code.label, { exact: true }).fill(await textedCode(mobile));
     await button(page, code.confirm).click();
     await expect(heading(page)).toHaveText(sent.title);

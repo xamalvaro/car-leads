@@ -6,6 +6,14 @@
   overflow-wrap: anywhere;
 }
 
+.names {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  font-weight: var(--font-weight-button);
+  overflow-wrap: anywhere;
+}
+
 .start {
   display: grid;
   place-items: center;

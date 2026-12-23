@@ -37,7 +37,7 @@ export function ZipCodeScreen({
     startChecking(async () => {
       try {
         const answer = await findDealers(language, zipCode);
-        changeDealerRequest({ found: { ...answer, language }, dealerId: null });
+        changeDealerRequest({ found: { ...answer, language } });
         if (answer.dealers.length) onFound();
       } catch {
         setProblem(words.contact.failed);

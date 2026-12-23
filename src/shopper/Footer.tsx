@@ -5,10 +5,11 @@ import type { Words } from "@/words/words";
 import styles from "./Footer.module.css";
 
 /** At the bottom of the shopper's pages. */
-export function Footer({ language, words: { about, footer } }: { language: Language; words: Words }) {
+export function Footer({ language, words: { about, dealerships, footer } }: { language: Language; words: Words }) {
   return (
     <footer className={styles.footer}>
       <Link href={`/${language}/about`}>{about.link}</Link>
+      <Link href={`/${language}/dealerships`}>{dealerships.title}</Link>
       <a href={MAKER.address}>
         {footer.builtBy} {MAKER.name}
       </a>

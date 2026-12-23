@@ -12,7 +12,7 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 - **Phone confirmation**: a texted code through Twilio Verify, checked on the server before a lead with a mobile number is saved. Keep Twilio behind one small module, with a fake sender for development and tests. It is off by default because there is no Twilio account yet; while off, the form works without it. Keys are server settings, never in the repository. Limit codes per number and per visitor, so nobody can run up the bill.
 - **Income range**: optional, tappable, with "I'd rather not say". Put it behind one server-side setting that is off by default. Alvaro wants the question; it turns on only after the GM and a lawyer agree.
 - **Best time to call** (only after "Call me"), **trade-in** and **way to pay**: optional, tappable. **Income source and for how long**: optional, behind the same setting as the income range (added by Alvaro, 2026-12-22).
-- **Footer** on the shopper pages: a small link to https://alvaroscustomsoftware.com, in both languages. It also links to the "about us" page.
+- **Footer** on the shopper pages: a small link to https://alvaroscustomsoftware.com, in both languages. It also links to the "about us" page and to "Dealerships we work with", a public list of the names of every dealer who isn't paused (Alvaro, 2026-12-22).
 - **Working name**: replace the "[Brand name]" placeholder with Lot Ready, kept in one place so it can change with one edit.
 - **About us** page in both languages, using the text in docs/about-us.md.
 - **leads** module saves the lead and its consent record together: exact wording, language, dealer name, date and time, form version.
@@ -20,7 +20,7 @@ Model: Sonnet. One thread, one branch, one pull request. Repository: xamalvaro/c
 
 **Prove it with tests**
 - No lead can exist without a consent record, tested at the database.
-- Changing the dealer clears the consent box, and the saved wording names the dealer that was on screen.
+- The consent line names the one dealer who gets the lead, and the saved wording is the one that was on screen.
 - A shopper outside the area cannot submit, even by calling the server directly.
 - With the income setting off, the question is not shown, and an income value sent straight to the server is not saved. With it on, skipping it never blocks the request.
 - A visit request without a day and time of day, or with a day outside the next seven, is refused with a clear message in both languages.

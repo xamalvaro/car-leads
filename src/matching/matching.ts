@@ -19,3 +19,11 @@ export async function matchDealers(
   );
   return rows;
 }
+
+/** The names of every dealer who can be matched right now, for the public list. */
+export async function listDealerNames(): Promise<string[]> {
+  const { rows } = await asSession(null, (database) =>
+    database.query<{ name: string }>("select name from app.dealer_names()"),
+  );
+  return rows.map(({ name }) => name);
+}

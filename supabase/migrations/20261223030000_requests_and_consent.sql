@@ -112,6 +112,14 @@ as $$
     dealers.id
 $$;
 
+/* The names on the public list of dealerships. Paused dealers get no leads, so they are left out. */
+create function app.dealer_names()
+returns table (name text)
+language sql stable security definer set search_path = ''
+as $$
+  select distinct on (lower(name)) name from app.dealers where not paused order by lower(name)
+$$;
+
 /* Saves a lead together with its consent record. False if this dealer is not a match
    for the shopper, which also stops anyone who skips the form. */
 create function app.create_lead(new_lead jsonb, consent_wording text, form_version text)
@@ -146,5 +154,5 @@ begin
 end
 $$;
 
-revoke all on function app.allow_attempt, app.match_dealers, app.create_lead from public;
-grant execute on function app.allow_attempt, app.match_dealers, app.create_lead to car_leads_app;
+revoke all on function app.allow_attempt, app.match_dealers, app.dealer_names, app.create_lead from public;
+grant execute on function app.allow_attempt, app.match_dealers, app.dealer_names, app.create_lead to car_leads_app;
