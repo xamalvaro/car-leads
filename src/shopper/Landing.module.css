@@ -13,6 +13,10 @@
   gap: 14px;
 }
 
+.hero {
+  color: var(--color-text-on-sky);
+}
+
 .headline {
   font-size: var(--font-size-headline);
   font-weight: var(--font-weight-heading);
@@ -39,7 +43,7 @@
   top: 0.35em;
   width: 13px;
   height: 6px;
-  border: solid var(--color-curb);
+  border: solid var(--color-tick-on-sky);
   border-width: 0 0 3px 3px;
   transform: rotate(-45deg);
 }
@@ -48,6 +52,7 @@
 @media (min-width: 900px) {
   .landing {
     --skyline: min(7vw, 11vh);
+    overflow-x: clip;
     grid-template-rows: auto 1fr auto;
     gap: 0;
     margin-top: 0;

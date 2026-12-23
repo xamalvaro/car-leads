@@ -76,7 +76,14 @@ export function CarScene({
               d={`M${handle + 10} 50v20M${handle - 34} 50v20`}
               className={styles.crease}
             />
-            <rect x="25" y="59" width="12" height="11" rx="2" className={styles.capHole} />
+            <rect
+              x="25"
+              y="59"
+              width="12"
+              height="11"
+              rx="2"
+              className={styles.capHole}
+            />
             <rect
               x="25"
               y="59"
@@ -84,7 +91,9 @@ export function CarScene({
               height="11"
               rx="2"
               fill={`var(--color-car-${use})`}
-              className={target === "gas" ? `${styles.cap} ${styles.open}` : styles.cap}
+              className={
+                target === "gas" ? `${styles.cap} ${styles.open}` : styles.cap
+              }
             />
             {target && <Spot key={target} at={stops[target]} />}
             <OnCar shown={answers.total !== undefined}>
@@ -103,7 +112,14 @@ export function CarScene({
             </OnCar>
             <OnCar shown={answers.gas !== undefined}>
               <path d="M31 64H14q-6 0-6 7v30" className={styles.hose} />
-              <rect x="8" y="58" width="17" height="12" rx="3" className={styles.nozzle} />
+              <rect
+                x="8"
+                y="58"
+                width="17"
+                height="12"
+                rx="3"
+                className={styles.nozzle}
+              />
               <Label x={1} y={40} width={32} height={13}>
                 {amountText(answers.gas)}
               </Label>
@@ -148,11 +164,14 @@ function amountText(amount: Amount | undefined) {
 function Street() {
   return (
     <>
-      <g transform="translate(0 -14)">
-        <Skyline />
-      </g>
-      <path d="M-1200-14h2700v116h-2700z" fill="var(--color-scene-wall-light)" />
+      <path
+        d="M-1200-14h2700v116h-2700z"
+        fill="var(--color-scene-wall-light)"
+      />
       <path d="M-1200 60h2700v42h-2700z" fill="var(--color-scene-wall-dark)" />
+      <g transform="translate(0 -14)">
+        <Skyline sunX={150} />
+      </g>
       <path d="M-1200 102h2700v600h-2700z" fill="var(--color-scene-ground)" />
       <path d="M-1200 100h2700v5h-2700z" fill="var(--color-curb)" />
       <path
@@ -191,7 +210,14 @@ function Label({
 }) {
   return (
     <g className={styles.label}>
-      <rect x={x} y={y} width={width} height={height} rx="2" className={styles.tag} />
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx="2"
+        className={styles.tag}
+      />
       <text x={x + width / 2} y={y + height / 2 + 2.5} className={styles.text}>
         {children}
       </text>

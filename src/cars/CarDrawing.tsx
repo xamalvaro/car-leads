@@ -68,7 +68,13 @@ export function CarShape({ use }: { use: CarUse }) {
 
   return (
     <>
-      <ellipse cx="150" cy="103" rx="140" ry="6" fill="var(--color-car-shadow)" />
+      <ellipse
+        cx="150"
+        cy="103"
+        rx="140"
+        ry="6"
+        fill="var(--color-car-shadow)"
+      />
       <path d={body} fill={paint} />
       <path d="M12 72h276v12H10z" fill={darkPaint} />
       <path d={windows} fill="var(--color-car-glass)" />

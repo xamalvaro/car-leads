@@ -36,11 +36,16 @@
   .flow {
     --panel-width: clamp(400px, 34vw, 600px);
     --panel-space: calc(var(--panel-width) + var(--window-edge));
-    --plan-scene-height: max(560px, 74vh);
+    --plan-scene-height: calc(max(560px, 74vh) + var(--header-height));
     position: relative;
     display: grid;
-    margin-top: 0;
-    background: var(--color-scene-ground);
+    /* The street goes on behind the header */
+    margin-top: calc(-1 * var(--header-height));
+    padding-top: var(--header-height);
+    background: linear-gradient(
+      transparent 400px,
+      var(--color-scene-ground) 400px
+    );
     overflow: hidden;
   }
 

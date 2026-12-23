@@ -49,6 +49,21 @@ for (const language of LANGUAGES) {
   const words = wordsFor(language);
   const { questions, plan } = words;
 
+  test.describe(() => {
+    test.use({ colorScheme: "dark", contextOptions: { reducedMotion: "reduce" } });
+
+    test(`every kind of screen is readable at night in ${language}`, async ({ page }) => {
+      await page.goto(`/${language}`);
+      await expect(page.locator("html")).toHaveAttribute("data-daylight", "night");
+      await expectGoodScreen(page);
+      await button(page, words.carUse.family).click();
+      await expect(heading(page)).toHaveText(questions.total.title);
+      await expectGoodScreen(page);
+      await answerAll(page, words, ["$600", "$150", "$100", "$1,000", words.timing.thisWeek]);
+      await expectGoodScreen(page);
+    });
+  });
+
   test(`questions lead to a plan in ${language}`, async ({ page }) => {
     await page.goto(`/${language}?utm_source=ad`);
     await expectGoodScreen(page);
@@ -183,6 +198,37 @@ for (const language of LANGUAGES) {
     }
   });
 }
+
+test.describe(() => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("an answer given the instant a question appears still counts", async ({ page }) => {
+    const { carUse, questions, plan } = wordsFor("en");
+    await page.goto("/en");
+    await page.evaluate(
+      ({ titles, answer }) => {
+        const seen = new Set<string>();
+        new MutationObserver(() => {
+          const title = document.querySelector("h1")?.textContent ?? "";
+          if (!titles.includes(title) || seen.has(title)) return;
+          seen.add(title);
+          [...document.querySelectorAll("button")]
+            .find((element) => element.textContent === answer)
+            ?.click();
+        }).observe(document.body, { childList: true, subtree: true, characterData: true });
+      },
+      {
+        titles: [questions.insurance.title, questions.gas.title, questions.downPayment.title],
+        answer: questions.unsure,
+      },
+    );
+    await button(page, carUse.errands).click();
+    await button(page, "$600").click();
+    await expect(heading(page)).toHaveText(questions.timing.title);
+    await button(page, wordsFor("en").timing.thisWeek).click();
+    await expect(heading(page)).toHaveText(plan.title);
+  });
+});
 
 test("a hurried shopper only answers what they saw", async ({ page }) => {
   const { carUse, questions } = wordsFor("en");

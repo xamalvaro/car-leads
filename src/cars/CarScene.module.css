@@ -4,7 +4,7 @@
   height: 158px;
   overflow: hidden;
   border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--color-asphalt);
+  background: var(--color-sky-low);
 }
 
 .whole {
@@ -109,7 +109,7 @@
 /* Marks the part of the car this question is about, once the camera is there */
 .spot {
   fill: none;
-  stroke: var(--color-painted-line);
+  stroke: var(--color-text-on-wall);
   stroke-width: 1.6;
 }
 
@@ -156,6 +156,7 @@
     inset: 0;
     height: auto;
     border-radius: 0;
+    background: none;
   }
 
   .whole {

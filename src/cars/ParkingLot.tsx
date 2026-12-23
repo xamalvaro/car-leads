@@ -28,7 +28,7 @@ export function ParkingLot({
         preserveAspectRatio="xMidYMax meet"
         aria-hidden="true"
       >
-        <Skyline />
+        <Skyline sunX={400} />
       </svg>
       <h2 id="car-use-question" className={styles.question}>
         {question}

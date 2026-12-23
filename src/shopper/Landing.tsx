@@ -18,7 +18,7 @@ export function Landing({
   const { landing } = words;
 
   return (
-    <main className={styles.landing} data-fills-window>
+    <main className={styles.landing} data-fills-window data-under-sky>
       <div className={styles.hero}>
         <h1 className={styles.headline} tabIndex={-1}>
           {landing.headline}

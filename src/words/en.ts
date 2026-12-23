@@ -1,6 +1,7 @@
 export const en = {
   brand: "[Brand name]",
   languageSwitch: "Language",
+  nightView: "Night view",
   landing: {
     headline: "Know your car budget before you visit a dealership",
     intro: "Six quick questions. You get a plan to take with you, free.",

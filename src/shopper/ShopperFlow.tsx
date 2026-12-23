@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useLayoutEffect, useRef, useState } from "react";
 import type { Answers } from "@/budgetPlan/budgetPlan";
 import { CarScene } from "@/cars/CarScene";
 import type { CarUse } from "@/cars/carUse";
@@ -72,7 +72,7 @@ function Steps({ language }: { language: Language }) {
   }
 
   return (
-    <main className={styles.flow} data-fills-window>
+    <main className={styles.flow} data-fills-window data-under-sky>
       <CarScene
         use={answers.carUse}
         answers={answers}
@@ -128,8 +128,9 @@ function useStepChange(step: Step) {
       ?.focus({ preventScroll: true });
   }, [step]);
 
-  // Leaving by another route, such as the browser's Back button, cancels the wait
-  useEffect(() => () => window.clearTimeout(waiting.current), [step]);
+  // Leaving by another route, such as the browser's Back button, cancels the
+  // wait. A plain effect may run late, and cancel the answer after this one.
+  useLayoutEffect(() => () => window.clearTimeout(waiting.current), [step]);
 
   /** Moves on once the answer has appeared on the car. A second tap restarts it. */
   function advance(delay: number) {
