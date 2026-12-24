@@ -21,7 +21,7 @@ export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
 export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
-export const FORM_VERSION = "2026-12-23.3";
+export const FORM_VERSION = "2026-12-23.4";
 
 export type Timing = (typeof TIMINGS)[number];
 
@@ -31,7 +31,6 @@ export type Details = {
   priceRange: (typeof PRICE_RANGES)[number] | null;
   request: (typeof REQUESTS)[number] | null;
   visitDay: string | null;
-  visitTime: (typeof TIMES_OF_DAY)[number] | null;
   /** The best time to call, for a shopper who asks for a call. */
   callTime: (typeof TIMES_OF_DAY)[number] | null;
   contactMethod: (typeof CONTACT_METHODS)[number] | null;
@@ -81,7 +80,6 @@ export type NewLead = {
   wantedCar: string | null;
   request: (typeof REQUESTS)[number];
   visitDay: string | null;
-  visitTime: (typeof TIMES_OF_DAY)[number] | null;
 } & Pick<
   Details,
   | "timing"
@@ -131,13 +129,11 @@ function readDetails(details: Details, now?: Date) {
   const needed = needs({ request, contactMethod });
   const email = text(details.email).toLowerCase();
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
-  const visits = request === "visit";
   return {
     request,
     contactMethod,
     needed,
-    visitDay: visits ? oneOf(visitDays(now), details.visitDay) : null,
-    visitTime: visits ? oneOf(TIMES_OF_DAY, details.visitTime) : null,
+    visitDay: request === "visit" ? oneOf(visitDays(now), details.visitDay) : null,
     name: text(details.name),
     mobile: needed.mobile ? readMobile(text(details.mobile)) : null,
     email: needed.email && validEmail ? email : null,
@@ -151,7 +147,6 @@ export function detailProblems(details: Details, now?: Date): Problem[] {
   const problems: Problem[] = [];
   if (!read.request) problems.push("request");
   if (read.request === "visit" && !read.visitDay) problems.push("visitDay");
-  if (read.request === "visit" && !read.visitTime) problems.push("visitTime");
   if (!read.contactMethod) problems.push("contactMethod");
   if (!read.name || read.name.length > 100) problems.push("name");
   if (read.needed.mobile && !read.mobile) problems.push("mobile");
@@ -173,7 +168,7 @@ export function checkNewLead(
   // The form cannot send these, so there is nobody to explain it to.
   if (!carUse || !isZipCode(typed.zipCode)) throw new Error("Not from the form");
 
-  const { request, contactMethod, visitDay, visitTime, name, mobile, email, wantedCar } =
+  const { request, contactMethod, visitDay, name, mobile, email, wantedCar } =
     readDetails(details, now);
   const incomeSource = askIncome ? oneOf(INCOME_SOURCES, details.incomeSource) : null;
   const problems = detailProblems(details, now);
@@ -197,7 +192,6 @@ export function checkNewLead(
       wantedCar: wantedCar || null,
       request,
       visitDay,
-      visitTime,
       timing: oneOf(TIMINGS, details.timing),
       priceRange: oneOf(PRICE_RANGES, details.priceRange),
       callTime: request === "call" ? oneOf(TIMES_OF_DAY, details.callTime) : null,

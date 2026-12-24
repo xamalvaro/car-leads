@@ -129,11 +129,10 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(contact.steps.visitDay.title);
     await expect(page.getByRole("group").getByRole("button")).toHaveCount(7);
     await expectGoodScreen(page);
-    // A visit needs a day and a time, whatever the address says.
+    // A visit needs a day, whatever the address says.
     await expect(button(page, contact.skip)).toHaveCount(0);
     await page.getByRole("group").getByRole("button").last().click();
     await tapThrough(page, words, [
-      ["visitTime", contact.timesOfDay.evening],
       ["contactMethod", contact.contactMethods.email],
       ["tradeIn", contact.skip],
       ["downPayment", contact.skip],
@@ -166,7 +165,7 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(sent.title);
     await expect(page.getByText(sent.visit)).toBeVisible();
     expect(await savedLeads(ids[0])).toMatchObject([
-      { email: address, mobile: null, timing: null, priceRange: null, downPayment: null, visitDay: visitDays()[6], visitTime: "evening" },
+      { email: address, mobile: null, timing: null, priceRange: null, downPayment: null, visitDay: visitDays()[6] },
     ]);
   });
 

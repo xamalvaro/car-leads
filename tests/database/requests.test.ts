@@ -122,12 +122,12 @@ describe("a request", () => {
     const typed = await requestTo(newZipCode());
     const visitDay = visitDays()[6];
     Object.assign(typed.details, {
-      request: "visit", visitDay, visitTime: "evening", contactMethod: "email", mobile: "",
+      request: "visit", visitDay, contactMethod: "email", mobile: "",
       email: `${randomUUID()}@example.com`,
     });
     expect(await sendRequest("en", typed, null)).toEqual({ status: "saved" });
     expect(await savedLeads(typed.dealerId)).toMatchObject([
-      { request: "visit", visitDay, visitTime: "evening", mobile: null },
+      { request: "visit", visitDay, mobile: null },
     ]);
   });
 

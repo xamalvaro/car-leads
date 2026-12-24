@@ -26,7 +26,7 @@ import type { RequestStep } from "./requestSteps";
 /** The steps of a request that are answered with one tap. */
 export type TapStep = Exclude<RequestStep, "details" | "send">;
 
-const REQUIRED: readonly TapStep[] = ["request", "visitDay", "visitTime", "contactMethod"];
+const REQUIRED: readonly TapStep[] = ["request", "visitDay", "contactMethod"];
 const PRIVATE: readonly TapStep[] = ["incomeRange", "incomeSource", "incomeTime"];
 
 /** One question about the shopper's request, answered with one tap. */
@@ -121,7 +121,6 @@ function choicesFor(
     case "visitDay":
       return visitDays().map((value) => [value, dayName(value, language)]);
     case "callTime":
-    case "visitTime":
       return TIMES_OF_DAY.map((value) => [value, words.timesOfDay[value]]);
     case "contactMethod":
       return CONTACT_METHODS.map((value) => [value, words.contactMethods[value]]);

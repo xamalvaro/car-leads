@@ -12,7 +12,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 - The reason to fill out the form: **up to 3 cars that fit, with the price in writing, before a visit** (Alvaro, 2026-12-23). The dealership picks and sends them. Our site never shows a car or a price.
 - Same flat monthly fee for every dealer, limited data, written consent. The consent line says "a dealership near me", without the name (Alvaro, 2026-12-22).
 
-- Contact step lets the shopper ask for a call or a visit time (Alvaro, 2026-12-23).
+- Contact step lets the shopper ask for a call or a visit (Alvaro, 2026-12-23).
 - Contact step can ask an income range, instead of a driver's license question (Alvaro, 2026-12-23). Built switched off until the GM and a lawyer agree.
 - Contact step also asks about a car to trade in, how the shopper plans to pay, the best time to call, and where their income comes from and for how long (Alvaro, 2026-12-22). All optional. The income one is built switched off, together with the income range.
 - Alvaro's business, alvaroscustomsoftware.com, appears as a footer link, not as the site's brand (Alvaro, 2026-12-23).
@@ -37,8 +37,8 @@ No ad money is spent without Alvaro's separate OK.
    The first page leads with the offer, with the three privacy promises under it.
 2. **Car**: the shopper taps what the car is for, on the landing page.
 3. **ZIP code**, before anything else is asked. Outside the area there is no contact form.
-4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): how soon they need a car, the price range they have in mind, a call or a visit, best time to call or the visit's day and time, preferred contact method, trade-in, down payment, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
-   - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven and morning, afternoon or evening. It is a request, not a booking: the page says the dealership will confirm the time.
+4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): how soon they need a car, the price range they have in mind, a call or a visit, best time to call or the visit's day, preferred contact method, trade-in, down payment, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
+   - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven. The time of day is not asked: Alvaro found it redundant (2026-12-23). It is a request, not a booking: the page says the dealership will confirm the time.
    - **Mobile number**: confirmed with a texted code before the request is sent. If the code doesn't arrive, the shopper can resend it, fix the number or switch to email. Someone who gives only an email skips this.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
    - **Trade-in**: yes and paid off, yes and still owing, or no. We never set or suggest its price.

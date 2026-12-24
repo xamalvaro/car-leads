@@ -63,7 +63,7 @@ describe("the steps of a request", () => {
     expect(furthestRequestStep({ ...details, request: "call" })).toBe("contactMethod");
     expect(furthestRequestStep({ ...details, request: "visit" })).toBe("visitDay");
     const visit = { ...details, request: "visit", visitDay: visitDays()[0] } as const;
-    expect(furthestRequestStep(visit)).toBe("visitTime");
+    expect(furthestRequestStep(visit)).toBe("contactMethod");
     const ready = { ...details, request: "call", contactMethod: "call" } as const;
     expect(furthestRequestStep(ready)).toBe("details");
     expect(furthestRequestStep({ ...ready, name: "Test Shopper" })).toBe("send");

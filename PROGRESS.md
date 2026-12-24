@@ -42,6 +42,7 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 ### 2026-12-23: The "up to 3 cars that fit" offer
 - Asked by Alvaro. The first page leads with the offer, and the last screen before sending repeats it. One new question, the price range, comes after how soon, is optional and is saved on the lead as `priceRange`
 - Claude's choices, easy to change: the wording, the five ranges, the place of the question, and "Taxes and government fees are extra" on the first page
+- Taken out by Alvaro after trying it: the time of day for a visit. A visit asks only for a day, and the dealership confirms the time
 - Not changed: the consent wording, "About us", and the confirmation, which still only says that the request was received
 - Notes for ticket 5: the lead list does not show the price range yet
 - Merge danger: easy to undo. The site must not open to the public with this promise before the GM and a lawyer have agreed (SPEC, "Before real shoppers see it")

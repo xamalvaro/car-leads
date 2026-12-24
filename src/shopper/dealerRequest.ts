@@ -28,7 +28,6 @@ const NOTHING: DealerRequest = {
     priceRange: null,
     request: null,
     visitDay: null,
-    visitTime: null,
     callTime: null,
     contactMethod: null,
     name: "",

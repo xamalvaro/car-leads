@@ -13,7 +13,6 @@ const PLACE_OF: Record<Step, Place> = {
   request: "diner",
   callTime: "park",
   visitDay: "park",
-  visitTime: "park",
   contactMethod: "postOffice",
   tradeIn: "gasStation",
   downPayment: "bank",

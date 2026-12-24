@@ -117,8 +117,7 @@ export function CarScene({
       case "visitDay":
         return calendar(details.visitDay);
       case "callTime":
-      case "visitTime":
-        return { key: "clock", drawing: <StreetClock time={details[stop]} /> };
+        return { key: "clock", drawing: <StreetClock time={details.callTime} /> };
       case "contactMethod":
         return phone(details.contactMethod);
       case "code":

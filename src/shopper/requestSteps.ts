@@ -7,7 +7,6 @@ export type RequestStep =
   | "request"
   | "callTime"
   | "visitDay"
-  | "visitTime"
   | "contactMethod"
   | "tradeIn"
   | "downPayment"
@@ -27,7 +26,7 @@ export function requestSteps(
     "timing",
     "priceRange",
     "request",
-    ...(request === "visit" ? (["visitDay", "visitTime"] as const) : (["callTime"] as const)),
+    ...(request === "visit" ? (["visitDay"] as const) : (["callTime"] as const)),
     "contactMethod",
     "tradeIn",
     "downPayment",
@@ -42,7 +41,6 @@ export function requestSteps(
 const STEP_OF_PROBLEM: Partial<Record<Problem, RequestStep>> = {
   request: "request",
   visitDay: "visitDay",
-  visitTime: "visitTime",
   contactMethod: "contactMethod",
   name: "details",
   mobile: "details",

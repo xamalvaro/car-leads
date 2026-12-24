@@ -139,9 +139,8 @@ export const es: Words = {
       callTime: { title: "¿A qué hora es mejor llamarte?", help: "Opcional. Así es más fácil encontrarte." },
       visitDay: {
         title: "¿Qué día quieres ir?",
-        help: "Es una solicitud, no una cita. El concesionario la confirmará contigo.",
+        help: "Es una solicitud, no una cita. El concesionario confirmará la hora contigo.",
       },
-      visitTime: { title: "¿A qué hora del día?", help: "El concesionario confirmará la hora exacta." },
       contactMethod: {
         title: "¿Cómo deben contactarte primero?",
         help: "Puedes pedirles que paren en cualquier momento.",
@@ -228,7 +227,6 @@ export const es: Words = {
     problems: {
       request: "Elige una llamada o una visita.",
       visitDay: "Elige uno de estos días.",
-      visitTime: "Elige una hora del día.",
       contactMethod: "Elige cómo deben contactarte.",
       name: "Escribe tu nombre, de hasta 100 letras.",
       mobile: "Escribe un número de celular de 10 números.",

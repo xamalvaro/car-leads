@@ -48,23 +48,22 @@ describe("checkNewLead", () => {
   it("needs a mobile number for a call, even when email comes first", () => {
     const byEmail = { contactMethod: "email", email: "shopper@example.com" } as const;
     expect(check({ ...byEmail, request: "call", mobile: "" }).problems).toEqual(["mobile"]);
-    const visit = { request: "visit", visitDay: "2026-12-24", visitTime: "evening" } as const;
+    const visit = { request: "visit", visitDay: "2026-12-24" } as const;
     expect(check({ ...byEmail, ...visit, mobile: "" }).problems).toEqual([]);
   });
 
   it("leaves out what the form was not showing", () => {
     const { lead } = check({
-      email: "not shown", visitDay: "2026-12-25", visitTime: "morning",
+      email: "not shown", visitDay: "2026-12-25",
     });
-    expect(lead).toMatchObject({ email: null, visitDay: null, visitTime: null });
+    expect(lead).toMatchObject({ email: null, visitDay: null });
   });
 
   it.each([
-    [{ visitDay: null, visitTime: null }, ["visitDay", "visitTime"]],
-    [{ visitDay: "2026-12-23", visitTime: "morning" }, ["visitDay"]],
-    [{ visitDay: "2026-12-31", visitTime: "morning" }, ["visitDay"]],
-    [{ visitDay: "2026-12-30", visitTime: "midnight" }, ["visitTime"]],
-    [{ visitDay: "2026-12-30", visitTime: "morning" }, []],
+    [{ visitDay: null }, ["visitDay"]],
+    [{ visitDay: "2026-12-23" }, ["visitDay"]],
+    [{ visitDay: "2026-12-31" }, ["visitDay"]],
+    [{ visitDay: "2026-12-30" }, []],
   ])("a visit with %o has the problems %o", (visit, problems) => {
     expect(check({ request: "visit", ...(visit as Partial<Details>) }).problems).toEqual(problems);
   });
@@ -85,7 +84,7 @@ describe("checkNewLead", () => {
 
   it("keeps the best time to call only for a call", () => {
     expect(check({ callTime: "evening" }).lead?.callTime).toBe("evening");
-    const visit = { request: "visit", visitDay: "2026-12-30", visitTime: "morning" } as const;
+    const visit = { request: "visit", visitDay: "2026-12-30" } as const;
     expect(check({ ...visit, callTime: "evening" }).lead?.callTime).toBeNull();
   });
 

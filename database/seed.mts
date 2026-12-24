@@ -56,7 +56,7 @@ export async function addMadeUpData(host: string, project: string) {
       status, language, name, mobile, email, zipCode, createdAt: cameIn,
       carUse: "family", downPayment: 1000, timing: "thisMonth", priceRange: "from10000",
       contactMethod: mobile ? "call" : "email", request: mobile ? "call" : "visit",
-      visitDay: mobile ? null : visitDay, visitTime: mobile ? null : "morning",
+      visitDay: mobile ? null : visitDay,
       callTime: null, tradeIn: null, payment: null, wantedCar: null,
       incomeRange: null, incomeSource: null, incomeTime: null,
       ad: { source: null, campaign: null, content: null },

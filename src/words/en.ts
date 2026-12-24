@@ -134,9 +134,8 @@ export const en = {
       callTime: { title: "What’s the best time to call?", help: "Optional. It helps them catch you." },
       visitDay: {
         title: "Which day would you like to visit?",
-        help: "This is a request, not a booking. The dealership will confirm it with you.",
+        help: "This is a request, not a booking. The dealership will confirm the time with you.",
       },
-      visitTime: { title: "What time of day?", help: "The dealership will confirm the exact time." },
       contactMethod: {
         title: "How should they contact you first?",
         help: "You can ask them to stop at any time.",
@@ -216,7 +215,6 @@ export const en = {
     problems: {
       request: "Choose a call or a visit.",
       visitDay: "Choose one of these days.",
-      visitTime: "Choose a time of day.",
       contactMethod: "Choose how they should contact you.",
       name: "Enter your name, up to 100 letters.",
       mobile: "Enter a 10-digit mobile number.",
