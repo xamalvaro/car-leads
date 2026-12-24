@@ -32,7 +32,7 @@ export async function makeDealer(name = "Test dealer", person = "person") {
     visitDay: null, callTime: null, wantedCar: null, tradeIn: null,
     downPayment: null, payment: null, incomeRange: null, incomeSource: null, incomeTime: null,
     ad: { source: null, campaign: null, content: null },
-    mobileConfirmed: false, duplicateMobile: false, createdAt,
+    duplicateMobile: false, createdAt,
   });
   await consentRecords().doc(leadId).set({
     dealerId, dealerName: name, wording: `Made-up consent for ${name}`,

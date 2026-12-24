@@ -9,7 +9,6 @@ import type { Details } from "@/leads/newLead";
 import { motionTime } from "@/theme/motion";
 import { wordsFor } from "@/words/words";
 import { rememberAd } from "./ad";
-import { CodeScreen } from "./CodeScreen";
 import { changeDealerRequest, currentDealerRequest, useDealerRequest } from "./dealerRequest";
 import { DetailsScreen } from "./DetailsScreen";
 import { Landing } from "./Landing";
@@ -52,7 +51,6 @@ function Steps({ language }: { language: Language }) {
     dealersFound: !!found?.dealers.length,
     steps: asked,
     furthest: furthestRequestStep(request.details),
-    codeSent: !!request.waiting,
     sent: !!request.sent,
   });
   const { advance, stay } = useStepChange(step);
@@ -106,8 +104,8 @@ function Steps({ language }: { language: Language }) {
         at={step}
         language={language}
         words={words}
-        details={isRequestStep(step) || step === "code" ? request.details : undefined}
-        lookAt={isTapStep(step) || step === "details" || step === "code" ? step : null}
+        details={isRequestStep(step) ? request.details : undefined}
+        lookAt={isTapStep(step) || step === "details" ? step : null}
         leaving={step === "sent"}
         drivingFrom={drivingFrom}
         onArrived={() => setDrivingFrom(null)}
@@ -120,8 +118,7 @@ function Steps({ language }: { language: Language }) {
             words={words}
             // After a change of language, back to the question they were at
             onFound={() => {
-              if (requested === "code") openStep("send");
-              else if (!asked.some((name) => name === requested)) openStep("timing");
+              if (!asked.some((name) => name === requested)) openStep("timing");
             }}
             onBack={() => openStep("carUse")}
           />
@@ -150,7 +147,6 @@ function Steps({ language }: { language: Language }) {
           <DetailsScreen
             request={request}
             steps={asked}
-            textsCode={found.textsCode}
             words={words}
             onNext={() => openStep("send")}
             onBack={() => openStep(besideStep("details", -1))}
@@ -163,18 +159,8 @@ function Steps({ language }: { language: Language }) {
             found={found}
             language={language}
             words={words}
-            onCodeSent={() => openStep("code")}
             onSent={() => openStep("sent")}
             onSolve={openStep}
-            onBack={() => openStep("details")}
-          />
-        )}
-        {step === "code" && request.waiting && (
-          <CodeScreen
-            waiting={request.waiting}
-            language={language}
-            words={words}
-            onSent={() => openStep("sent")}
             onBack={() => openStep("details")}
           />
         )}
@@ -191,7 +177,7 @@ function isRequestStep(step: Step): step is RequestStep {
 }
 
 function isTapStep(step: Step): step is TapStep {
-  const others: readonly Step[] = ["carUse", "zipCode", "details", "send", "code", "sent"];
+  const others: readonly Step[] = ["carUse", "zipCode", "details", "send", "sent"];
   return !others.includes(step);
 }
 

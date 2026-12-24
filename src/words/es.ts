@@ -188,8 +188,6 @@ export const es: Words = {
     contactMethods: { call: "Llamada", text: "Mensaje de texto", email: "Correo" },
     name: "Tu nombre",
     mobile: "Teléfono celular",
-    mobileHelp:
-      "Te enviamos un código por mensaje para revisar el número. Tu compañía de teléfono puede cobrarte el mensaje.",
     email: "Correo electrónico",
     wantedCar: "¿Tienes un auto en mente? (opcional)",
     tradeIns: {
@@ -230,8 +228,6 @@ export const es: Words = {
       contactMethod: "Elige cómo deben contactarte.",
       name: "Escribe tu nombre, de hasta 100 letras.",
       mobile: "Escribe un número de celular de 10 números.",
-      cannotText:
-        "No pudimos enviar un mensaje a ese número. Revísalo, o pide una visita y elige correo.",
       email: "Escribe un correo, como nombre@example.com.",
       wantedCar: "Usa hasta 200 letras.",
       consent: "Marca la casilla para que puedan contactarte.",
@@ -241,17 +237,6 @@ export const es: Words = {
       tooMany: "Son muchas solicitudes en poco tiempo. Intenta otra vez mañana.",
     },
     failed: "No funcionó. Revisa tu conexión e intenta otra vez.",
-  },
-  code: {
-    title: "Revisa tus mensajes",
-    help: "Enviamos un código de 6 números al {mobile}. Tu solicitud se envía cuando lo escribas.",
-    noText: "¿No llegó? Pide otro código, o regresa para cambiar el número o elegir correo.",
-    label: "Código",
-    confirm: "Confirmar y enviar",
-    again: "Enviarme otro código",
-    sentAgain: "Enviamos un código nuevo.",
-    wrong: "Ese código es incorrecto o muy viejo. Intenta otra vez o pide uno nuevo.",
-    changed: "Hay que revisar tu solicitud. Regresa para ver qué corregir.",
   },
   sent: {
     title: "Recibimos tu solicitud",

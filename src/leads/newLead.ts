@@ -21,7 +21,7 @@ export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
 export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
-export const FORM_VERSION = "2026-12-23.6";
+export const FORM_VERSION = "2026-12-23.7";
 
 export type Timing = (typeof TIMINGS)[number];
 

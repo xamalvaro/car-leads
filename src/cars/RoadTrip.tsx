@@ -22,7 +22,6 @@ const PLACE_OF: Record<Step, Place> = {
   incomeTime: "bank",
   details: "carLot",
   send: "carLot",
-  code: "carLot",
   sent: "carLot",
 };
 

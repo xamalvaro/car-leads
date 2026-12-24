@@ -60,7 +60,7 @@ export async function addMadeUpData(host: string, project: string) {
       callTime: null, tradeIn: null, payment: null, wantedCar: null,
       incomeRange: null, incomeSource: null, incomeTime: null,
       ad: { source: null, campaign: null, content: null },
-      mobileConfirmed: false, duplicateMobile: false,
+      duplicateMobile: false,
     });
     batch.create(database.doc(`consentRecords/${lead.id}`), {
       dealerId, dealerName: names[dealerId], wording: `Made-up consent for ${names[dealerId]}`,

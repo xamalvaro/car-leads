@@ -11,9 +11,6 @@ env:
   - variable: SENDER_HEADER
     value: x-fah-client-ip
     availability: [RUNTIME]
-  - variable: PHONE_CODES
-    value: "off"
-    availability: [RUNTIME]
   - variable: INCOME_QUESTION
     value: "off"
     availability: [RUNTIME]

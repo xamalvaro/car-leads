@@ -23,7 +23,7 @@ import { Skyline } from "./Skyline";
 
 type Point = readonly [x: number, y: number];
 type Camera = { at: Point; zoom: number };
-type Stop = Exclude<RequestStep, "send"> | "code";
+type Stop = Exclude<RequestStep, "send">;
 
 // Where things sit on each car, in the 300 by 110 box it is drawn in
 const CASH: Record<CarUse, number> = {
@@ -120,8 +120,6 @@ export function CarScene({
         return { key: "clock", drawing: <StreetClock time={details.callTime} /> };
       case "contactMethod":
         return phone(details.contactMethod);
-      case "code":
-        return phone("text");
       case "payment":
         return {
           key: "payment",

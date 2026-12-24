@@ -8,6 +8,6 @@ export default defineConfig({
     globalSetup: "tests/database/startDatabase.ts",
     // When many change one thing at the same moment, Firestore waits between its tries.
     testTimeout: 30_000,
-    env: { ...localDatabaseSettings(PORTS.databaseTests), PHONE_CODES: "log" },
+    env: localDatabaseSettings(PORTS.databaseTests),
   },
 });

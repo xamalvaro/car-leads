@@ -44,6 +44,7 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 - Claude's choices, easy to change: the wording, the five ranges, the place of the question, and "Taxes and government fees are extra" on the first page
 - Taken out by Alvaro after trying it: the time of day for a visit. A visit asks only for a day, and the dealership confirms the time
 - Also asked by Alvaro: "dealership" instead of "concesionario" in Spanish, the consent wording included, and "Financiar con el dealership" and "En cash" as ways to pay. No page says "only one dealership" any more; the third promise on the first page is now "You choose how they contact you". Each request still goes to one dealer
+- Taken out by Alvaro: the texted code that confirmed a mobile number, with its screen, its settings and all Twilio code. It can be brought back from the history. Numbers are saved unconfirmed, so more wrong or made-up ones will reach dealers. The daily limit per number and the hourly limit per internet address still hold
 - Not changed: the English consent wording, and the confirmation, which still only says that the request was received
 - Notes for ticket 5: the lead list does not show the price range yet
 - Merge danger: easy to undo. The site must not open to the public with this promise before the GM and a lawyer have agreed (SPEC, "Before real shoppers see it")

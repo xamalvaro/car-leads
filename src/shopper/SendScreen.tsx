@@ -25,7 +25,6 @@ export function SendScreen({
   },
   language,
   words: allWords,
-  onCodeSent,
   onSent,
   onSolve,
   onBack,
@@ -35,7 +34,6 @@ export function SendScreen({
   found: FoundDealers;
   language: Language;
   words: Words;
-  onCodeSent: () => void;
   onSent: () => void;
   /** Opens the step where a problem can be solved. */
   onSolve: (step: RequestStep) => void;
@@ -66,18 +64,12 @@ export function SendScreen({
     setFailed(false);
     startSending(async () => {
       try {
-        const result = await sendRequest(language, typed, null);
+        const result = await sendRequest(language, typed);
         if (result.status === "problems") {
           flushSync(() => changeDealerRequest({ problems: result.problems }));
           const step = stepToSolve(result.problems);
           if (step !== "send") onSolve(step);
           else if (result.problems.includes("consent")) box.current?.focus();
-        } else if (result.status === "codeSent") {
-          changeDealerRequest({
-            problems: [],
-            waiting: { request: typed, mobile: result.mobile },
-          });
-          onCodeSent();
         } else {
           finishDealerRequest({ request: details.request ?? "call" });
           onSent();

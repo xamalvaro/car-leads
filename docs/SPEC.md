@@ -19,7 +19,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 - Alvaro's business, alvaroscustomsoftware.com, appears as a footer link, not as the site's brand (Alvaro, 2026-12-23).
 - Working name: **Lot Ready**. It may change, so it lives in one place in the code (Alvaro, 2026-12-23). Name and web address availability not checked.
 - The "about us" text and contact email are in [about-us.md](about-us.md) (Alvaro, 2026-12-23).
-- Mobile numbers are confirmed with a texted code, sent by Twilio Verify, about $0.06 per confirmed number (Alvaro, 2026-12-23). No Twilio account is set up yet.
+- Mobile numbers are not confirmed: no texted code (Alvaro, 2026-12-23). This replaces the earlier choice of Twilio Verify, which may refuse lead services. A wrong number is caught by the dealer, with "Bad lead".
 
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
@@ -40,7 +40,7 @@ No ad money is spent without Alvaro's separate OK.
 3. **ZIP code**, before anything else is asked. Outside the area there is no contact form.
 4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): how soon they need a car, the price range they have in mind, a call or a visit, best time to call or the visit's day, preferred contact method, trade-in, down payment, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
    - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven. The time of day is not asked: Alvaro found it redundant (2026-12-23). It is a request, not a booking: the page says the dealership will confirm the time.
-   - **Mobile number**: confirmed with a texted code before the request is sent. If the code doesn't arrive, the shopper can resend it, fix the number or switch to email. Someone who gives only an email skips this.
+   - **Mobile number**: checked only for its form, ten digits. Someone who asks for a visit and chooses email gives no number.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
    - **Trade-in**: yes and paid off, yes and still owing, or no. We never set or suggest its price.
    - **How soon** and **down payment**: optional, so the dealership can get ready. We never judge or add up the numbers.
@@ -71,7 +71,7 @@ Usable leads at $60 or less each, at least half reached, at least one in five co
 - A shorter form. Suggested in the advertising plan, not decided.
 
 ## Not in version one
-Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers (other than the confirmation code), AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
+Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers, AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
 
 ## Module shape
 - **matching**: ZIP and language in, dealer out.
@@ -96,7 +96,6 @@ Proposed tools: TypeScript, Next.js, Firestore on Firebase (Alvaro, 2026-12-23),
 - [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration
 - [ ] The "a dealership near you gets your details" and "may pay us" lines are true and checked by the lawyer
 - [ ] The GM and a lawyer agree to the income questions, or they stay switched off
-- [ ] Twilio account set up by Alvaro with a spending alert, and texted codes switched on and tested
 - [ ] Privacy policy published
 - [ ] Final brand name and web address chosen and checked as available (Lot Ready is only the working name)
 - [ ] A lawyer has confirmed the consent line may leave out the dealer's name and "sold to"

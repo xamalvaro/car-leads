@@ -44,7 +44,6 @@ const STEP_OF_PROBLEM: Partial<Record<Problem, RequestStep>> = {
   contactMethod: "contactMethod",
   name: "details",
   mobile: "details",
-  cannotText: "details",
   email: "details",
   wantedCar: "details",
 };

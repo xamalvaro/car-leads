@@ -4,7 +4,7 @@ import { visitDays } from "@/leads/californiaDay";
 import { CONTACT_EMAIL, MAKER } from "@/words/names";
 import { wordsFor } from "@/words/words";
 import { expect, test } from "./checks";
-import { INCOME_SERVER_LOG, INCOME_SITE, textedCode } from "./serverLog";
+import { INCOME_SITE } from "./serverLog";
 import { savedLeads } from "../madeUpPeople";
 import { openRequest, tapThrough, twoDealers } from "./requests";
 import { button, expectGoodScreen, heading } from "./shopperPages";
@@ -18,7 +18,7 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 for (const language of LANGUAGES) {
   const words = wordsFor(language);
-  const { contact, code, sent } = words;
+  const { contact, sent } = words;
 
   test(`a shopper asks a dealer for a call in ${language}`, async ({ page }) => {
     const { zipCode, names, ids } = await twoDealers();
@@ -74,28 +74,6 @@ for (const language of LANGUAGES) {
     await expect(box).toBeFocused();
     await box.check();
     await button(page, contact.send).click();
-
-    await expect(heading(page)).toHaveText(code.title);
-    await expectGoodScreen(page);
-    const field = page.getByLabel(code.label, { exact: true });
-    await field.fill("12");
-    await page.keyboard.press("Enter");
-    await expect(page.getByText(code.wrong)).toBeVisible();
-    await expect(field).toBeFocused();
-    await expectGoodScreen(page);
-    expect(await savedLeads(ids[0])).toEqual([]);
-
-    const first = await textedCode(mobile);
-    await button(page, code.again).click();
-    await expect(page.getByText(code.sentAgain)).toBeVisible();
-    const second = await textedCode(mobile);
-    if (first !== second) {
-      await field.fill(first);
-      await button(page, code.confirm).click();
-      await expect(page.getByText(code.wrong)).toBeVisible();
-    }
-    await field.fill(second);
-    await button(page, code.confirm).click();
 
     await expect(heading(page)).toHaveText(sent.title);
     await expect(page.getByText(sent.call)).toBeVisible();
@@ -213,9 +191,6 @@ for (const language of LANGUAGES) {
     await button(page, words.questions.next).click();
     await page.getByRole("checkbox").check();
     await button(page, contact.send).click();
-    await expect(heading(page)).toHaveText(code.title);
-    await page.getByLabel(code.label, { exact: true }).fill(await textedCode(mobile, INCOME_SERVER_LOG));
-    await button(page, code.confirm).click();
     await expect(heading(page)).toHaveText(sent.title);
     expect(await savedLeads(ids[0])).toMatchObject([
       { incomeRange: null, incomeSource: null, incomeTime: null },
@@ -257,7 +232,7 @@ test.describe(() => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
   test("the car drives away once the request is sent", async ({ page }) => {
-    const { contact, code, sent } = wordsFor("en");
+    const { contact, sent } = wordsFor("en");
     const { zipCode } = await twoDealers();
     await openRequest(page, "en", zipCode);
     await tapThrough(page, wordsFor("en"), [
@@ -276,9 +251,6 @@ test.describe(() => {
     await button(page, wordsFor("en").questions.next).click();
     await page.getByRole("checkbox").check();
     await button(page, contact.send).click();
-    await expect(heading(page)).toHaveText(code.title);
-    await page.getByLabel(code.label, { exact: true }).fill(await textedCode(mobile));
-    await button(page, code.confirm).click();
     await expect(heading(page)).toHaveText(sent.title);
     // The body of the family car
     const car = page.locator('main svg path[d^="M10 84V50"]');

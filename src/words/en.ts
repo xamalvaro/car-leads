@@ -177,7 +177,6 @@ export const en = {
     contactMethods: { call: "Call", text: "Text", email: "Email" },
     name: "Your name",
     mobile: "Mobile phone",
-    mobileHelp: "We text you a code to check the number. Your phone company may charge for the text.",
     email: "Email",
     wantedCar: "Any car in mind? (optional)",
     tradeIns: {
@@ -218,7 +217,6 @@ export const en = {
       contactMethod: "Choose how they should contact you.",
       name: "Enter your name, up to 100 letters.",
       mobile: "Enter a 10-digit mobile number.",
-      cannotText: "We couldn’t text that number. Check it, or ask for a visit and choose email.",
       email: "Enter an email address, like name@example.com.",
       wantedCar: "Use up to 200 letters.",
       consent: "Tick the box so they can contact you.",
@@ -227,17 +225,6 @@ export const en = {
       tooMany: "That’s a lot of requests in a short time. Please try again tomorrow.",
     },
     failed: "That didn’t work. Check your connection and try again.",
-  },
-  code: {
-    title: "Check your texts",
-    help: "We sent a 6-digit code to {mobile}. Your request goes out once you enter it.",
-    noText: "No text? Get a new code, or go back to change the number or choose email.",
-    label: "Code",
-    confirm: "Confirm and send",
-    again: "Text me a new code",
-    sentAgain: "We sent a new code.",
-    wrong: "That code is wrong or too old. Try again, or get a new one.",
-    changed: "Your request needs another look. Go back to see what to fix.",
   },
   sent: {
     title: "We got your request",

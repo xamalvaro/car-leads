@@ -9,7 +9,6 @@ const NOTHING_YET: RequestProgress = {
   dealersFound: false,
   steps: requestSteps({ request: null, incomeSource: null }, false),
   furthest: "request",
-  codeSent: false,
   sent: false,
 };
 
@@ -23,14 +22,12 @@ describe("steps", () => {
     expect(stepToShow("nonsense", found)).toBe("carUse");
   });
 
-  it("asks for the ZIP code, then about the request, then the code", () => {
+  it("asks for the ZIP code, then about the request", () => {
     expect(stepToShow("sent", withCar)).toBe("zipCode");
     expect(stepToShow("timing", found)).toBe("timing");
     expect(stepToShow("sent", found)).toBe("request");
     expect(stepToShow("payment", { ...found, furthest: "details" })).toBe("payment");
     expect(stepToShow("sent", { ...found, furthest: "send" })).toBe("send");
-    expect(stepToShow("sent", { ...found, codeSent: true })).toBe("code");
-    expect(stepToShow("details", { ...found, codeSent: true })).toBe("details");
   });
 
   it("does not go back to the form once the request is sent", () => {

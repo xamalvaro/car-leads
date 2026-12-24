@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { CarUse } from "@/cars/carUse";
 import type { FoundDealers } from "@/leads/actions";
-import type { Details, Problem, TypedRequest } from "@/leads/newLead";
+import type { Details, Problem } from "@/leads/newLead";
 import type { Language } from "@/language/language";
 
 /** The shopper's request to a dealer, while they are working on it. */
@@ -14,8 +14,6 @@ export type DealerRequest = {
   details: Details;
   /** What the shopper still has to correct. */
   problems: Problem[];
-  /** Filled in and ready, waiting for the code we texted. */
-  waiting: { request: TypedRequest; mobile: string } | null;
   sent: { request: "call" | "visit" } | null;
 };
 
@@ -42,7 +40,6 @@ const NOTHING: DealerRequest = {
     incomeTime: null,
   },
   problems: [],
-  waiting: null,
   sent: null,
 };
 
