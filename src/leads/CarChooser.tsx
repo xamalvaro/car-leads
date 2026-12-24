@@ -54,11 +54,10 @@ export function CarChooser({ suggestions, words, onChoose, onClose }: Props) {
               <button onClick={() => onChoose(suggestion)}>
                 <strong>{carName(car)}</strong>
                 <span>
-                  {formatDollars(car.price)}, {fill(carPicks.miles, { miles: formatMiles(car.miles) })}
+                  {bodyTypes[car.bodyType]}, {fill(carPicks.miles, { miles: formatMiles(car.miles) })},{" "}
+                  {formatDollars(car.price)}
                 </span>
-                <span className={styles.quiet}>
-                  {[bodyTypes[car.bodyType], price && carPicks.price[price]].filter(Boolean).join(", ")}
-                </span>
+                {price && <span className={styles.quiet}>{carPicks.price[price]}</span>}
               </button>
             </li>
           );

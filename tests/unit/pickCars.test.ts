@@ -61,6 +61,12 @@ describe("pickCars", () => {
     expect(counts).toEqual({ inStock: 3, inRange: 2, fitting: 1 });
   });
 
+  it("lists cars outside the range by how close their price is", () => {
+    const stock = [car({ price: 39000 }), car({ price: 20500 }), car({ price: 13000 })];
+    const { others } = pickCars(stock, wish({ priceRange: "from15000" }));
+    expect(others.map(({ car: { price } }) => price)).toEqual([20500, 13000, 39000]);
+  });
+
   it("picks nothing from an empty stock", () => {
     expect(pickCars([], wish())).toEqual({
       picks: [], others: [], counts: { inStock: 0, inRange: 0, fitting: 0 },

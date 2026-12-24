@@ -91,10 +91,15 @@ function priceLimits(range: (typeof PRICE_RANGES)[number]) {
   return { from: start(range), below: start(PRICE_RANGES[PRICE_RANGES.indexOf(range) + 1]) };
 }
 
-function comparePrice(price: number, range: Wish["priceRange"]): Suggestion["price"] {
-  if (!range) return null;
+function comparePrice(
+  price: number,
+  range: Wish["priceRange"],
+): { price: Suggestion["price"]; dollarsOutside: number } {
+  if (!range) return { price: null, dollarsOutside: 0 };
   const { from, below } = priceLimits(range);
-  return price < from ? "below" : price >= below ? "above" : "within";
+  if (price < from) return { price: "below", dollarsOutside: from - price };
+  if (price >= below) return { price: "above", dollarsOutside: price - below + 1 };
+  return { price: "within", dollarsOutside: 0 };
 }
 
 /**
@@ -110,11 +115,12 @@ export function pickCars(stock: Car[], { carUse, priceRange, wantedCar }: Wish):
     .map((car) => {
       const fit = FIT[carUse][car.bodyType] ?? 0;
       const asked = askedFor(car, phrases);
-      const price = comparePrice(car.price, priceRange);
-      const inRange = price === null || price === "within";
+      const { price, dollarsOutside } = comparePrice(car.price, priceRange);
+      const inRange = dollarsOutside === 0;
       return {
         suggestion: { car, asked, suitsUse: fit >= GOOD_FIT, price },
         inRange,
+        dollarsOutside,
         fits: inRange && (fit > 0 || asked !== null),
         points:
           fit * POINTS.fit +
@@ -126,7 +132,8 @@ export function pickCars(stock: Car[], { carUse, priceRange, wantedCar }: Wish):
     .sort(
       (a, b) =>
         Number(b.fits) - Number(a.fits) ||
-        Number(b.inRange) - Number(a.inRange) ||
+        // For a salesperson looking further: the closest to the range first.
+        a.dollarsOutside - b.dollarsOutside ||
         b.points - a.points ||
         a.suggestion.car.price - b.suggestion.car.price ||
         (a.suggestion.car.id < b.suggestion.car.id ? -1 : 1),
