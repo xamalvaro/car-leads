@@ -198,7 +198,7 @@ export const es: Words = {
       none: "No tengo",
     },
     payments: {
-      cash: "De contado",
+      cash: "En cash",
       dealerFinancing: "Financiar con el dealership",
       ownBank: "Con mi propio banco",
       notSure: "Todavía no sé",
