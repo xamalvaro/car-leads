@@ -3,7 +3,7 @@
 Status: approved by Alvaro 2026-12-22. Shopper flow updated the same day after two simulated shopper reviews. Look: [design-system.md](design-system.md). Words follow [GLOSSARY.md](../GLOSSARY.md). Legal limits: [legal-ground-rules.md](legal-ground-rules.md).
 
 ## Goal
-Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit and buy at a cost a dealer would pay for.
+Prove, with one pilot dealer in Riverside, that our leads get reached, visit and buy at a cost a dealer would pay for.
 
 ## Decided by Alvaro
 - Own lead site plus a small lead tracker, serving many dealers.
@@ -27,7 +27,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 | Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. The shopper sees "a dealership near you", and names only in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent record keeps the name of the dealer who got the request. |
 | How does the dealer get a lead? | Email with a link that opens that lead. Text alerts once the sender registration is done. | Works on day one, no new habit to learn. |
 | How do dealers sign in? | A link sent to their email, no password. | Less friction, no passwords to protect. |
-| Which area first? | ZIP codes near Moreno Valley. Others see a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
+| Which area first? | Riverside, with Moreno Valley covered too (Alvaro, 2026-12-23). The ZIP codes are set for each dealer on the admin page. Others see a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
 | First ad test? | Cap of $1,500, split evenly between English and Spanish. | About 25 usable leads in the model. Enough to test contact and visits, too few to prove sales or name a winning language. |
 | Pilot price? | Free for the pilot. | No results to sell yet. |
 
@@ -44,7 +44,7 @@ No ad money is spent without Alvaro's separate OK.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
    - **Trade-in**: yes and paid off, yes and still owing, or no. We never set or suggest its price.
    - **How soon** and **down payment**: optional, so the dealership can get ready. We never judge or add up the numbers.
-   - **Price range**: optional, one tap, in five ranges. A hint for the dealership when it picks the cars. It never changes the dealer match, and is not the old budget steps.
+   - **Price range**: optional, one tap, in four ranges, from "Less than $15,000" to "$30,000 or more". The page says that fewer than 3 cars may fit. A hint for the dealership when it picks the cars. It never changes the dealer match, and is not the old budget steps.
    - **Way to pay**: cash, a dealership loan, their own bank, or not sure. It is what they plan, not an application.
    - **Income range**: monthly income before tax, in tappable ranges, with "I'd rather not say". It never changes the dealer match or whether the shopper can send the request. While switched off it is neither shown nor saved.
    - **Income source**: a job, their own business or somewhere else, then for how long. Same switch and same rules as the range. "Somewhere else" on purpose does not ask about benefits or support payments.
@@ -90,7 +90,7 @@ Proposed tools: TypeScript, Next.js, Firestore on Firebase (Alvaro, 2026-12-23),
 - Spam protection on the form, and duplicate phone numbers flagged.
 
 ## Before real shoppers see it
-- [ ] The Moreno Valley GM agrees to the pilot
+- [ ] The Riverside GM agrees to the pilot
 - [ ] The GM agrees to the offer on the first page: up to 3 cars that fit, with the price in writing, before a visit, in the shopper's language. Also agreed: how fast, and what to tell the shopper when nothing fits
 - [ ] A California lawyer checks the offer's wording in both languages, including "Taxes and government fees are extra"
 - [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration

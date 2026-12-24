@@ -21,7 +21,7 @@ npm run db
 
 It is Firebase's own local version of its database, Firestore, and lives only on your computer. The first start downloads it. Every start begins again with the same made-up dealers, people and leads.
 
-Dealers take shoppers in ZIP codes 92551, 92553, 92555 and 92557.
+Dealers take shoppers in Riverside and Moreno Valley, such as ZIP codes 92504 and 92553.
 
 To sign in, open http://localhost:3000/en/dealer/sign-in, enter one of these emails, and open the link that appears in the window where `npm run dev` runs. No email is sent.
 

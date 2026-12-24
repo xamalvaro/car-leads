@@ -52,7 +52,7 @@ for (const language of LANGUAGES) {
       await page.keyboard.press("Enter");
       for (const [step, answer] of [
         ["timing", contact.timings.justLooking],
-        ["priceRange", contact.priceRanges.under10000],
+        ["priceRange", contact.priceRanges.under15000],
         ["request", contact.requests.call],
         ["callTime", contact.skip],
         ["contactMethod", contact.contactMethods.call],

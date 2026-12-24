@@ -4,7 +4,7 @@ Alvaro agreed to the main points of sections 1 to 3 on 22 December 2026. The fin
 
 ## California first (added 22 December 2026)
 
-Launch area: Southern California, possibly starting with a dealership in Moreno Valley.
+Launch area: Southern California, possibly starting with a dealership in Riverside.
 
 **Who can be paid for sending customers**
 

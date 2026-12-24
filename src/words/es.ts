@@ -212,7 +212,7 @@ export const es: Words = {
   contact: {
     title: "¿Enviamos tu solicitud?",
     next: {
-      offer: "Te mandan hasta 3 autos a tu medida, con el precio por escrito.",
+      offer: "Te mandan hasta 3 autos a tu medida, con el precio por escrito. Si hay menos a tu medida, te mandan menos.",
       who: "Un dealership cerca de ti recibe tus datos.",
       start: "Empiezan por el medio que elijas.",
       stop: "Puedes pedirles que paren en cualquier momento.",
@@ -224,7 +224,7 @@ export const es: Words = {
       },
       priceRange: {
         title: "¿Qué rango de precio tienes en mente?",
-        help: "Opcional. Les ayuda a elegir autos a tu medida.",
+        help: "Opcional. Les ayuda a elegir autos a tu medida. En algunos rangos puede haber menos de 3.",
       },
       request: {
         title: "¿Prefieres una llamada o una visita?",
@@ -269,8 +269,7 @@ export const es: Words = {
       justLooking: "Sin prisa, solo estoy viendo",
     },
     priceRanges: {
-      under10000: "Menos de $10,000",
-      from10000: "$10,000 a $14,999",
+      under15000: "Menos de $15,000",
       from15000: "$15,000 a $19,999",
       from20000: "$20,000 a $29,999",
       from30000: "$30,000 o más",
