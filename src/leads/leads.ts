@@ -44,7 +44,6 @@ export async function createLead(
   { dealerId, ad, ...answers }: NewLead,
   language: Language,
   { wording, formVersion }: Consent,
-  mobileConfirmed: boolean,
 ): Promise<boolean> {
   if (!wording || !formVersion) throw new Error("A lead needs a complete consent record");
   // Not the name of one document, so it cannot be a dealer.
@@ -71,7 +70,6 @@ export async function createLead(
       },
       language,
       status: "new",
-      mobileConfirmed,
       duplicateMobile: sameMobile ? !sameMobile.empty : false,
       createdAt: now,
     });

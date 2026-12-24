@@ -37,6 +37,10 @@ describe("words", () => {
     expect(gaps(es)).toEqual(gaps(en));
   });
 
+  it("says dealership, not concesionario, in Spanish", () => {
+    expect(phrases(es).filter(([, phrase]) => /concesionari/i.test(phrase))).toEqual([]);
+  });
+
   it("calls insurance seguranza in Spanish", () => {
     const wrong = phrases(es)
       .map(([, phrase]) => phrase.replace("Seguro Social", ""))

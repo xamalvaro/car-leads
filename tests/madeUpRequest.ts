@@ -15,9 +15,9 @@ export function typedRequest({ details, ...changes }: Changes = {}): TypedReques
     ...changes,
     details: {
       timing: null,
+      priceRange: null,
       request: "call",
       visitDay: null,
-      visitTime: null,
       callTime: null,
       contactMethod: "call",
       name: "Test Shopper",

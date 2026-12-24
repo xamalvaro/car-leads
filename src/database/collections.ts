@@ -27,8 +27,6 @@ export type PersonDocument =
 export type LeadDocument = Omit<NewLead, "dealerId" | "ad"> & {
   status: "new" | "reached" | "came_in" | "sold";
   language: Language;
-  /** The shopper typed the code we texted to it. */
-  mobileConfirmed: boolean;
   /** This dealer already had a lead with the same mobile number. */
   duplicateMobile: boolean;
   /** Where the shopper came from, as written in the ad's link. */

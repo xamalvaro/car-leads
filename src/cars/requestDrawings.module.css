@@ -42,6 +42,11 @@
   fill: var(--color-action);
 }
 
+.priceTag {
+  fill: var(--color-curb);
+  stroke: var(--color-text);
+}
+
 .post {
   fill: none;
   stroke: var(--color-choice-border);

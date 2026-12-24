@@ -9,7 +9,6 @@ const NOTHING_YET: RequestProgress = {
   dealersFound: false,
   steps: requestSteps({ request: null, incomeSource: null }, false),
   furthest: "request",
-  codeSent: false,
   sent: false,
 };
 
@@ -23,14 +22,12 @@ describe("steps", () => {
     expect(stepToShow("nonsense", found)).toBe("carUse");
   });
 
-  it("asks for the ZIP code, then about the request, then the code", () => {
+  it("asks for the ZIP code, then about the request", () => {
     expect(stepToShow("sent", withCar)).toBe("zipCode");
     expect(stepToShow("timing", found)).toBe("timing");
     expect(stepToShow("sent", found)).toBe("request");
     expect(stepToShow("payment", { ...found, furthest: "details" })).toBe("payment");
     expect(stepToShow("sent", { ...found, furthest: "send" })).toBe("send");
-    expect(stepToShow("sent", { ...found, codeSent: true })).toBe("code");
-    expect(stepToShow("details", { ...found, codeSent: true })).toBe("details");
   });
 
   it("does not go back to the form once the request is sent", () => {
@@ -47,7 +44,7 @@ describe("the steps of a request", () => {
   it("asks for a day only for a visit, and about income only while that is on", () => {
     const call = requestSteps({ request: "call", incomeSource: "job" }, false);
     expect(call).toEqual([
-      "timing", "request", "callTime", "contactMethod", "tradeIn", "downPayment", "payment",
+      "timing", "priceRange", "request", "callTime", "contactMethod", "tradeIn", "downPayment", "payment",
       "details", "send",
     ]);
     const visit = requestSteps({ request: "visit", incomeSource: null }, true);
@@ -63,7 +60,7 @@ describe("the steps of a request", () => {
     expect(furthestRequestStep({ ...details, request: "call" })).toBe("contactMethod");
     expect(furthestRequestStep({ ...details, request: "visit" })).toBe("visitDay");
     const visit = { ...details, request: "visit", visitDay: visitDays()[0] } as const;
-    expect(furthestRequestStep(visit)).toBe("visitTime");
+    expect(furthestRequestStep(visit)).toBe("contactMethod");
     const ready = { ...details, request: "call", contactMethod: "call" } as const;
     expect(furthestRequestStep(ready)).toBe("details");
     expect(furthestRequestStep({ ...ready, name: "Test Shopper" })).toBe("send");

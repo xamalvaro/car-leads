@@ -32,12 +32,12 @@ for (const language of LANGUAGES) {
     await expect(page).toHaveURL(`/${language}?utm_source=ad&step=timing`);
     await expect(page.locator("[aria-pressed=true]"), "nothing is prefilled").toHaveCount(0);
     await button(page, contact.timings.thisMonth).click();
-    await expect(heading(page)).toHaveText(contact.steps.request.title);
+    await expect(heading(page)).toHaveText(contact.steps.priceRange.title);
 
     await page.goBack();
     await expect(button(page, contact.timings.thisMonth)).toHaveAttribute("aria-pressed", "true");
     await button(page, questions.next).click();
-    await expect(heading(page)).toHaveText(contact.steps.request.title);
+    await expect(heading(page)).toHaveText(contact.steps.priceRange.title);
   });
 
   test.describe(() => {
@@ -52,6 +52,7 @@ for (const language of LANGUAGES) {
       await page.keyboard.press("Enter");
       for (const [step, answer] of [
         ["timing", contact.timings.justLooking],
+        ["priceRange", contact.priceRanges.under15000],
         ["request", contact.requests.call],
         ["callTime", contact.skip],
         ["contactMethod", contact.contactMethods.call],
@@ -76,7 +77,7 @@ test("a hurried shopper only answers what they saw", async ({ page }) => {
   const box = (await answer.boundingBox())!;
   const spot = [box.x + box.width / 2, box.y + box.height / 2] as const;
   await page.mouse.click(...spot);
-  await expect(heading(page)).toHaveText(contact.steps.request.title);
+  await expect(heading(page)).toHaveText(contact.steps.priceRange.title);
   await page.mouse.click(...spot);
   await expect(page.locator("[aria-pressed=true]")).toHaveCount(0);
 

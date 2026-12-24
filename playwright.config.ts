@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { localDatabaseSettings, PORTS } from "./database/addresses.mts";
-import { INCOME_PORT, INCOME_SERVER_LOG, INCOME_SITE, SERVER_LOG } from "./tests/browser/serverLog";
+import { INCOME_PORT, INCOME_SITE, SERVER_LOG } from "./tests/browser/serverLog";
 
 const PORT = 3100;
 const databaseSettings = localDatabaseSettings(PORTS.browserTests);
@@ -41,17 +41,15 @@ export default defineConfig({
         ...databaseSettings,
         SITE_ADDRESS: `http://localhost:${PORT}`,
         SIGN_IN_LINKS: "log",
-        PHONE_CODES: "log",
       },
     },
     {
       // The same site with the income question switched on.
-      command: `npm run start -- --port ${INCOME_PORT} > "${INCOME_SERVER_LOG}"`,
+      command: `npm run start -- --port ${INCOME_PORT}`,
       url: `${INCOME_SITE}/en`,
       reuseExistingServer: false,
       env: {
         ...databaseSettings,
-        PHONE_CODES: "log",
         INCOME_QUESTION: "on",
       },
     },

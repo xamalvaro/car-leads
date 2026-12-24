@@ -13,14 +13,12 @@ import { TextField } from "./TextField";
 export function DetailsScreen({
   request: { details, problems },
   steps,
-  textsCode,
   words,
   onNext,
   onBack,
 }: {
   request: DealerRequest;
   steps: readonly RequestStep[];
-  textsCode: boolean;
   words: Words;
   onNext: () => void;
   onBack: () => void;
@@ -37,7 +35,7 @@ export function DetailsScreen({
   function change(changed: Partial<Details>) {
     changeDealerRequest({
       details: { ...details, ...changed },
-      problems: problems.filter((name) => !(name in changed) && name !== "cannotText"),
+      problems: problems.filter((name) => !(name in changed)),
     });
   }
 
@@ -71,8 +69,7 @@ export function DetailsScreen({
         <TextField
           id="mobile"
           label={contact.mobile}
-          hint={textsCode ? contact.mobileHelp : undefined}
-          problem={problemWith("mobile", "cannotText")}
+          problem={problemWith("mobile")}
           type="tel"
           autoComplete="tel"
           value={details.mobile}

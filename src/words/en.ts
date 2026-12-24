@@ -75,12 +75,13 @@ export const en = {
   },
   nightView: "Night view",
   landing: {
-    headline: "We connect you with one dealership near you",
-    intro: "Tell us what you need in a few taps. They contact you the way you choose.",
+    headline: "Get up to 3 cars that fit, with the price in writing",
+    intro:
+      "Tell us what you need. A dealership near you sends your options before you drive over. Taxes and government fees are extra.",
     promises: {
       noSocialSecurity: "No Social Security number",
       noCreditCheck: "No credit check",
-      oneDealership: "Only one dealership gets your details",
+      youChoose: "You choose how they contact you",
     },
     carUseQuestion: "What is the car mostly for?",
   },
@@ -94,6 +95,7 @@ export const en = {
   onTheCar: {
     signs: { coffee: "COFFEE", mail: "MAIL", gas: "GAS" },
     noRush: "No rush",
+    myPrice: "MY PRICE",
     myTradeIn: "MY TRADE-IN",
     tradeIns: { paidOff: "Paid off", stillPaying: "Still paying" },
     myIncome: "MY INCOME",
@@ -114,22 +116,26 @@ export const en = {
   contact: {
     title: "Ready to send your request?",
     next: {
-      only: "Only one dealership near you gets your details.",
+      offer: "They send you up to 3 cars that fit, with the price in writing. If fewer fit, you get fewer.",
+      who: "A dealership near you gets your details.",
       start: "They start with the way you choose.",
       stop: "You can ask them to stop at any time.",
     },
     steps: {
       timing: { title: "How soon do you need a car?", help: "Optional. It helps them get ready for you." },
+      priceRange: {
+        title: "What price range do you have in mind?",
+        help: "Optional. It helps them pick cars that fit. In some ranges, fewer than 3 may fit.",
+      },
       request: {
         title: "Would you like a call or a visit?",
-        help: "We send your request to one dealership near you.",
+        help: "We send your request to a dealership near you.",
       },
       callTime: { title: "What’s the best time to call?", help: "Optional. It helps them catch you." },
       visitDay: {
         title: "Which day would you like to visit?",
-        help: "This is a request, not a booking. The dealership will confirm it with you.",
+        help: "This is a request, not a booking. The dealership will confirm the time with you.",
       },
-      visitTime: { title: "What time of day?", help: "The dealership will confirm the exact time." },
       contactMethod: {
         title: "How should they contact you first?",
         help: "You can ask them to stop at any time.",
@@ -149,13 +155,19 @@ export const en = {
         help: "Optional. It doesn’t change your request.",
       },
       incomeTime: { title: "How long have you had that income?", help: "Optional. A rough guess is fine." },
-      details: { title: "Who should they ask for?", help: "Only one dealership near you gets this." },
+      details: { title: "Who should they ask for?", help: "A dealership near you uses this to contact you." },
     },
     skip: "Skip",
     timings: {
       thisWeek: "This week",
       thisMonth: "This month",
       justLooking: "No rush, just looking",
+    },
+    priceRanges: {
+      under15000: "Less than $15,000",
+      from15000: "$15,000 to $19,999",
+      from20000: "$20,000 to $29,999",
+      from30000: "$30,000 or more",
     },
     noDownPayment: "Nothing yet",
     orMore: "{amount} or more",
@@ -164,7 +176,6 @@ export const en = {
     contactMethods: { call: "Call", text: "Text", email: "Email" },
     name: "Your name",
     mobile: "Mobile phone",
-    mobileHelp: "We text you a code to check the number. Your phone company may charge for the text.",
     email: "Email",
     wantedCar: "Any car in mind? (optional)",
     tradeIns: {
@@ -202,11 +213,9 @@ export const en = {
     problems: {
       request: "Choose a call or a visit.",
       visitDay: "Choose one of these days.",
-      visitTime: "Choose a time of day.",
       contactMethod: "Choose how they should contact you.",
       name: "Enter your name, up to 100 letters.",
       mobile: "Enter a 10-digit mobile number.",
-      cannotText: "We couldn’t text that number. Check it, or ask for a visit and choose email.",
       email: "Enter an email address, like name@example.com.",
       wantedCar: "Use up to 200 letters.",
       consent: "Tick the box so they can contact you.",
@@ -215,17 +224,6 @@ export const en = {
       tooMany: "That’s a lot of requests in a short time. Please try again tomorrow.",
     },
     failed: "That didn’t work. Check your connection and try again.",
-  },
-  code: {
-    title: "Check your texts",
-    help: "We sent a 6-digit code to {mobile}. Your request goes out once you enter it.",
-    noText: "No text? Get a new code, or go back to change the number or choose email.",
-    label: "Code",
-    confirm: "Confirm and send",
-    again: "Text me a new code",
-    sentAgain: "We sent a new code.",
-    wrong: "That code is wrong or too old. Try again, or get a new one.",
-    changed: "Your request needs another look. Go back to see what to fix.",
   },
   sent: {
     title: "We got your request",
@@ -239,7 +237,7 @@ export const en = {
     why: "Car shopping usually starts with someone else deciding what happens next. We think it should start with you.",
     plan: "Tell us what you need a car for, how soon, and how you want to be contacted. It only takes a few taps, and you can skip what you’d rather not answer.",
     dealer:
-      "We send your request to one local dealership, and only if you agree. We never ask for your Social Security number.",
+      "We send your request to a local dealership, and only if you agree. We never ask for your Social Security number.",
     moneyTitle: "How we make money:",
     money:
       "We’re not a dealership or a lender. Dealerships may pay us to be on this site. You never do.",
@@ -248,7 +246,7 @@ export const en = {
   },
   dealerships: {
     title: "Dealerships we work with",
-    help: "If you ask for a call or a visit, your request goes to one of these, and only if you agree.",
+    help: "If you ask for a call or a visit, your request goes to a dealership on this list, and only if you agree.",
     money: "Dealerships may pay us to be on this site and to get requests like yours. You never pay us.",
     none: "There are no dealerships on the list right now.",
   },
