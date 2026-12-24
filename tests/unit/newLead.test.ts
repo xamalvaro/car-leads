@@ -74,6 +74,15 @@ describe("checkNewLead", () => {
     expect(check({ incomeRange: null }, {}, true).problems).toEqual([]);
   });
 
+  it("keeps no income for someone who needs no dealership loan", () => {
+    const income = { incomeRange: "from3000", incomeSource: "job", incomeTime: "from2years" } as const;
+    const nothing = { incomeRange: null, incomeSource: null, incomeTime: null };
+    for (const payment of ["cash", "ownBank"] as const) {
+      expect(check({ ...income, payment }, {}, true).lead).toMatchObject(nothing);
+    }
+    expect(check({ ...income, payment: "notSure" }, {}, true).lead).toMatchObject(income);
+  });
+
   it("keeps where income comes from only while the question is on", () => {
     const income = { incomeSource: "job", incomeTime: "from2years" } as const;
     expect(check(income).lead).toMatchObject({ incomeSource: null, incomeTime: null });

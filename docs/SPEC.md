@@ -9,7 +9,9 @@ Prove, with one pilot dealer in Riverside, that our leads get reached, visit and
 - Own lead site plus a small lead tracker, serving many dealers.
 - Shoppers in Southern California, English and Spanish. Each ad opens the site in its own language.
 - No budget questions and no budget plan: "there is no reason for them to figure out their budget before buying the car" (Alvaro, 2026-12-22). This replaces the plan that ticket 2 built. What the car is for stays as the start, and how soon and the down payment stay as questions they can skip (Alvaro, 2026-12-23).
-- The reason to fill out the form: **up to 3 cars that fit, with the price in writing, before a visit** (Alvaro, 2026-12-23). The dealership picks and sends them. Our site never shows a car or a price.
+- The site is centered on **"See if you qualify for a car"** (Alvaro, 2026-12-24). Of two versions, Alvaro picked the one that first gives a free list of what to bring, before asking for a name or number: adr/0007.
+- **Our site never says that someone qualifies, is approved or is prequalified.** Nobody has checked. Only a dealership or lender can say it (Claude's rule, from the legal research; a test guards the words).
+- What the dealership sends: **up to 3 cars that fit, with the price in writing, before a visit** (Alvaro, 2026-12-23). The dealership picks and sends them. Our site never shows a car or a price.
 - Shoppers' pages say "a dealership near you", never "only one dealership", so we don't seem to work with just one (Alvaro, 2026-12-23). Each request still goes to one dealer.
 - Same flat monthly fee for every dealer, limited data, written consent. The consent line says "a dealership near me", without the name (Alvaro, 2026-12-22).
 
@@ -35,10 +37,11 @@ No ad money is spent without Alvaro's separate OK.
 
 ## Shopper flow
 1. **Landing** at `/en` or `/es`. EN/ES switch always visible. `/` uses the browser language.
-   The first page leads with the offer, with the three privacy promises under it.
-2. **Car**: the shopper taps what the car is for, on the landing page.
-3. **ZIP code**, before anything else is asked. Outside the area there is no contact form.
-4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): how soon they need a car, the price range they have in mind, a call or a visit, best time to call or the visit's day, preferred contact method, trade-in, down payment, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
+   "See if you qualify for a car", the free list, one button, what dealerships usually look at, and that we are not a lender.
+2. **Free list**, for everyone, wherever they live: what the car is for, then way to pay, income questions (switched off for now), down payment and trade-in, all optional except the first. Then the list: what to have ready, from their answers. It can be copied. It says what to bring and ask, never how likely a yes is, and that nobody has approved them or checked their credit.
+   - Someone who pays cash or uses their own bank is not asked about income, and none is kept for them. They see "Ask a dealership for cars" instead of "Ask a dealership if I qualify".
+3. **ZIP code**, before any contact details. Outside the area there is no contact form, and the list still stands.
+4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): the price range they have in mind, how soon they need a car, a call or a visit, best time to call or the visit's day, preferred contact method, then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next, that this is not a credit application and gives nobody permission to check their credit, and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
    - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven. The time of day is not asked: Alvaro found it redundant (2026-12-23). It is a request, not a booking: the page says the dealership will confirm the time.
    - **Mobile number**: checked only for its form, ten digits. Someone who asks for a visit and chooses email gives no number.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
@@ -48,7 +51,7 @@ No ad money is spent without Alvaro's separate OK.
    - **Way to pay**: cash, a dealership loan, their own bank, or not sure. It is what they plan, not an application.
    - **Income range**: monthly income before tax, in tappable ranges, with "I'd rather not say". It never changes the dealer match or whether the shopper can send the request. While switched off it is neither shown nor saved.
    - **Income source**: a job, their own business or somewhere else, then for how long. Same switch and same rules as the range. "Somewhere else" on purpose does not ask about benefits or support payments.
-5. **Confirmation**: only says the request was received and that a dealership near them will be in touch. No vehicle or price details.
+5. **Confirmation**: only says the request was received, that a dealership near them will be in touch, and that nothing is approved yet. No vehicle or price details.
 
 Language, every answer and the ad that brought them are saved on the lead. All text, consent included, exists in both languages. A fluent Spanish speaker checks it before launch.
 
@@ -92,6 +95,8 @@ Proposed tools: TypeScript, Next.js, Firestore on Firebase (Alvaro, 2026-12-23),
 ## Before real shoppers see it
 - [ ] The Riverside GM agrees to the pilot
 - [ ] The GM agrees to the offer on the first page: up to 3 cars that fit, with the price in writing, before a visit, in the shopper's language. Also agreed: how fast, and what to tell the shopper when nothing fits
+- [ ] The GM agrees to tell each shopper who asks whether they qualify, and how
+- [ ] A California lawyer checks "See if you qualify" and everything around it in both languages, and says whether sending these requests makes us a loan broker or brings in fair-lending rules (Regulation B covers some who refer people to lenders)
 - [ ] A California lawyer checks the offer's wording in both languages, including "Taxes and government fees are extra"
 - [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration
 - [ ] The "a dealership near you gets your details" and "may pay us" lines are true and checked by the lawyer

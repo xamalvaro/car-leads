@@ -19,7 +19,6 @@ Sunny day and Lights at night (Alvaro, 2026-12-22). The page starts with the dev
 |---|---|---|
 | Sky, top to bottom | #5cc0f2, #a9e0fb, #dff4fd | #0f1440, #2a2a78, #5a44a8 |
 | Text on the sky and the wall | #1d2b45 | #ffffff |
-| Check marks on the sky | #0b7a5c | #ffd338 |
 | Wall, light and dark | #fdf0da, #f3cfa4 | #3a4aa3, #2f3d8d |
 | Ground | #59606b | #171c48 |
 | Hills, far and near, and palms | #8fb98a, #e0b659, #3f7d4f | #2b2f7a, #232766, #0f1238 |
@@ -35,7 +34,7 @@ Rubik. Headings 800, buttons 700, body 400 at 17px. Smallest text 16px, except a
 Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a car.
 
 ## Motion
-- Tapped car flies in: 520ms. Leaving after the request is sent: 1.6s. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
+- Leaving after the request is sent: 1.6s. Camera move: 750ms. Answer appears on the car: 620ms, then the next question.
 - One thing stands beside the car for each question, like something seen at a dealership (Alvaro's picks, 2026-12-22):
   - How soon: this month's calendar. The days they have left turn yellow.
   - Price range: a yellow price tag on a stand, with the range they pick.
@@ -47,17 +46,18 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
   - Name: a parking sign that spells the first name as it is typed.
 - On a computer the camera stops at each of these. On a phone the car drives to a new place (Layout). After the request is sent, the cash is gone and the car drives away.
 - Aim for 60 frames a second (Alvaro, 2026-12-22). What moves is a whole layer, moved with `transform`. Never move something inside a large drawing: a phone then draws all of it again for every frame.
-- With reduced motion on, skip the waiting and the flying car.
+- With reduced motion on, skip the waiting.
 - The scene is hidden from screen readers. Every answer is a real button.
 
 ## Layout
 - Under 900px: a **road trip** (Alvaro's pick from three mockups, 2026-12-22). The scene reaches from the top of the screen, behind the header, to the curb. The question is a white card on the road below it.
-  - The car drives to a new place for each part: home, beach, diner, park, post office, gas station, bank, and the car lot at sunset. `src/cars/RoadTrip.tsx` says which step is where, and `src/cars/places.tsx` draws them.
+  - The car drives to a new place for each part: home, bank, gas station, beach, diner, park, post office, and the car lot at sunset. `src/cars/RoadTrip.tsx` says which step is where, and `src/cars/places.tsx` draws them.
   - The scene is lower where there is a long form to fill in.
-  - Landing page: the headline, a strip of hills, then the four cars along the wall of the lot.
+  - Landing page: a car at home, with the headline and the one button on the card (adr/0007).
 - 900px and up: the parking lot fills the whole window, with no empty margins (Alvaro, 2026-12-22).
-  - Landing page: the headline stands above the lot, with hills and palm trees behind its wall. The four cars park along the curb.
+  - Landing page: a car in its street, with the headline and the one button on the sign (adr/0007).
   - Questions: the street fills the window. The question is a white sign on a post at the right, and the camera centers on the space left of it.
+- Free list: small tags above each question fill in curb yellow as its parts are answered. The list itself has one yellow box per thing to bring.
 - The footer is the last strip of the street, inside the window when the page is short.
 - Side margin on a computer: `--window-edge`, 24 to 96px.
 - Works from 320px wide. Buttons at least 44px high.
