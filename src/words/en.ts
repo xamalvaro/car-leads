@@ -116,7 +116,7 @@ export const en = {
   contact: {
     title: "Ready to send your request?",
     next: {
-      offer: "They send you up to 3 cars that fit, with the price in writing.",
+      offer: "They send you up to 3 cars that fit, with the price in writing. If fewer fit, you get fewer.",
       who: "A dealership near you gets your details.",
       start: "They start with the way you choose.",
       stop: "You can ask them to stop at any time.",
@@ -125,7 +125,7 @@ export const en = {
       timing: { title: "How soon do you need a car?", help: "Optional. It helps them get ready for you." },
       priceRange: {
         title: "What price range do you have in mind?",
-        help: "Optional. It helps them pick cars that fit.",
+        help: "Optional. It helps them pick cars that fit. In some ranges, fewer than 3 may fit.",
       },
       request: {
         title: "Would you like a call or a visit?",
@@ -164,8 +164,7 @@ export const en = {
       justLooking: "No rush, just looking",
     },
     priceRanges: {
-      under10000: "Less than $10,000",
-      from10000: "$10,000 to $14,999",
+      under15000: "Less than $15,000",
       from15000: "$15,000 to $19,999",
       from20000: "$20,000 to $29,999",
       from30000: "$30,000 or more",

@@ -19,8 +19,8 @@
 - Own site plus a small lead tracker (Alvaro, 2026-12-22): adr/0002
 - Serves many dealerships, not one (Alvaro, 2026-12-22)
 - Flat monthly fee, limited data and written consent (Alvaro, 2026-12-22), which no longer names the dealer (Alvaro, 2026-12-22; a lawyer must confirm): adr/0001. Details: legal-ground-rules.md (only those three points are approved; the finer details, including collecting ZIP code, are proposed).
-- Launch area: Southern California (Alvaro, 2026-12-22)
-- Warm contact: Alvaro's brother knows the GM of a dealership in Moreno Valley. Possible first pilot dealer; the GM has not been asked yet as far as we know.
+- Launch area: Southern California (Alvaro, 2026-12-22), centered on Riverside, with Moreno Valley covered too (Alvaro, 2026-12-23)
+- Warm contact: Alvaro's brother knows the GM of a dealership, first noted as being in Moreno Valley. The dealership looked at on 2026-12-23, Raceway Nissan, is in Riverside, and Alvaro asked to center there. Possible first pilot dealer; the GM has not been asked yet as far as we know.
 
 ## What launching in California means (from the legal research, lawyer to confirm)
 - Flat monthly fee is the safest pricing, but no California rule expressly allows it. Gate: a California lawyer's written view before any dealer pays.
@@ -41,7 +41,9 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 ## Log
 ### 2026-12-23: The "up to 3 cars that fit" offer
 - Asked by Alvaro. The first page leads with the offer, and the last screen before sending repeats it. One new question, the price range, comes after how soon, is optional and is saved on the lead as `priceRange`
-- Claude's choices, easy to change: the wording, the five ranges, the place of the question, and "Taxes and government fees are extra" on the first page
+- Claude's choices, easy to change: the wording, the four ranges, the place of the question, and "Taxes and government fees are extra" on the first page
+- The lowest range is "Less than $15,000", because the likely pilot dealership lists almost nothing under $10,000. The price question and the last screen say that fewer than 3 cars may fit. Claude's suggestion, not yet confirmed by Alvaro, easy to undo
+- The made-up dealers now serve Riverside and Moreno Valley
 - Taken out by Alvaro after trying it: the time of day for a visit. A visit asks only for a day, and the dealership confirms the time
 - Also asked by Alvaro: "dealership" instead of "concesionario" in Spanish, the consent wording included, and "Financiar con el dealership" and "En cash" as ways to pay. No page says "only one dealership" any more; the third promise on the first page is now "You choose how they contact you". Each request still goes to one dealer
 - Taken out by Alvaro: the texted code that confirmed a mobile number, with its screen, its settings and all Twilio code. It can be brought back from the history. Numbers are saved unconfirmed, so more wrong or made-up ones will reach dealers. The daily limit per number and the hourly limit per internet address still hold

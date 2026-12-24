@@ -5,7 +5,7 @@ import { visitDays } from "./californiaDay";
 /** How soon the shopper needs a car. */
 export const TIMINGS = ["thisWeek", "thisMonth", "justLooking"] as const;
 /** The price the shopper has in mind. A hint for the dealer, who picks the cars. */
-export const PRICE_RANGES = ["under10000", "from10000", "from15000", "from20000", "from30000"] as const;
+export const PRICE_RANGES = ["under15000", "from15000", "from20000", "from30000"] as const;
 export const REQUESTS = ["call", "visit"] as const;
 export const TIMES_OF_DAY = ["morning", "afternoon", "evening"] as const;
 export const CONTACT_METHODS = ["call", "text", "email"] as const;
@@ -21,7 +21,7 @@ export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
 export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
-export const FORM_VERSION = "2026-12-23.7";
+export const FORM_VERSION = "2026-12-23.8";
 
 export type Timing = (typeof TIMINGS)[number];
 
