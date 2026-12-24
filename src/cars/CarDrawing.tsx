@@ -1,3 +1,4 @@
+import type { BodyType } from "@/stock/car";
 import type { CarUse } from "./carUse";
 
 type Shape = {
@@ -44,6 +45,18 @@ function Wheel({ x }: { x: number }) {
     </>
   );
 }
+
+/** The drawing that comes closest to each body type. */
+export const DRAWING_OF: Record<BodyType, CarUse> = {
+  suv: "family",
+  minivan: "family",
+  wagon: "family",
+  truck: "work",
+  van: "work",
+  sedan: "school",
+  coupe: "school",
+  hatchback: "errands",
+};
 
 /** Decoration only: always give the car's use in text next to it. */
 export function CarDrawing({

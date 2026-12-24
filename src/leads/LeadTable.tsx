@@ -1,6 +1,9 @@
+import Link from "next/link";
 import office from "@/office/office.module.css";
 import type { Language } from "@/language/language";
-import type { Words } from "@/words/words";
+import { fill, type Words } from "@/words/words";
+import { momentFormat } from "./californiaDay";
+import { ContactLinks } from "./ContactLinks";
 import type { Lead } from "./leads";
 
 type Props = { leads: Lead[]; language: Language; words: Words };
@@ -9,16 +12,8 @@ export function LeadTable({ leads, language, words }: Props) {
   const { dealerHome, leadStatus, languageNames } = words;
   if (!leads.length) return <p>{dealerHome.none}</p>;
 
-  // The dealers are in Southern California, wherever the server runs.
-  const time = new Intl.DateTimeFormat(`${language}-US`, {
-    timeZone: "America/Los_Angeles",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  const time = momentFormat(language);
 
-  // A shopper typed the mobile and email, so only plain ones go into the links.
   return (
     <table className={office.table}>
       <thead>
@@ -34,19 +29,23 @@ export function LeadTable({ leads, language, words }: Props) {
       <tbody>
         {leads.map((lead) => (
           <tr key={lead.id}>
-            <th scope="row">{lead.name}</th>
+            <th scope="row">
+              <Link className={office.contact} href={`/${language}/dealer/leads/${lead.id}`}>
+                {lead.name}
+              </Link>
+              {lead.carsSent > 0 && (
+                <span className={office.under}>
+                  {fill(dealerHome.carsSent, { count: String(lead.carsSent) })}
+                </span>
+              )}
+            </th>
             <td>
               <span className={office.tag} data-tag={lead.status}>
                 {leadStatus[lead.status]}
               </span>
             </td>
             <td>
-              {lead.mobile && (
-                <a className={office.contact} href={`tel:${lead.mobile.replace(/[^\d+]/g, "")}`}>{lead.mobile}</a>
-              )}
-              {lead.email && (
-                <a className={office.contact} href={`mailto:${encodeURIComponent(lead.email)}`}>{lead.email}</a>
-              )}
+              <ContactLinks {...lead} />
             </td>
             <td data-label={dealerHome.language}>{languageNames[lead.language]}</td>
             <td data-label={dealerHome.zipCode}>{lead.zipCode}</td>
