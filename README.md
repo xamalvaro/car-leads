@@ -1,6 +1,6 @@
 # Car leads
 
-A site where shoppers in Southern California ask a car dealer to contact them, in English or Spanish. Start with [PROGRESS.md](PROGRESS.md), then [the spec](docs/SPEC.md), [glossary](GLOSSARY.md) and [coding standards](coding-standards.md).
+A site where shoppers in Southern California ask a car dealer to contact them, in English or Spanish. Start with [PROGRESS.md](PROGRESS.md), then [the spec](docs/SPEC.md), [glossary](GLOSSARY.md), [shared standards](standards.md) and [coding standards](coding-standards.md).
 
 ## Run it
 

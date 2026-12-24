@@ -37,6 +37,11 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-24: One shared standards file for all projects
+- Done: added `standards.md`, the rules every agent follows on all of Alvaro's projects (the same file in each repo). `coding-standards.md` now says it adds this repo's own rules and wins where the two differ, and the reading list points to both.
+- Evidence: text only; no code, tests or build steps changed.
+- Merge danger: two-way door. Agents start reading the new file once it's on `main`.
+
 ### 2026-12-22: No budget steps, road trip on phones, 60 frames a second
 - Asked by Alvaro: take out the first six steps, 60 frames a second on phone and computer, and a better background on phones (picked "Road trip" from three mockups)
 - Done: picking a car leads straight to the ZIP code. The budget questions, the plan and their code are gone, and a new migration drops their columns. New words for the landing page and "About us"
