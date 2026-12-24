@@ -8,7 +8,7 @@ Alvaro approved the first English version on 2026-12-23. The title and the first
 >
 > Tell us what you need a car for, how soon, and how you want to be contacted. It only takes a few taps, and you can skip what you'd rather not answer.
 >
-> We send your request to one local dealership, and only if you agree. We never ask for your Social Security number.
+> We send your request to a local dealership, and only if you agree. We never ask for your Social Security number.
 >
 > **How we make money:** We're not a dealership or a lender. Dealerships may pay us to be on this site. You never do.
 >

@@ -10,6 +10,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 - Shoppers in Southern California, English and Spanish. Each ad opens the site in its own language.
 - No budget questions and no budget plan: "there is no reason for them to figure out their budget before buying the car" (Alvaro, 2026-12-22). This replaces the plan that ticket 2 built. What the car is for stays as the start, and how soon and the down payment stay as questions they can skip (Alvaro, 2026-12-23).
 - The reason to fill out the form: **up to 3 cars that fit, with the price in writing, before a visit** (Alvaro, 2026-12-23). The dealership picks and sends them. Our site never shows a car or a price.
+- Shoppers' pages say "a dealership near you", never "only one dealership", so we don't seem to work with just one (Alvaro, 2026-12-23). Each request still goes to one dealer.
 - Same flat monthly fee for every dealer, limited data, written consent. The consent line says "a dealership near me", without the name (Alvaro, 2026-12-22).
 
 - Contact step lets the shopper ask for a call or a visit (Alvaro, 2026-12-23).
@@ -93,7 +94,7 @@ Proposed tools: TypeScript, Next.js, Firestore on Firebase (Alvaro, 2026-12-23),
 - [ ] The GM agrees to the offer on the first page: up to 3 cars that fit, with the price in writing, before a visit, in the shopper's language. Also agreed: how fast, and what to tell the shopper when nothing fits
 - [ ] A California lawyer checks the offer's wording in both languages, including "Taxes and government fees are extra"
 - [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration
-- [ ] The "only this dealer gets your details" and "may pay us" lines are true and checked by the lawyer
+- [ ] The "a dealership near you gets your details" and "may pay us" lines are true and checked by the lawyer
 - [ ] The GM and a lawyer agree to the income questions, or they stay switched off
 - [ ] Twilio account set up by Alvaro with a spending alert, and texted codes switched on and tested
 - [ ] Privacy policy published

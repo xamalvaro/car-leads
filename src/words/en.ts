@@ -77,11 +77,11 @@ export const en = {
   landing: {
     headline: "Get up to 3 cars that fit, with the price in writing",
     intro:
-      "Tell us what you need. One dealership near you sends your options before you drive over. Taxes and government fees are extra.",
+      "Tell us what you need. A dealership near you sends your options before you drive over. Taxes and government fees are extra.",
     promises: {
       noSocialSecurity: "No Social Security number",
       noCreditCheck: "No credit check",
-      oneDealership: "Only one dealership gets your details",
+      youChoose: "You choose how they contact you",
     },
     carUseQuestion: "What is the car mostly for?",
   },
@@ -117,7 +117,7 @@ export const en = {
     title: "Ready to send your request?",
     next: {
       offer: "They send you up to 3 cars that fit, with the price in writing.",
-      only: "Only one dealership near you gets your details.",
+      who: "A dealership near you gets your details.",
       start: "They start with the way you choose.",
       stop: "You can ask them to stop at any time.",
     },
@@ -129,7 +129,7 @@ export const en = {
       },
       request: {
         title: "Would you like a call or a visit?",
-        help: "We send your request to one dealership near you.",
+        help: "We send your request to a dealership near you.",
       },
       callTime: { title: "What’s the best time to call?", help: "Optional. It helps them catch you." },
       visitDay: {
@@ -155,7 +155,7 @@ export const en = {
         help: "Optional. It doesn’t change your request.",
       },
       incomeTime: { title: "How long have you had that income?", help: "Optional. A rough guess is fine." },
-      details: { title: "Who should they ask for?", help: "Only one dealership near you gets this." },
+      details: { title: "Who should they ask for?", help: "A dealership near you uses this to contact you." },
     },
     skip: "Skip",
     timings: {
@@ -251,7 +251,7 @@ export const en = {
     why: "Car shopping usually starts with someone else deciding what happens next. We think it should start with you.",
     plan: "Tell us what you need a car for, how soon, and how you want to be contacted. It only takes a few taps, and you can skip what you’d rather not answer.",
     dealer:
-      "We send your request to one local dealership, and only if you agree. We never ask for your Social Security number.",
+      "We send your request to a local dealership, and only if you agree. We never ask for your Social Security number.",
     moneyTitle: "How we make money:",
     money:
       "We’re not a dealership or a lender. Dealerships may pay us to be on this site. You never do.",
@@ -260,7 +260,7 @@ export const en = {
   },
   dealerships: {
     title: "Dealerships we work with",
-    help: "If you ask for a call or a visit, your request goes to one of these, and only if you agree.",
+    help: "If you ask for a call or a visit, your request goes to a dealership on this list, and only if you agree.",
     money: "Dealerships may pay us to be on this site and to get requests like yours. You never pay us.",
     none: "There are no dealerships on the list right now.",
   },

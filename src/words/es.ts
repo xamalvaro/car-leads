@@ -3,12 +3,12 @@ import type { Words } from "./words";
 export const es: Words = {
   languageSwitch: "Idioma",
   signIn: {
-    title: "Acceso para concesionarios",
+    title: "Acceso para dealerships",
     intro: "Te enviamos por correo un enlace para entrar. No hay contraseña.",
     email: "Correo del trabajo",
     send: "Enviarme un enlace",
     sentTitle: "Revisa tu correo",
-    sent: "Si ese correo es de un concesionario que trabaja con nosotros, el enlace va en camino. Funciona una sola vez, durante 15 minutos.",
+    sent: "Si ese correo es de un dealership que trabaja con nosotros, el enlace va en camino. Funciona una sola vez, durante 15 minutos.",
     expired: "Ese enlace ya se usó o es muy viejo. Pide uno nuevo.",
     confirmTitle: "Todo listo para entrar",
     confirm: "Entrar",
@@ -17,7 +17,7 @@ export const es: Words = {
     facts: {
       local: { title: "Compradores locales", text: "De los códigos postales que atiendes." },
       languages: { title: "Inglés y español", text: "Ves qué idioma eligió cada comprador." },
-      private: { title: "Solo tuyos", text: "Ningún otro concesionario puede abrir tus prospectos." },
+      private: { title: "Solo tuyos", text: "Ningún otro dealership puede abrir tus prospectos." },
     },
     signedInAs: "Entraste como",
     signOut: "Salir",
@@ -35,7 +35,7 @@ export const es: Words = {
     language: "Idioma",
     zipCode: "Código postal",
     received: "Recibido",
-    paused: "Tu concesionario está en pausa, así que no recibes prospectos nuevos.",
+    paused: "Tu dealership está en pausa, así que no recibes prospectos nuevos.",
   },
   leadStatus: {
     new: "Nuevo",
@@ -44,11 +44,11 @@ export const es: Words = {
     sold: "Vendido",
   },
   admin: {
-    title: "Concesionarios",
+    title: "Dealerships",
     all: "Todos",
-    none: "No hay concesionarios aquí.",
-    perZipCode: "Concesionarios activos por código postal",
-    dealer: "Concesionario",
+    none: "No hay dealerships aquí.",
+    perZipCode: "Dealerships activos por código postal",
+    dealer: "Dealership",
     status: "Estado",
     change: "Cambiar",
     active: "Activo",
@@ -57,12 +57,12 @@ export const es: Words = {
     resume: "Reanudar",
     zipCodes: "Códigos postales que atiende",
     languages: "Idiomas que habla",
-    addTitle: "Agregar un concesionario",
-    name: "Nombre del concesionario",
+    addTitle: "Agregar un dealership",
+    name: "Nombre del dealership",
     email: "Correo para entrar",
     zipCodesHint: "Cinco números cada uno, separados por espacios.",
-    add: "Agregar concesionario",
-    added: "Concesionario agregado.",
+    add: "Agregar dealership",
+    added: "Dealership agregado.",
     problems: {
       name: "Escribe un nombre de hasta 100 letras.",
       email: "Escribe un correo, como nombre@example.com.",
@@ -79,11 +79,11 @@ export const es: Words = {
   landing: {
     headline: "Recibe hasta 3 autos a tu medida, con el precio por escrito",
     intro:
-      "Dinos qué necesitas. Un concesionario cerca de ti te manda tus opciones antes de que vayas. Impuestos y cargos del gobierno aparte.",
+      "Dinos qué necesitas. Un dealership cerca de ti te manda tus opciones antes de que vayas. Impuestos y cargos del gobierno aparte.",
     promises: {
       noSocialSecurity: "Sin número de Seguro Social",
       noCreditCheck: "Sin revisión de crédito",
-      oneDealership: "Solo un concesionario recibe tus datos",
+      youChoose: "Tú eliges cómo te contactan",
     },
     carUseQuestion: "¿Para qué usarás más el auto?",
   },
@@ -107,19 +107,19 @@ export const es: Words = {
   },
   zipCode: {
     title: "¿Cuál es tu código postal?",
-    help: "Revisamos si participa un concesionario cerca de ti.",
+    help: "Revisamos si participa un dealership cerca de ti.",
     label: "Código postal",
     check: "Revisar mi zona",
     problem: "Escribe un código postal de 5 números.",
     outsideTitle: "Todavía no estamos en tu zona",
     outside:
-      "No te pediremos tus datos, porque ningún concesionario cerca de ti participa.",
+      "No te pediremos tus datos, porque ningún dealership cerca de ti participa.",
   },
   contact: {
     title: "¿Enviamos tu solicitud?",
     next: {
       offer: "Te mandan hasta 3 autos a tu medida, con el precio por escrito.",
-      only: "Solo un concesionario cerca de ti recibe tus datos.",
+      who: "Un dealership cerca de ti recibe tus datos.",
       start: "Empiezan por el medio que elijas.",
       stop: "Puedes pedirles que paren en cualquier momento.",
     },
@@ -134,12 +134,12 @@ export const es: Words = {
       },
       request: {
         title: "¿Prefieres una llamada o una visita?",
-        help: "Enviamos tu solicitud a un solo concesionario cerca de ti.",
+        help: "Enviamos tu solicitud a un dealership cerca de ti.",
       },
       callTime: { title: "¿A qué hora es mejor llamarte?", help: "Opcional. Así es más fácil encontrarte." },
       visitDay: {
         title: "¿Qué día quieres ir?",
-        help: "Es una solicitud, no una cita. El concesionario confirmará la hora contigo.",
+        help: "Es una solicitud, no una cita. El dealership confirmará la hora contigo.",
       },
       contactMethod: {
         title: "¿Cómo deben contactarte primero?",
@@ -166,7 +166,7 @@ export const es: Words = {
         title: "¿Desde hace cuánto tienes ese ingreso?",
         help: "Opcional. Un cálculo aproximado está bien.",
       },
-      details: { title: "¿Por quién deben preguntar?", help: "Solo un concesionario cerca de ti recibe esto." },
+      details: { title: "¿Por quién deben preguntar?", help: "Un dealership cerca de ti usa esto para contactarte." },
     },
     skip: "Omitir",
     timings: {
@@ -199,7 +199,7 @@ export const es: Words = {
     },
     payments: {
       cash: "De contado",
-      dealerFinancing: "A pagos en el lote",
+      dealerFinancing: "Financiar con el dealership",
       ownBank: "Con mi propio banco",
       notSure: "Todavía no sé",
     },
@@ -222,7 +222,7 @@ export const es: Words = {
     },
     noIncome: "Prefiero no decirlo",
     consent:
-      "Acepto que un concesionario cerca de mí me llame, me mande mensajes de texto y me escriba por correo sobre mi solicitud, y que mis datos se compartan con ellos. No es necesario aceptar para comprar un auto.",
+      "Acepto que un dealership cerca de mí me llame, me mande mensajes de texto y me escriba por correo sobre mi solicitud, y que mis datos se compartan con ellos. No es necesario aceptar para comprar un auto.",
     send: "Enviar mi solicitud",
     problems: {
       request: "Elige una llamada o una visita.",
@@ -236,7 +236,7 @@ export const es: Words = {
       wantedCar: "Usa hasta 200 letras.",
       consent: "Marca la casilla para que puedan contactarte.",
       dealerGone:
-        "Este concesionario no recibe solicitudes ahora. Regresa y revisa otra vez tu código postal.",
+        "Este dealership no recibe solicitudes ahora. Regresa y revisa otra vez tu código postal.",
       formChanged: "Esta página cambió desde que la abriste. Vuelve a cargarla e intenta otra vez.",
       tooMany: "Son muchas solicitudes en poco tiempo. Intenta otra vez mañana.",
     },
@@ -255,8 +255,8 @@ export const es: Words = {
   },
   sent: {
     title: "Recibimos tu solicitud",
-    call: "Un concesionario cerca de ti te llamará.",
-    visit: "Un concesionario cerca de ti te contactará para confirmar la hora de tu visita.",
+    call: "Un dealership cerca de ti te llamará.",
+    visit: "Un dealership cerca de ti te contactará para confirmar la hora de tu visita.",
     again: "Volver al inicio",
   },
   about: {
@@ -265,19 +265,19 @@ export const es: Words = {
     why: "Comprar un auto casi siempre empieza con otra persona decidiendo qué sigue. Creemos que debe empezar contigo.",
     plan: "Dinos para qué necesitas un auto, qué tan pronto y cómo quieres que te contacten. Son solo unos toques, y puedes omitir lo que prefieras no contestar.",
     dealer:
-      "Enviamos tu solicitud a un solo concesionario local, y solo si estás de acuerdo. Nunca te pedimos tu número de Seguro Social.",
+      "Enviamos tu solicitud a un dealership local, y solo si estás de acuerdo. Nunca te pedimos tu número de Seguro Social.",
     moneyTitle: "Cómo ganamos dinero:",
     money:
-      "No somos un concesionario ni prestamos dinero. Los concesionarios pueden pagarnos por estar en este sitio. Tú nunca pagas.",
+      "No somos un dealership ni prestamos dinero. Los dealerships pueden pagarnos por estar en este sitio. Tú nunca pagas.",
     questions: "¿Tienes preguntas o quieres que dejemos de contactarte?",
     start: "Empezar",
   },
   dealerships: {
-    title: "Concesionarios con los que trabajamos",
-    help: "Si pides una llamada o una visita, tu solicitud le llega a uno de estos, y solo si estás de acuerdo.",
+    title: "Dealerships con los que trabajamos",
+    help: "Si pides una llamada o una visita, tu solicitud le llega a un dealership de esta lista, y solo si estás de acuerdo.",
     money:
-      "Los concesionarios pueden pagarnos por estar en este sitio y por recibir solicitudes como la tuya. Tú nunca nos pagas.",
-    none: "Ahora no hay concesionarios en la lista.",
+      "Los dealerships pueden pagarnos por estar en este sitio y por recibir solicitudes como la tuya. Tú nunca nos pagas.",
+    none: "Ahora no hay dealerships en la lista.",
   },
   footer: { builtBy: "Hecho por" },
 };
