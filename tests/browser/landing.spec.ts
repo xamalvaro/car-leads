@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { wordsFor } from "@/words/words";
 import { expect, layoutProblems, test } from "./checks";
+import { expectGoodScreen } from "./shopperPages";
 
 for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
   const words = wordsFor(language);
@@ -20,8 +20,8 @@ for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
     // The way in is there without scrolling
     await expect(page.getByRole("button", { name: words.landing.start })).toBeInViewport({ ratio: 1 });
 
-    expect(await layoutProblems(page)).toEqual([]);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Waits for the card to finish fading in, which would look like weak contrast
+    await expectGoodScreen(page);
 
     // Still fits when the shopper's text size is doubled, on this screen and at
     // a width just past a phone's.
