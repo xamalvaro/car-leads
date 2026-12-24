@@ -13,6 +13,7 @@ import type { OpenLead } from "./leads";
 import { sendCars } from "./offerActions";
 import { isPrice, messageLink, offerMessage, sendsBy } from "./offerMessage";
 import { OfferPreview } from "./OfferPreview";
+import { openMessage } from "./openMessage";
 
 type Props = { lead: OpenLead; dealerName: string; picked: Picked; words: Words };
 
@@ -95,7 +96,7 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
       try {
         const result = await sendCars(lead.id, priced);
         // First the record, then the message: never a text about a car that was just sold.
-        if (result === "saved") window.location.assign(messageLink(lead, message));
+        if (result === "saved") openMessage(messageLink(lead, message));
         if (result === "carGone") setProblem("carGone");
       } catch {
         setProblem("failed");

@@ -18,3 +18,6 @@ Draft terms, to be confirmed with Alvaro. Use these exact words in specs, code, 
 - **Sign-in link**: the emailed link that signs a user in. Works once, for 15 minutes.
 - **Session**: a signed-in browser. Lasts 30 days, or until signing out.
 - **Request**: what a shopper asks a dealer for: a call or a visit. A visit is never a booking, the dealer confirms the time.
+- **Stock**: the cars one dealer has for sale, as in its own car list.
+- **Pick**: a car the bot suggests to the salesperson for one lead. Up to three.
+- **Offer**: the cars a salesperson checked and marked as sent to a shopper, with their prices at that moment.

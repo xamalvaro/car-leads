@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { dealers, stockOf } from "@/database/collections";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { dealers, leadsOf, stockOf } from "@/database/collections";
 import { listLeads, openLead, saveOffer, takeBackOffer } from "@/leads/leads";
 import { ownStock } from "@/stock/stock";
 import { MADE_UP_STOCK } from "../../database/madeUpStock.mts";
@@ -17,8 +17,17 @@ async function dealerWithStock() {
 
 let dealer: Awaited<ReturnType<typeof dealerWithStock>>;
 let other: typeof dealer;
+// Signing in is slow while other tests do it too, so these two do it once.
+beforeAll(async () => {
+  dealer = await dealerWithStock();
+  other = await dealerWithStock();
+});
+
 beforeEach(async () => {
-  [dealer, other] = await Promise.all([dealerWithStock(), dealerWithStock()]);
+  for (const { dealerId, leadId } of [dealer, other]) {
+    await setStock(dealerId);
+    await leadsOf(dealers().doc(dealerId)).doc(leadId).update({ offer: null });
+  }
 });
 
 const offerOf = async (dealerId: string) => (await savedLeads(dealerId))[0].offer;

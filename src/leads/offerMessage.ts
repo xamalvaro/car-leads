@@ -46,6 +46,7 @@ export function offerMessage({
       ...list,
       "",
       words.price,
+      "",
       words.reply,
     ].join("\n"),
   };
