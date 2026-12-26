@@ -1,13 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { beforeAll, describe, expect, it } from "vitest";
-import { dealers, people, sessions } from "@/database/collections";
+import { dealers, leadsOf, people, sessions } from "@/database/collections";
 import { database, hashToken } from "@/database/database";
-import { addDealer, listDealers, ownDealer, setPaused } from "@/dealers/dealers";
+import {
+  addDealer, changeDealer, isNameUsed, listDealers, onlyServedBy, ownDealer, setPaused,
+} from "@/dealers/dealers";
+import type { DealerDetails } from "@/dealers/newDealer";
 import { allowRequest } from "@/leads/attempts";
+import { leadCounts } from "@/leads/leadCounts";
 import { listLeads } from "@/leads/leads";
-import { createSignInLink, endSession, userOf } from "@/signIn/signIn";
-import { makeAdmin, makeDealer, setStock } from "../madeUpPeople";
+import { createSignInLink, endSession, startSession, userOf } from "@/signIn/signIn";
+import { makeAdmin, makeDealer, makePlainDealer, setStock } from "../madeUpPeople";
 import { signInAs } from "./people";
 
 type TestDealer = Awaited<ReturnType<typeof makeDealer>> & { session: string };
@@ -21,9 +25,11 @@ async function signedInDealer(): Promise<TestDealer> {
   return { ...dealer, session: await signInAs(dealer.email) };
 }
 
-const newDealer = (email = `${randomUUID()}@example.com`) => ({
+const newEmail = () => `${randomUUID()}@example.com`;
+
+const newDealer = (...emails: string[]) => ({
   name: `New dealer ${randomUUID()}`,
-  email,
+  emails: emails.length ? emails : [newEmail()],
   zipCodes: ["92555", "92553"],
   languages: ["es" as const, "en" as const],
 });
@@ -63,7 +69,7 @@ describe("a dealer", () => {
     await expect(listDealers(dealerA.session)).rejects.toThrow(REFUSED);
     const dealer = newDealer();
     await expect(addDealer(dealerA.session, dealer)).rejects.toThrow(REFUSED);
-    expect((await people().doc(dealer.email).get()).exists).toBe(false);
+    expect((await people().doc(dealer.emails[0]).get()).exists).toBe(false);
   });
 
   it("cannot pause itself or another dealer", async () => {
@@ -117,7 +123,7 @@ describe("a signed-out visitor", () => {
 
 describe("the admin", () => {
   it("adds a dealer whose person can then sign in", async () => {
-    const dealer = newDealer();
+    const dealer = newDealer(...[newEmail(), newEmail()].sort());
     expect(await addDealer(admin, dealer)).toBe("added");
     expect(await listDealers(admin)).toContainEqual({
       id: expect.any(String),
@@ -125,26 +131,31 @@ describe("the admin", () => {
       paused: false,
       zipCodes: ["92553", "92555"],
       languages: ["en", "es"],
-      emails: [dealer.email],
+      emails: dealer.emails,
     });
-    expect(await listLeads(await signInAs(dealer.email))).toEqual([]);
+    for (const email of dealer.emails) {
+      expect(await listLeads(await signInAs(email))).toEqual([]);
+    }
   });
 
   it("saves nothing of a dealer whose email is taken", async () => {
-    const dealer = newDealer(dealerA.email);
-    expect(await addDealer(admin, dealer)).toBe("emailTaken");
+    const free = newEmail();
+    const dealer = newDealer(free, dealerA.email);
+    expect(await addDealer(admin, dealer)).toEqual({ emailsTaken: [dealerA.email] });
+    expect((await people().doc(free).get()).exists).toBe(false);
     const names = (await listDealers(admin)).map(({ name }) => name);
     expect(names).not.toContain(dealer.name);
     expect((await listLeads(dealerA.session)).map(({ id }) => id)).toEqual([dealerA.leadId]);
   });
 
   it("gives an email to only one of two dealers added at the same moment", async () => {
-    const email = `${randomUUID()}@example.com`;
+    const email = newEmail();
     const results = await Promise.all([
       addDealer(admin, newDealer(email)),
       addDealer(admin, newDealer(email)),
     ]);
-    expect(results.sort()).toEqual(["added", "emailTaken"]);
+    expect(results).toContain("added");
+    expect(results).toContainEqual({ emailsTaken: [email] });
   });
 
   it("pauses and resumes a dealer", async () => {
@@ -204,5 +215,185 @@ describe("someone who goes around the site, straight to the database,", () => {
       expect(answer.status).toBe(403);
     }
     expect((await people().doc("intruder@example.com").get()).exists).toBe(false);
+  });
+});
+
+/** A dealer with two people, as the edit form shows it, and the admin's way to change it. */
+async function dealerToEdit() {
+  const { dealerId, leadId, email } = await makeDealer(`Edited ${randomUUID()}`);
+  const second = newEmail();
+  await people().doc(second).set({ role: "dealer", dealerId, createdAt: Timestamp.now() });
+  const now = async (): Promise<DealerDetails> => {
+    const { name, emails, zipCodes, languages } = (await listDealers(admin)).find(({ id }) => id === dealerId)!;
+    return { name, emails, zipCodes, languages };
+  };
+  const before = await now();
+  const change = (changes: Partial<DealerDetails>, session = admin) =>
+    changeDealer(session, dealerId, before, { ...before, ...changes });
+  return { dealerId, leadId, email, second, before, now, change };
+}
+
+describe("editing a dealer", () => {
+  it("changes only that, and keeps its leads", async () => {
+    const { leadId, second, now, change } = await dealerToEdit();
+    const email = newEmail();
+    const after: DealerDetails = {
+      name: `New name ${randomUUID()}`, emails: [email, second].sort(),
+      zipCodes: ["92501", "92553"], languages: ["es"],
+    };
+    expect(await change(after)).toBe("saved");
+    expect(await now()).toEqual(after);
+    expect((await listLeads(await signInAs(email))).map(({ id }) => id)).toEqual([leadId]);
+  });
+
+  it("shuts out an email that is taken off, at once and for good", async () => {
+    const { dealerId, email, second, change } = await dealerToEdit();
+    const session = await signInAs(email);
+    const other = await signInAs(second);
+    const link = (await createSignInLink(email))!;
+    expect(await listLeads(session)).toHaveLength(1);
+
+    expect(await change({ emails: [second] })).toBe("saved");
+    await expect(listLeads(session)).rejects.toThrow(REFUSED);
+    expect(await startSession(link.token)).toBeNull();
+    expect(await createSignInLink(email)).toBeNull();
+    expect(await listLeads(other)).toHaveLength(1);
+
+    // Another dealer may have it now. The old session and link must not open that one.
+    expect(await addDealer(admin, newDealer(email))).toBe("added");
+    expect(await userOf(session)).toBeNull();
+    expect(await startSession(link.token)).toBeNull();
+    expect((await dealers().doc(dealerId).get()).exists).toBe(true);
+  });
+
+  it("refuses an email that signs in elsewhere, the admin's too, and saves nothing", async () => {
+    const { before, now, change } = await dealerToEdit();
+    const adminEmail = (await userOf(admin))!.email;
+    for (const taken of [dealerA.email, adminEmail]) {
+      expect(await change({ name: "Not saved", emails: [...before.emails, taken] })).toEqual({
+        emailsTaken: [taken],
+      });
+    }
+    expect(await now()).toEqual(before);
+    expect(await userOf(dealerA.session)).toEqual({ email: dealerA.email, role: "dealer" });
+    expect((await userOf(admin))?.role).toBe("admin");
+  });
+
+  it("cannot take off the email of the admin or of another dealer", async () => {
+    const { dealerId, before } = await dealerToEdit();
+    const adminEmail = (await userOf(admin))!.email;
+    const madeUp = { ...before, emails: [...before.emails, adminEmail, dealerA.email] };
+    expect(await changeDealer(admin, dealerId, madeUp, before)).toBe("saved");
+    expect((await userOf(admin))?.role).toBe("admin");
+    expect(await userOf(dealerA.session)).not.toBeNull();
+  });
+
+  it("does not undo what someone else changed since the form opened", async () => {
+    const { before, now, change } = await dealerToEdit();
+    expect(await change({ name: "Newer name", zipCodes: ["92501", "92553"] })).toBe("saved");
+    // This form still shows the old name and ZIP codes.
+    expect(await change({ zipCodes: ["92553", "92555"], languages: ["en", "es"] })).toBe("saved");
+    expect(await now()).toEqual({
+      ...before, name: "Newer name", zipCodes: ["92501", "92553", "92555"], languages: ["en", "es"],
+    });
+    expect(await change({ name: "Older name" })).toBe("changedMeanwhile");
+    expect((await now()).name).toBe("Newer name");
+  });
+
+  it("always leaves one email, also when two people each take one off", async () => {
+    const { email, second, now, change } = await dealerToEdit();
+    const results = await Promise.all([change({ emails: [email] }), change({ emails: [second] })]);
+    expect(results.sort()).toEqual(["changedMeanwhile", "saved"]);
+    expect((await now()).emails).toHaveLength(1);
+  });
+
+  it("notices a name that another dealer has", async () => {
+    const { dealerId, before } = await dealerToEdit();
+    expect(await isNameUsed(admin, before.name.toUpperCase())).toBe(true);
+    expect(await isNameUsed(admin, before.name, dealerId)).toBe(false);
+  });
+});
+
+describe("the ZIP codes that only one dealer serves", () => {
+  it("are those with no other active dealer", async () => {
+    const [alone, shared, resting] = ["00001", "00002", "00003"];
+    const dealer = await makePlainDealer("Serves three", [resting, shared, alone]);
+    await makePlainDealer("Shares one", [shared]);
+    const paused = await makePlainDealer("Rests", [resting]);
+    await setPaused(admin, paused, true);
+
+    expect(await onlyServedBy(admin, dealer)).toEqual([alone, resting]);
+    expect(await onlyServedBy(admin, dealer, [alone, shared])).toEqual([alone]);
+    expect(await onlyServedBy(admin, paused)).toEqual([]);
+  });
+});
+
+describe("the admin's lead counts", () => {
+  /** A dealer with leads that came in at these times. */
+  async function dealerWithLeads(leads: { at: Date; status: "new" | "reached" }[]) {
+    const id = await makePlainDealer("Counted", []);
+    const sample = leadsOf(dealers().doc(dealerA.dealerId)).doc(dealerA.leadId);
+    const data = (await sample.get()).data()!;
+    const batch = database().batch();
+    for (const { at, status } of leads) {
+      batch.create(leadsOf(dealers().doc(id)).doc(), {
+        ...data, status, createdAt: Timestamp.fromDate(at),
+      });
+    }
+    await batch.commit();
+    return id;
+  }
+
+  it.each([
+    // Monday midnight in Southern California is an hour earlier in UTC in summer.
+    ["winter", "2026-12-23T01:00:00Z", "2026-12-21T08:00:00Z"],
+    ["summer", "2026-07-08T01:00:00Z", "2026-07-06T07:00:00Z"],
+    ["the week the clocks change", "2026-11-04T01:00:00Z", "2026-11-02T08:00:00Z"],
+  ])("start the week on Monday in Southern California, in %s", async (_, now, monday) => {
+    const start = new Date(monday);
+    const justBefore = new Date(start.getTime() - 1000);
+    const id = await dealerWithLeads([
+      { at: justBefore, status: "new" },
+      { at: start, status: "new" },
+      { at: new Date(now), status: "reached" },
+    ]);
+    // Exactly these, so nothing about the shoppers comes along.
+    expect(await leadCounts(admin, [id], new Date(now))).toEqual([
+      { thisWeek: 2, stillNew: 2, oldestNew: justBefore, maybeOlder: false },
+    ]);
+  });
+
+  it("answer for each dealer, also one without leads", async () => {
+    const at = new Date();
+    const busy = await dealerWithLeads([{ at, status: "reached" }]);
+    const idle = await dealerWithLeads([]);
+    expect(await leadCounts(admin, [idle, busy])).toEqual([
+      { thisWeek: 0, stillNew: 0, oldestNew: null, maybeOlder: false },
+      { thisWeek: 1, stillNew: 0, oldestNew: null, maybeOlder: false },
+    ]);
+  });
+
+  it("read only so many, and say when one may have waited longer", async () => {
+    const at = new Date();
+    const id = await dealerWithLeads(Array.from({ length: 201 }, () => ({ at, status: "new" })));
+    expect(await leadCounts(admin, [id])).toEqual([
+      { thisWeek: 201, stillNew: 201, oldestNew: at, maybeOlder: true },
+    ]);
+  });
+});
+
+describe("what only the admin may do with dealers and counts", () => {
+  it.each([
+    ["a dealer", async () => dealerA.session],
+    ["a signed-out visitor", async () => "made-up"],
+    ["someone with an empty session", async () => ""],
+  ])("is refused to %s", async (_, getSession) => {
+    const session = await getSession();
+    const { dealerId, before, now, change } = await dealerToEdit();
+    await expect(change({ name: "Intruder" }, session)).rejects.toThrow(REFUSED);
+    await expect(isNameUsed(session, "Test dealer")).rejects.toThrow(REFUSED);
+    await expect(onlyServedBy(session, dealerId)).rejects.toThrow(REFUSED);
+    await expect(leadCounts(session, [dealerId])).rejects.toThrow(REFUSED);
+    expect(await now()).toEqual(before);
   });
 });

@@ -51,6 +51,28 @@
   line-height: 1;
 }
 
+.rest summary {
+  min-height: var(--tap-target);
+  padding: 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: var(--font-weight-button);
+}
+
+.rest summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.rest:not([open]) .open,
+.rest[open] .closed {
+  display: none;
+}
+
+/* A plain list of ZIP codes under a graph. */
+.codes {
+  padding-inline: 10px;
+}
+
 .track {
   display: block;
   height: 14px;

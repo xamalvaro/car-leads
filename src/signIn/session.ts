@@ -26,7 +26,8 @@ export async function forgetSession() {
 
 type SignedIn = { session: string; user: User };
 
-const signedIn = cache(async (): Promise<SignedIn | null> => {
+/** Whoever is signed in, whatever their role. */
+export const signedIn = cache(async (): Promise<SignedIn | null> => {
   const session = await readSession();
   const user = session && (await userOf(session));
   return user ? { session, user } : null;

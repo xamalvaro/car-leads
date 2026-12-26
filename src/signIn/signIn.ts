@@ -1,4 +1,4 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, type DocumentReference, type Transaction } from "firebase-admin/firestore";
 import { signedInPerson } from "@/database/access";
 import { people, sessions, signInLinks } from "@/database/collections";
 import { hashToken, inTransaction, newToken } from "@/database/database";
@@ -38,6 +38,12 @@ export async function createSignInLink(
   return made ? { email, token } : null;
 }
 
+/** Whether a link would sign someone in now. Looking does not use it up. */
+export async function linkWorks(linkToken: string): Promise<boolean> {
+  const saved = (await signInLinks().doc(hashToken(linkToken)).get()).data();
+  return !!saved && saved.expiresAt.toMillis() > Date.now();
+}
+
 /**
  * Swaps a link's token for a new session. Null if the link was used or is too old.
  * The link is deleted in the same step, so it works only once.
@@ -61,6 +67,24 @@ export async function startSession(linkToken: string): Promise<string | null> {
 
 export async function endSession(session: string): Promise<void> {
   await sessions().doc(hashToken(session)).delete();
+}
+
+/**
+ * The sessions and unused sign-in links of these emails. Deleting them together with the
+ * person shuts them out for good, also if someone gives the email to another dealer later.
+ */
+export async function accessOf(
+  transaction: Transaction,
+  emails: string[],
+): Promise<DocumentReference[]> {
+  const found = await Promise.all(
+    emails.flatMap((email) =>
+      [sessions(), signInLinks()].map((tokens) =>
+        transaction.get(tokens.where("email", "==", email)),
+      ),
+    ),
+  );
+  return found.flatMap(({ docs }) => docs.map(({ ref }) => ref));
 }
 
 export async function userOf(session: string): Promise<User | null> {

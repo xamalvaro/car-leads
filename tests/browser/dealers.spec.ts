@@ -1,10 +1,16 @@
-import { dealers, leadsOf } from "@/database/collections";
+import { randomInt } from "node:crypto";
+import { Timestamp } from "firebase-admin/firestore";
+import { dealers, leadsOf, people } from "@/database/collections";
 import { LANGUAGES } from "@/language/language";
-import { wordsFor } from "@/words/words";
+import { fill, wordsFor } from "@/words/words";
 import { makeAdmin, makeDealer, makePlainDealer } from "../madeUpPeople";
 import { expect, test } from "./checks";
 import { askForLink, expectGoodLayout, signIn } from "./dealerPages";
+import { expectGoodScreen } from "./shopperPages";
 import { signInLinks } from "./serverLog";
+
+/** Outside the range that other tests pick theirs from. */
+const newZipCodes = () => randomInt(90_100, 99_000);
 
 const zipCodes = (first: number, count: number) =>
   Array.from({ length: count }, (_, index) => String(first + index));
@@ -62,18 +68,19 @@ for (const language of LANGUAGES) {
     const cookie = (await context.cookies()).find(({ name }) => name === "session");
     expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });
 
-    // The admin page is not for dealers.
-    await page.goto(`/${language}/admin`);
-    await expect(page).toHaveURL(`/${language}/dealer`);
+    // The admin page is not for dealers. Someone signed in needs no sign-in page, or link.
+    for (const path of ["admin", "dealer/sign-in", "dealer/sign-in/link?token=used"]) {
+      await page.goto(`/${language}/${path}`);
+      await expect(page).toHaveURL(`/${language}/dealer`);
+    }
 
     await page.getByRole("button", { name: words.signIn.signOut }).click();
     await expect(page).toHaveURL(`/${language}/dealer/sign-in`);
     await page.goto(`/${language}/dealer`);
     await expect(page).toHaveURL(`/${language}/dealer/sign-in`);
 
-    // The used link does not work again.
+    // The used link does not work again, and says so when it opens.
     await page.goto(link);
-    await page.getByRole("button", { name: words.signIn.confirm }).click();
     await expect(page.getByText(words.signIn.expired)).toBeVisible();
     await expectGoodLayout(page);
   });
@@ -88,6 +95,34 @@ for (const language of LANGUAGES) {
     });
   });
 
+  test(`staff find the sign-in from any page, also from a wrong address, in ${language}`, async ({ page, browser }) => {
+    const signInLink = page.getByRole("contentinfo").getByRole("link", { name: words.footer.signIn });
+    for (const path of ["", "/about", "/dealerships"]) {
+      await page.goto(`/${language}${path}`);
+      await expect(signInLink).toHaveAttribute("href", `/${language}/dealer/sign-in`);
+    }
+    await signInLink.click();
+    await expect(page).toHaveURL(`/${language}/dealer/sign-in`);
+
+    // A page of its own, because the browser counts a missing page as an error.
+    const visitor = await browser.newContext({ ...test.info().project.use, locale: `${language}-US` });
+    const lost = await visitor.newPage();
+    for (const path of ["/login", `/${language}/login`, `/${language}/no/such/page`]) {
+      expect((await lost.goto(path))?.status()).toBe(404);
+      await expect(lost.getByRole("heading", { level: 1 })).toHaveText(words.notFound.title);
+      await expect(lost.locator("html")).toHaveAttribute("lang", language);
+    }
+    await expect(lost).toHaveTitle(words.notFound.title);
+    await expectGoodScreen(lost);
+    await expect(lost.getByRole("link", { name: words.notFound.start })).toHaveAttribute("href", `/${language}`);
+    await lost.getByRole("link", { name: words.footer.signIn }).click();
+    await expect(lost).toHaveURL(`/${language}/dealer/sign-in`);
+    // An address that only misses its language finds its page.
+    await lost.goto("/dealer/sign-in");
+    await expect(lost).toHaveURL(`/${language}/dealer/sign-in`);
+    await visitor.close();
+  });
+
   test(`an unknown email gets the same answer and no link in ${language}`, async ({ page }) => {
     const project = test.info().project.name.replace(" ", "-");
     const email = `unknown-${language}-${project}@example.com`;
@@ -99,14 +134,23 @@ for (const language of LANGUAGES) {
     const { email } = await makeAdmin();
     const ids = await Promise.all(
       Array.from({ length: 25 }, (_, index) =>
-        makePlainDealer(`Long list ${index}`, index ? [] : zipCodes(92501, 8), []),
+        makePlainDealer(`Long list ${index}`, index ? [] : zipCodes(92501, 30), []),
       ),
     );
     try {
       await signIn(page, language, email);
       await expect(page).toHaveURL(`/${language}/admin`);
       const signOut = page.getByRole("button", { name: words.signIn.signOut });
+      const last = page.getByRole("listitem").filter({ hasText: "92530" });
+      const showAll = page.getByText(new RegExp(`^${fill(words.admin.showAll, { count: "\\d+" })}$`));
+      await expect(last).toBeHidden();
       await signOut.scrollIntoViewIfNeeded();
+      await expect(signOut).toBeInViewport({ ratio: 1 });
+      // It says that there are more, and shows them.
+      await showAll.click();
+      await expect(last).toBeVisible();
+      await expectGoodLayout(page);
+      await signOut.evaluate((button) => button.scrollIntoView({ block: "center" }));
       await expect(signOut).toBeInViewport({ ratio: 1 });
     } finally {
       // Left behind, they would slow down every later test of this page
@@ -114,57 +158,211 @@ for (const language of LANGUAGES) {
     }
   });
 
-  test(`the admin adds and pauses a dealer in ${language}`, async ({ page }) => {
+  test(`the admin adds and pauses a dealer in ${language}`, async ({ page, browser }) => {
+    // Many screens, each checked at every width.
+    test.slow();
     const { admin } = words;
     const { email: adminEmail } = await makeAdmin();
     const { email: takenEmail } = await makeDealer();
+    // Nobody else in this run serves these.
+    const [first, second] = zipCodes(newZipCodes(), 2);
     await signIn(page, language, adminEmail);
     await expect(page).toHaveURL(`/${language}/admin`);
 
-    const add = page.getByRole("button", { name: admin.add, exact: true });
+    const addForm = page.getByRole("region", { name: admin.addTitle });
+    const add = addForm.getByRole("button", { name: admin.add, exact: true });
     await add.click();
-    const { emailTaken, ...emptyProblems } = admin.problems;
-    for (const problem of Object.values(emptyProblems)) {
-      await expect(page.getByText(problem)).toBeVisible();
+    for (const problem of ["name", "emails", "zipCodes", "languages"] as const) {
+      await expect(addForm.getByText(admin.problems[problem])).toBeVisible();
     }
     await expectGoodLayout(page);
 
-    // With one mistake left, what was typed stays.
-    const name = `Dealer ${language} ${test.info().project.name}`;
+    // With mistakes left, what was typed stays, and it says which part is wrong.
+    const name = `Dealer ${language} ${test.info().project.name} ${first}`;
     const email = `${name.replaceAll(" ", "-").toLowerCase()}@example.com`;
-    await page.getByLabel(admin.name).fill(name);
-    await page.getByLabel(admin.email).fill(takenEmail);
-    await page.getByLabel(admin.zipCodes).fill("92553 92557");
-    await page.getByRole("checkbox", { name: words.languageNames.es }).check();
+    await addForm.getByLabel(admin.name).fill(name);
+    await addForm.getByLabel(admin.emails).fill(`${email} ${takenEmail}`);
+    await addForm.getByLabel(admin.zipCodes).fill(`${first}, ${second} 9255`);
+    await addForm.getByRole("checkbox", { name: words.languageNames.es }).check();
     await add.click();
-    await expect(page.getByText(emailTaken)).toBeVisible();
-    await expect(page.getByLabel(admin.name)).toHaveValue(name);
-    await expect(page.getByLabel(admin.zipCodes)).toHaveValue("92553 92557");
-    await expect(page.getByRole("checkbox", { name: words.languageNames.es })).toBeChecked();
-
-    await page.getByLabel(admin.email).fill(email);
+    await expect(addForm.getByText(fill(admin.problems.zipCodesWrong, { wrong: "9255" }))).toBeVisible();
+    await addForm.getByLabel(admin.zipCodes).fill(`${first}, ${second}`);
     await add.click();
-    await expect(page.getByRole("status")).toHaveText(admin.added);
-    await expect(page.getByLabel(admin.name)).toHaveValue("");
-    await expect(page.getByRole("checkbox", { name: words.languageNames.es })).not.toBeChecked();
+    await expect(addForm.getByText(fill(admin.problems.emailsTaken, { wrong: takenEmail }))).toBeVisible();
+    await expect(addForm.getByLabel(admin.name)).toHaveValue(name);
+    await expect(addForm.getByLabel(admin.zipCodes)).toHaveValue(`${first}, ${second}`);
+    await expect(addForm.getByRole("checkbox", { name: words.languageNames.es })).toBeChecked();
 
-    const card = page.getByRole("row").filter({ hasText: name });
-    await expect(card).toContainText("92553, 92557");
-    await expect(card).toContainText(admin.active);
-    await page.getByRole("button", { name: `${admin.pause} ${name}` }).click();
-    await expect(card).toContainText(admin.paused);
+    await addForm.getByLabel(admin.emails).fill(email);
+    await add.click();
+    const news = addForm.getByRole("status");
+    await expect(news).toContainText(admin.added);
+    // Nothing is sent, so it says what to tell them.
+    const address = `${new URL(page.url()).origin}/${language}/dealer/sign-in`;
+    await expect(news).toContainText(fill(admin.tellThem, { address, emails: email }));
+    await expect(addForm.getByLabel(admin.name)).toHaveValue("");
+    await expect(addForm.getByRole("checkbox", { name: words.languageNames.es })).not.toBeChecked();
     await expectGoodLayout(page);
 
+    // Pausing asks once more, because nobody else serves these ZIP codes.
+    const card = page.getByRole("row").filter({ hasText: name });
+    const pause = page.getByRole("button", { name: `${admin.pause} ${name}` });
+    const list = new Intl.ListFormat(`${language}-US`);
+    const wouldEmpty = page.getByText(fill(admin.emptyZipCodes, { zipCodes: list.format([first, second]) }));
+    await expect(card).toContainText(`${first}, ${second}`);
+    await expect(card).toContainText(admin.active);
+    await pause.click();
+    await expect(wouldEmpty).toBeFocused();
+    await expect(news).toBeEmpty();
+    await expectGoodLayout(page);
+    await page.getByRole("button", { name: admin.dontPause }).click();
+    await expect(wouldEmpty).toHaveCount(0);
+    await expect(pause).toBeFocused();
+    await expect(card).toContainText(admin.active);
+    await pause.click();
+    await page.getByRole("button", { name: admin.pauseAnyway }).click();
+    await expect(card).toContainText(admin.paused);
+    await expect(wouldEmpty).toHaveCount(0);
+    const onlyPaused = page.locator("section").filter({ hasText: admin.onlyPaused });
+    await expect(onlyPaused).toContainText(first);
+    await expectGoodLayout(page);
+
+    // The filter leads to the dealers it shows, without scrolling.
     await page.getByRole("link", { name: new RegExp(`^${admin.paused} \\d`) }).click();
     await expect(card).toHaveCount(1);
+    await expect(page.getByText(fill(admin.showingOnly, { status: admin.paused }))).toBeInViewport();
+    await expect(page.getByRole("rowheader").first()).toBeInViewport();
     await page.getByRole("link", { name: new RegExp(`^${admin.active} \\d`) }).click();
     await expect(card).toHaveCount(0);
 
     // The paused dealer can still sign in, and is told.
-    await page.getByRole("button", { name: words.signIn.signOut }).click();
-    await expect(page).toHaveURL(`/${language}/dealer/sign-in`);
-    await signIn(page, language, email);
-    await expect(page.getByText(words.dealerHome.paused)).toBeVisible();
+    const visitor = await browser.newContext(test.info().project.use);
+    const dealerPage = await visitor.newPage();
+    await signIn(dealerPage, language, email);
+    await expect(dealerPage.getByText(words.dealerHome.paused)).toBeVisible();
+    await expectGoodLayout(dealerPage);
+    await visitor.close();
+
+    // With another dealer there, resuming and pausing take one tap.
+    const other = await makePlainDealer(`Other ${name}`, [first, second]);
+    await page.goto(`/${language}/admin`);
+    const own = page.getByRole("row").filter({ hasText: name }).filter({ hasNotText: `Other ${name}` });
+    await page.getByRole("button", { name: `${admin.resume} ${name}`, exact: true }).click();
+    await expect(own).toContainText(admin.active);
+    await page.getByRole("button", { name: `${admin.pause} ${name}`, exact: true }).click();
+    await expect(own).toContainText(admin.paused);
+    await page.getByRole("button", { name: `${admin.resume} ${name}`, exact: true }).click();
+    await expect(own).toContainText(admin.active);
+    await dealers().doc(other).delete();
+
+    // A name that exists already is only a warning.
+    await addForm.getByLabel(admin.name).fill(name);
+    await addForm.getByLabel(admin.emails).fill(`twin-${email}`);
+    await addForm.getByLabel(admin.zipCodes).fill(second);
+    await addForm.getByRole("checkbox", { name: words.languageNames.en }).check();
+    await add.click();
+    await expect(addForm.getByRole("alert")).toHaveText(fill(admin.sameName, { name }));
+    await addForm.getByRole("button", { name: admin.addAnyway }).click();
+    await expect(news).toContainText(admin.added);
+    await expect(card).toHaveCount(2);
+  });
+
+  test(`the admin edits a dealer in ${language}`, async ({ page, browser }) => {
+    // Many screens, each checked at every width.
+    test.slow();
+    const { admin } = words;
+    const { email: adminEmail } = await makeAdmin();
+    const name = `Edited ${language} ${test.info().project.name}`;
+    const { email, dealerId } = await makeDealer(name);
+    const colleague = `colleague-${email}`;
+    const [first, second, third] = zipCodes(newZipCodes(), 3);
+    await dealers().doc(dealerId).update({ zipCodes: [first, second] });
+    const visitor = await browser.newContext(test.info().project.use);
+    const dealerPage = await visitor.newPage();
+    await signIn(dealerPage, language, email);
+    await expect(dealerPage).toHaveURL(`/${language}/dealer`);
+    await signIn(page, language, adminEmail);
+
+    // Someone else signs in now, in another ZIP code, and under a new name.
+    const edit = page.getByRole("button", { name: `${admin.edit} ${name}`, exact: true });
+    await edit.click();
+    const editForm = page.getByRole("region", { name: fill(admin.editTitle, { name }) });
+    await expect(editForm.getByRole("heading")).toBeFocused();
+    await expect(editForm.getByLabel(admin.emails)).toHaveValue(email);
+    await expectGoodLayout(page);
+    await editForm.getByRole("button", { name: admin.cancel }).click();
+    await expect(editForm).toHaveCount(0);
+    await expect(edit).toBeFocused();
+    await edit.click();
+    const newName = `${name} renamed`;
+    await editForm.getByLabel(admin.name).fill(newName);
+    await editForm.getByLabel(admin.emails).fill(colleague);
+    await editForm.getByLabel(admin.zipCodes).fill(`${second}, ${third}`);
+    await editForm.getByRole("button", { name: admin.save }).click();
+    // The dropped ZIP code would have nobody, so it asks once more.
+    await expect(editForm.getByRole("alert")).toHaveText(fill(admin.emptyZipCodes, { zipCodes: first }));
+    await expectGoodLayout(page);
+    await editForm.getByRole("button", { name: admin.saveAnyway }).click();
+    await expect(editForm).toHaveCount(0);
+    const message = page.getByText(admin.saved);
+    await expect(message).toBeFocused();
+    const address = `${new URL(page.url()).origin}/${language}/dealer/sign-in`;
+    await expect(message).toContainText(fill(admin.tellThem, { address, emails: colleague }));
+    const renamed = page.getByRole("row").filter({ hasText: newName });
+    await expect(renamed).toContainText(colleague);
+    await expect(renamed).toContainText(`${second}, ${third}`);
+    await expectGoodLayout(page);
+    expect((await people().doc(email).get()).exists).toBe(false);
+
+    // Whoever was signed in with the old email is out.
+    await dealerPage.reload();
+    await expect(dealerPage).toHaveURL(`/${language}/dealer/sign-in`);
+    await visitor.close();
+
+    // The message does not stay after something else was done.
+    await expect(message).toBeVisible();
+    await page.getByRole("button", { name: `${admin.edit} ${newName}` }).click();
+    await expect(message).toHaveCount(0);
+  });
+
+  test(`the admin sees each dealer's leads as numbers only in ${language}`, async ({ page }) => {
+    const { admin } = words;
+    const { email: adminEmail } = await makeAdmin();
+    const name = `Counted ${language} ${test.info().project.name}`;
+    const { dealerId, leadId } = await makeDealer(name, "a.rather.long.name.of.a.salesperson");
+    const leads = leadsOf(dealers().doc(dealerId));
+    const lead = (await leads.doc(leadId).get()).data()!;
+    const hoursAgo = (hours: number) => Timestamp.fromMillis(Date.now() - hours * 60 * 60 * 1000);
+    await leads.add({ ...lead, createdAt: hoursAgo(20 * 24 + 1) });
+    await leads.add({ ...lead, status: "sold", createdAt: hoursAgo(40 * 24) });
+
+    await signIn(page, language, adminEmail);
+    const row = page.getByRole("row").filter({ hasText: name });
+    await expect(row).toContainText(fill(admin.thisWeek, { count: "1" }));
+    await expect(row).toContainText(fill(admin.stillNew, { count: "2" }));
+    const time = language === "es" ? "20 días" : "20 days";
+    await expect(row).toContainText(fill(admin.longestWait, { time }));
+    // Of all dealers together, so other tests add to it.
+    await expect(page.getByText(admin.leadsThisWeek).locator("xpath=following-sibling::dd")).toHaveText(/^[1-9]\d*$/);
+
+    // The long email breaks between its parts, never inside one.
+    const lines = await row.getByRole("rowheader").evaluate((cell) => {
+      const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      const found: number[] = [];
+      while (texts.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(texts.currentNode);
+        if (texts.currentNode.parentElement !== cell) found.push(range.getClientRects().length);
+      }
+      return found;
+    });
+    expect(lines.length).toBeGreaterThan(5);
+    expect(new Set(lines)).toEqual(new Set([1]));
+
+    // Nothing of the shoppers, not even in what the page holds for its scripts.
+    const html = await page.content();
+    expect(html).toContain(name);
+    for (const detail of [lead.name, lead.mobile!, leadId]) expect(html).not.toContain(detail);
     await expectGoodLayout(page);
   });
 }

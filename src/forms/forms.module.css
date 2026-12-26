@@ -56,6 +56,24 @@
   border-color: var(--color-error);
 }
 
+/* As tall as what is in it, where the browser can do that. */
+textarea.input {
+  display: block;
+  resize: vertical;
+  field-sizing: content;
+}
+
+/* A row of its own among fields that stand side by side. */
+.wide {
+  grid-column: 1 / -1;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
 .choices {
   display: flex;
   flex-wrap: wrap;

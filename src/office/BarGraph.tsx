@@ -3,19 +3,35 @@ import styles from "./graphs.module.css";
 
 type Bar = { label: string; count: number };
 
-/** A bar for each label, longest for the highest count. */
-export function BarGraph({ title, bars }: { title: string; bars: Bar[] }) {
+const FIRST = 8;
+
+type GraphProps = { title: string; bars: Bar[]; showAll: string; showFewer: string };
+
+/** A bar for each label, longest for the highest count. The first eight, then the rest on a tap. */
+export function BarGraph({ title, bars, showAll, showFewer }: GraphProps) {
   const most = Math.max(...bars.map(({ count }) => count));
+  const list = (some: Bar[]) => (
+    <ul>
+      {some.map((bar) => (
+        <li key={bar.label} className={styles.bar}>
+          <BarContent {...bar} most={most} />
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section className={styles.graph}>
       <h2 className={styles.title}>{title}</h2>
-      <ul>
-        {bars.map((bar) => (
-          <li key={bar.label} className={styles.bar}>
-            <BarContent {...bar} most={most} />
-          </li>
-        ))}
-      </ul>
+      {list(bars.slice(0, FIRST))}
+      {bars.length > FIRST && (
+        <details className={styles.rest}>
+          <summary>
+            <span className={styles.closed}>{showAll}</span>
+            <span className={styles.open}>{showFewer}</span>
+          </summary>
+          {list(bars.slice(FIRST))}
+        </details>
+      )}
     </section>
   );
 }

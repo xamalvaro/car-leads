@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { isLanguage } from "@/language/language";
 import { FrontDoor } from "@/office/FrontDoor";
 import { requestSignInLink } from "@/signIn/actions";
+import { homePage, signedIn } from "@/signIn/session";
 import { SignInForm } from "@/signIn/SignInForm";
 import { wordsFor } from "@/words/words";
 
@@ -18,6 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SignInPage({ params, searchParams }: Props) {
   const { language } = await params;
   if (!isLanguage(language)) notFound();
+  const current = await signedIn();
+  if (current) redirect(homePage(language, current.user.role));
   const { signIn } = wordsFor(language);
   const expired = (await searchParams).link === "expired";
 
