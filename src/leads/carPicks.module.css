@@ -159,7 +159,8 @@ h2 + .preview {
   font-weight: var(--font-weight-button);
 }
 
-.sent summary {
+.sent summary,
+.preview summary {
   align-content: center;
   min-height: var(--tap-target);
   cursor: pointer;

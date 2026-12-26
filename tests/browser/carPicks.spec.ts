@@ -35,6 +35,11 @@ for (const language of LANGUAGES) {
       page.getByRole("link", { name: fill(carPicks.listingOf, { car: carName(picks[0].car) }) }),
     ).toHaveAttribute("href", listing);
     await expect(page.getByRole("main").getByText(carPicks.listing)).toHaveCount(1);
+    // What the shopper reads in the other language, folded, in the salesperson's own.
+    const meaning = page.getByText(words.offerMessage.price);
+    await expect(meaning).toBeHidden();
+    await page.getByText(fill(carPicks.messageMeaning, { language: words.languageNames[language] })).click();
+    await expect(meaning).toBeVisible();
     await expectGoodLayout(page);
 
     // Nothing goes out before a person has checked every car.
@@ -49,9 +54,14 @@ for (const language of LANGUAGES) {
     await expectGoodLayout(page);
     await page.getByLabel(carPicks.chooser.search).fill("no such car");
     await expect(page.getByText(carPicks.chooser.none)).toBeVisible();
+    await page.getByLabel(carPicks.chooser.search).fill(words.bodyTypes.truck);
+    await expect(page.getByRole("dialog").getByRole("listitem").first()).toContainText(words.bodyTypes.truck);
     await page.getByLabel(carPicks.chooser.search).fill(swapped.id);
     await page.getByRole("button", { name: carName(swapped) }).click();
+    const count = page.getByRole("listitem").filter({ hasText: new RegExp(`^\\d+ ${carPicks.counts.picked}$`) });
+    await expect(count).toHaveText(`3 ${carPicks.counts.picked}`);
     await page.getByRole("button", { name: fill(carPicks.removeCar, { car: carName(picks[2].car) }) }).click();
+    await expect(count).toHaveText(`2 ${carPicks.counts.picked}`);
     await expect(names).toHaveText([carName(picks[0].car), carName(swapped)]);
     await expect(page.getByRole("button", { name: carPicks.add })).toBeFocused();
 
@@ -87,6 +97,8 @@ for (const language of LANGUAGES) {
     await page.getByRole("link", { name: words.leadPage.back }).click();
     const row = page.getByRole("row").filter({ hasText: "Test Shopper" });
     await expect(row).toContainText(words.dealerHome.unconfirmed);
+    const waiting = words.dealerHome.waiting.replace("{time}", "");
+    await expect(row).toContainText(waiting);
     await expectGoodLayout(page);
 
     // "No" brings the same cars back, with their prices and ticks.
@@ -105,8 +117,14 @@ for (const language of LANGUAGES) {
     await expect(sent.getByRole("heading", { name: carPicks.sentTitle, exact: true })).toBeInViewport();
     await expectGoodLayout(page);
 
+    // Still new, because nobody reached them, but not waiting for a first answer any more.
+    const shopper = page.getByRole("region", { name: words.dealerHome.shopper, exact: true });
+    await expect(shopper).toContainText(words.leadStatus.new);
+    await expect(shopper).toContainText(words.dealerHome.awaitsReply);
+
     // More cars later: others first, and the first sending stays.
     await page.getByRole("button", { name: carPicks.sendMore }).click();
+    await expect(page.getByText(wordsFor(other).offerMessage.again.several.split("{count} ")[1])).toHaveCount(1);
     await expect(names).toHaveCount(3);
     await expect(names.filter({ hasText: carName(picks[0].car) })).toHaveCount(0);
     await page.getByRole("button", { name: fill(carPicks.swapCar, { car: await names.first().innerText() }) }).click();
@@ -122,6 +140,8 @@ for (const language of LANGUAGES) {
     const total = fill(words.dealerHome.carsSent, { count: "5", day: "" });
     await expect(row).toContainText(total);
     await expect(row).not.toContainText(words.dealerHome.unconfirmed);
+    await expect(row).toContainText(words.dealerHome.awaitsReply);
+    await expect(row).not.toContainText(waiting);
     await expectGoodLayout(page);
 
     // Taking one back leaves the other.
@@ -174,6 +194,45 @@ for (const language of LANGUAGES) {
     await expectGoodLayout(page);
   });
 
+  test(`without signal, the problem shows right where they pressed in ${language}`, async ({ browser }) => {
+    const { leadPage, leadStatus } = words;
+    const { email, dealerId, leadId } = await makeDealer();
+    await setStock(dealerId);
+    const sending = {
+      id: "one", cars: MADE_UP_STOCK.slice(0, 3), by: "text" as const, sentAt: Timestamp.now(),
+      sentBy: email, confirmed: null,
+    };
+    await leadsOf(dealers().doc(dealerId)).doc(leadId).update({ offers: [sending] });
+    // A page of its own, because the browser counts a missing connection as an error.
+    const context = await browser.newContext(test.info().project.use);
+    const page = await context.newPage();
+    await signIn(page, language, email);
+    await page.getByRole("link", { name: "Test Shopper" }).click();
+    await expect(page.getByRole("heading", { name: carPicks.question })).toBeVisible();
+    await context.setOffline(true);
+    const alert = page.getByRole("main").getByRole("alert");
+    for (const name of [
+      leadPage.calledNoAnswer, leadStatus.reached, leadStatus.bad, leadPage.badReasons.duplicate, carPicks.yes,
+    ]) {
+      const button = page.getByRole("main").getByRole("button", { name, exact: true });
+      await button.click();
+      if (name === leadStatus.bad) continue;
+      const problem = alert.filter({ hasText: name === carPicks.yes ? carPicks.problems.failed : leadPage.failed });
+      await expect(problem.last()).toBeInViewport({ ratio: 1 });
+      const [pressed, shown] = [(await button.boundingBox())!, (await problem.last().boundingBox())!];
+      // Only its own group of buttons is between them.
+      expect(shown.y - pressed.y, name).toBeLessThan(260);
+      expect(shown.y, name).toBeGreaterThan(pressed.y);
+    }
+    // With the signal back, the same button works and the problem goes.
+    await context.setOffline(false);
+    await page.getByRole("button", { name: carPicks.yes }).click();
+    await expect(page.getByRole("region", { name: carPicks.sentTitle, exact: true })).toBeVisible();
+    await expect(alert.filter({ hasText: carPicks.problems.failed })).toHaveCount(1);
+    await expectGoodLayout(page);
+    await context.close();
+  });
+
   test(`a salesperson sees every answer, calls, and records what happened in ${language}`, async ({ page }) => {
     const { leadPage, leadStatus, contact } = words;
     const { email, dealerId, leadId } = await makeDealer();
@@ -198,6 +257,9 @@ for (const language of LANGUAGES) {
     // What they skipped leaves nothing behind.
     await expect(shopper).not.toContainText(leadPage.wantedCar);
     await expect(shopper).not.toContainText(leadPage.priceRange);
+    // The message asks about the visit, in the shopper's language.
+    const visit = fill(wordsFor("en").offerMessage.visit.coming, { day: visitDayText(visitDay, "en") });
+    await expect(page.getByText(visit).first()).toBeVisible();
 
     await expect(page.getByRole("link", { name: fill(leadPage.callNumber, { mobile: "951-555-0100" }) }))
       .toHaveAttribute("href", "tel:9515550100");
@@ -214,10 +276,20 @@ for (const language of LANGUAGES) {
     await expect(page.getByRole("status").filter({ hasText: email })).toContainText(leadPage.calledReached);
     await expectGoodLayout(page);
 
+    // After a sale, nothing asks to call or offers cars, until someone wants to send more.
+    const call = page.getByRole("link", { name: fill(leadPage.callNumber, { mobile: "951-555-0100" }) });
+    await expect(call).toBeVisible();
+    await expect(page.getByRole("checkbox")).toHaveCount(3);
     await tap(leadStatus.sold);
     await expect(status(leadStatus.sold)).toHaveAttribute("aria-pressed", "true");
+    await expect(call).toHaveCount(0);
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await expectGoodLayout(page);
+    await tap(carPicks.sendMore);
+    await expect(page.getByRole("checkbox")).toHaveCount(3);
     await tap(leadPage.undo);
     await expect(status(leadStatus.reached)).toHaveAttribute("aria-pressed", "true");
+    await expect(call).toBeVisible();
 
     await tap(leadStatus.bad);
     await expectGoodLayout(page);
@@ -253,8 +325,8 @@ for (const language of LANGUAGES) {
     await expect(
       page.getByText(fill(carPicks.askedNotes.outsideRange, { car: "2022 Toyota Camry SE", price: "$24,900" })),
     ).toBeVisible();
-    await expect(page.getByText(wordsFor("en").offerMessage.outsideRange)
-      .or(page.getByText(wordsFor("es").offerMessage.outsideRange))).toHaveCount(1);
+    await expect(page.getByText(wordsFor("en").offerMessage.aboveRange)
+      .or(page.getByText(wordsFor("es").offerMessage.aboveRange)).filter({ visible: true })).toHaveCount(1);
     await expectGoodLayout(page);
   });
 

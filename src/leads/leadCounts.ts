@@ -1,7 +1,8 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { adminOnly } from "@/database/access";
-import { dealers, leadsOf } from "@/database/collections";
+import { dealers, leadsOf, type LeadDocument } from "@/database/collections";
 import { californiaDay } from "./californiaDay";
+import { isWaiting, WAITING_FIELDS } from "./leads";
 import { leadsPerWeek } from "./leadsPerWeek";
 
 const HOUR = 60 * 60 * 1000;
@@ -11,14 +12,15 @@ const MOST_READ = 200;
 /** Numbers and times only. The admin never sees who the shoppers are. */
 export type LeadCounts = {
   thisWeek: number;
-  stillNew: number;
-  /** When the lead that has waited longest came in. Null if none is new. */
-  oldestNew: Date | null;
-  /** Not every new lead was looked at, so one may have waited even longer. */
-  maybeOlder: boolean;
+  /** How many leads nobody has answered. */
+  waiting: number;
+  /** When the one that has waited longest came in. Null if none is waiting. */
+  waitingSince: Date | null;
+  /** Not every new lead was looked at, so more may be waiting, and longer. */
+  maybeMore: boolean;
 };
 
-/** For the admin: how many leads each dealer got, and how many are still waiting. */
+/** For the admin: how many leads each dealer got, and how many nobody has answered. */
 export async function leadCounts(
   session: string,
   dealerIds: string[],
@@ -29,21 +31,26 @@ export async function leadCounts(
   return Promise.all(
     dealerIds.map(async (dealerId) => {
       const leads = leadsOf(dealers().doc(dealerId));
-      const stillNew = leads.where("status", "==", "new");
       // The oldest one is picked here, because having the database sort them by time
-      // needs an index of its own. Nothing but the times leaves the database.
-      const [thisWeek, waiting] = await Promise.all([
+      // needs an index of its own. One more than we look at says whether there are more.
+      const [thisWeek, stillNew] = await Promise.all([
         leads.where("createdAt", ">=", weekStart).count().get(),
-        stillNew.select("createdAt").limit(MOST_READ).get(),
+        leads
+          .where("status", "==", "new")
+          .select("createdAt", ...WAITING_FIELDS)
+          .limit(MOST_READ + 1)
+          .get(),
       ]);
-      const cameIn = waiting.docs.map((lead) => (lead.get("createdAt") as Timestamp).toMillis());
-      const all =
-        waiting.size < MOST_READ ? waiting.size : (await stillNew.count().get()).data().count;
+      const cameIn = stillNew.docs
+        .slice(0, MOST_READ)
+        .map((lead) => lead.data() as Pick<LeadDocument, "createdAt" | (typeof WAITING_FIELDS)[number]>)
+        .filter(isWaiting)
+        .map(({ createdAt }) => createdAt.toMillis());
       return {
         thisWeek: thisWeek.data().count,
-        stillNew: all,
-        oldestNew: cameIn.length ? new Date(Math.min(...cameIn)) : null,
-        maybeOlder: all > waiting.size,
+        waiting: cameIn.length,
+        waitingSince: cameIn.length ? new Date(Math.min(...cameIn)) : null,
+        maybeMore: stillNew.size > MOST_READ,
       };
     }),
   );

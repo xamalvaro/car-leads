@@ -1,0 +1,6 @@
+.before {
+  padding: 8px 14px;
+  border: var(--border) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-curb);
+}

@@ -9,9 +9,9 @@ import { changePaused, submitChanges, submitNewDealer } from "./actions";
 import { DealerForm } from "./DealerForm";
 import type { Dealer } from "./dealers";
 
-/** A dealer with its leads in numbers. The longest wait is null if no lead is new. */
+/** A dealer with its leads in numbers. The longest wait is null if no lead is waiting. */
 export type DealerRow = Dealer & {
-  leads: { thisWeek: number; stillNew: number; longestWait: string | null };
+  leads: { thisWeek: string; waiting: string; longestWait: { text: string; tooLong: boolean } | null };
 };
 
 type Props = {
@@ -24,8 +24,16 @@ type Props = {
   languageNames: Words["languageNames"];
 };
 
-/** What the last save did: which dealer, or "new", and the emails that can now sign in. */
-type News = { about: string; emails: string[]; show: string };
+/** What the last save did, to which dealer or "new". */
+type News = {
+  about: string;
+  what: string;
+  /** The ones that can now sign in. */
+  emails: string[];
+  /** The ones that no active dealer serves any more. */
+  emptyZipCodes: string[];
+  show: string;
+};
 
 const EMPTY = { name: "", emails: "", zipCodes: "", languages: [] };
 
@@ -42,11 +50,14 @@ export function DealerDesk({
   const news = saved?.show === show ? saved : null;
   const forForms = { words, language, languageNames };
 
-  function change({ id, paused }: Dealer, seen: string[] = []) {
+  function change({ id, name, paused }: Dealer, seen: string[] = []) {
     setNews(null);
     startChange(async () => {
-      const zipCodes = await changePaused(id, !paused, seen);
-      setAsking(zipCodes.length ? { id, zipCodes } : null);
+      const { saved, emptyZipCodes } = await changePaused(id, !paused, seen);
+      setAsking(saved ? null : { id, zipCodes: emptyZipCodes });
+      if (saved && emptyZipCodes.length) {
+        setNews({ about: id, what: fill(words.nowPaused, { name }), emails: [], emptyZipCodes, show });
+      }
     });
   }
 
@@ -61,14 +72,27 @@ export function DealerDesk({
     document.getElementById(`${button}-${id}`)?.focus();
   }
 
-  const tellThem = (emails: string[]) =>
-    fill(words.tellThem, {
-      address: signInAddress,
-      emails: new Intl.ListFormat(`${language}-US`, { type: "disjunction" }).format(emails),
-    });
+  const newsText = ({ what, emails, emptyZipCodes }: News) =>
+    [
+      what,
+      emptyZipCodes.length > 0 &&
+        fill(words.leftEmpty, {
+          zipCodes: new Intl.ListFormat(`${language}-US`).format(emptyZipCodes),
+        }),
+      emails.length > 0 &&
+        fill(words.tellThem, {
+          address: signInAddress,
+          emails: new Intl.ListFormat(`${language}-US`, { type: "disjunction" }).format(emails),
+        }),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  // Pausing takes a dealer out of a list of only the active ones.
+  const isGone = news && news.about !== "new" && !dealers.some(({ id }) => id === news.about);
 
   return (
     <>
+      {isGone && <Message>{newsText(news)}</Message>}
       {!dealers.length && <p>{words.none}</p>}
       {dealers.length > 0 && (
         <table className={office.table}>
@@ -102,14 +126,15 @@ export function DealerDesk({
                     </td>
                     <td data-label={words.leads}>
                       <span className={`${office.under} ${office.numbers}`}>
-                        {fill(words.thisWeek, { count: String(leads.thisWeek) })}
+                        {leads.thisWeek}
                       </span>
-                      <span className={office.under}>
-                        {fill(words.stillNew, { count: String(leads.stillNew) })}
-                      </span>
-                      {leads.longestWait && (
-                        <span className={office.under}>{leads.longestWait}</span>
-                      )}
+                      <span className={office.under}>{leads.waiting}</span>
+                      {leads.longestWait &&
+                        (leads.longestWait.tooLong ? (
+                          <strong className={office.late}>{leads.longestWait.text}</strong>
+                        ) : (
+                          <span className={office.under}>{leads.longestWait.text}</span>
+                        ))}
                     </td>
                     <td data-label={words.serves}>
                       {zipCodes.join(", ")}
@@ -167,7 +192,8 @@ export function DealerDesk({
                               const result = await submitChanges(id, before, typed, seen);
                               if (result.saved) {
                                 const added = result.emails.filter((one) => !emails.includes(one));
-                                setNews({ about: id, emails: added, show });
+                                const { emptyZipCodes } = result.warnings;
+                                setNews({ about: id, what: words.saved, emails: added, emptyZipCodes, show });
                                 setEditing(null);
                               }
                               return result;
@@ -178,11 +204,7 @@ export function DealerDesk({
                             }}
                           />
                         )}
-                        {isNews && (
-                          <Message>
-                            {words.saved} {news.emails.length > 0 && tellThem(news.emails)}
-                          </Message>
-                        )}
+                        {isNews && <Message>{newsText(news)}</Message>}
                       </td>
                     </tr>
                   )}
@@ -200,16 +222,14 @@ export function DealerDesk({
         save={async (typed, seen) => {
           setNews(null);
           const result = await submitNewDealer(typed, seen);
-          if (result.saved) setNews({ about: "new", emails: result.emails, show });
+          if (result.saved) {
+            setNews({ about: "new", what: words.added, emails: result.emails, emptyZipCodes: [], show });
+          }
           return result;
         }}
         news={
-          news?.about === "new" && (
-            <>
-              <p>{words.added}</p>
-              <p>{tellThem(news.emails)}</p>
-            </>
-          )
+          // One of its own for each dealer added, so that it comes into view every time.
+          news?.about === "new" && <Message key={news.emails.join()}>{newsText(news)}</Message>
         }
       />
     </>
@@ -231,10 +251,14 @@ function Email({ email }: { email: string }) {
   );
 }
 
-/** Takes the focus when it appears, so that screen readers read it. */
+/** Takes the focus when it appears, which brings it into view and has screen readers read it. */
 function Message({ children }: { children: ReactNode }) {
   const message = useRef<HTMLParagraphElement>(null);
   useEffect(() => message.current?.focus(), []);
+  // The list can change after it, and push the message out of view.
+  useEffect(() => {
+    if (document.activeElement === message.current) message.current?.scrollIntoView({ block: "nearest" });
+  });
   return <p ref={message} tabIndex={-1} className={forms.news}>{children}</p>;
 }
 

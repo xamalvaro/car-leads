@@ -9,7 +9,7 @@ import { changesTo, checkDealer, type DealerDetails, type Problem, type Typed } 
 export type Warnings = {
   /** Another dealer has this name. */
   usedName: string | null;
-  /** ZIP codes that would have no active dealer left. */
+  /** ZIP codes that would have no active dealer left. After saving, the ones that have none. */
   emptyZipCodes: string[];
 };
 
@@ -27,8 +27,8 @@ const refused = (...problems: Problem[]): SaveDealerResult => ({
   saved: false, emails: [], problems, warnings: NO_WARNINGS,
 });
 
-const savedWith = ({ emails }: DealerDetails): SaveDealerResult => ({
-  saved: true, emails, problems: [], warnings: NO_WARNINGS,
+const savedWith = ({ emails }: DealerDetails, emptyZipCodes: string[] = []): SaveDealerResult => ({
+  saved: true, emails, problems: [], warnings: { ...NO_WARNINGS, emptyZipCodes },
 });
 
 /** The session goes along to the database, which refuses anyone but the admin. */
@@ -83,22 +83,23 @@ export async function submitChanges(
   }
   if (result !== "saved") return refused({ name: "emailsTaken", wrong: result.emailsTaken });
   refresh();
-  return savedWith(dealer);
+  return savedWith(dealer, emptyZipCodes);
 }
 
 /**
  * Pauses or resumes a dealer. Before a pause that leaves ZIP codes without an active
- * dealer, it only answers with those, until the admin has `seen` them.
+ * dealer, it only answers with those, until the admin has `seen` them. After it, it says
+ * which ones have none.
  */
 export async function changePaused(
   dealerId: string,
   paused: boolean,
   seen: string[],
-): Promise<string[]> {
+): Promise<{ saved: boolean; emptyZipCodes: string[] }> {
   const session = await sessionOrFail();
-  const empty = paused ? await onlyServedBy(session, dealerId) : [];
-  if (empty.some((zip) => !seen.includes(zip))) return empty;
+  const emptyZipCodes = paused ? await onlyServedBy(session, dealerId) : [];
+  if (emptyZipCodes.some((zip) => !seen.includes(zip))) return { saved: false, emptyZipCodes };
   await setPaused(session, dealerId, paused);
   refresh();
-  return [];
+  return { saved: true, emptyZipCodes };
 }

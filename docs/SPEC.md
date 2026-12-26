@@ -27,7 +27,7 @@ Prove, with one pilot dealer in Riverside, that our leads get reached, visit and
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
 |---|---|---|
-| Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. A repeat request within 90 days from the same number or email goes to the same dealer, if it still matches. The shopper sees "a dealership near you", and names only in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent record keeps the name of the dealer who got the request. |
+| Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. A repeat request within 90 days from the same number or email, or any other from the same open page, goes to the same dealer, if it still matches. The shopper sees "a dealership near you", and names only in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent record keeps the name of the dealer who got the request. |
 | How does the dealer get a lead? | Email with a link that opens that lead. Text alerts once the sender registration is done. | Works on day one, no new habit to learn. |
 | How do dealers sign in? | A link sent to their email, no password. Linked from the footer of every public page. | Less friction, no passwords to protect. |
 | Which area first? | Riverside, with Moreno Valley covered too (Alvaro, 2026-12-23). The ZIP codes are set for each dealer on the admin page. Others see a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
@@ -41,34 +41,34 @@ No ad money is spent without Alvaro's separate OK.
    "See if you qualify for a car", the free list, one button, what dealerships usually look at, and that we are not a lender.
 2. **Free list**, for everyone, wherever they live: what the car is for, then way to pay, income questions (switched off for now), down payment and trade-in, all optional except the first. Then the list: what to have ready, from their answers. It can be copied. It says what to bring and ask, never how likely a yes is, and that nobody has approved them or checked their credit.
    - Someone who pays cash or uses their own bank is not asked about income, and none is kept for them. They see "Ask a dealership for cars" instead of "Ask a dealership if I qualify". Someone who pays cash for the whole price is not asked for a down payment either.
-3. **ZIP code**, before any contact details. Outside the area there is no contact form, and the list still stands. It says about how many questions come next.
+3. **ZIP code**, before any contact details. Outside the area there is no contact form, and the list still stands. It says about how many steps come next, the same number as the count on the next screen. Outside the area, another ZIP code can be typed right there.
 4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): the price range they have in mind, how soon they need a car, a call or a visit, best time to call or the visit's day, preferred contact method, then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next, that this is not a credit application and gives nobody permission to check their credit, and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
    - **How to contact them**, one question: call me, text me, email me, or I'd like to visit. A visit asks for a day in the next seven, or "not sure yet", and how to confirm it. The time of day is not asked: Alvaro found it redundant (2026-12-23). It is a request, not a booking.
    - **Mobile number**: checked only for its form, ten digits. Someone who chooses email gives no number.
-   - **Summary**: the last screen shows name, number or email, and day or best time, each with "Change".
+   - **Summary**: the last screen shows name, number or email, and day or best time, each with "Change". "See all your answers" opens the rest: what the car is for, way to pay, down payment, trade-in, price range, how soon, the car in mind and the ZIP code, each with "Change", and "Skipped" where there is no answer.
    - **After a reload**: tapped answers and the ZIP code stay in that browser tab until sending. Name, number, email and the typed car are never kept.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
    - **Trade-in**: yes and paid off, yes and still owing, or no. We never set or suggest its price.
    - **How soon** and **down payment**: optional, so the dealership can get ready. We never judge or add up the numbers.
-   - **Price range**: optional, one tap, in four ranges, from "Less than $15,000" to "$30,000 or more". The page says that fewer than 3 cars may fit. A hint for the dealership when it picks the cars. It never changes the dealer match, and is not the old budget steps.
+   - **Price range**: optional, one tap, in four ranges, from "Less than $15,000" to "$30,000 or more". The page says that the dealership sends up to 3 cars that fit, and in some ranges may send fewer. A hint for the dealership when it picks the cars. It never changes the dealer match, and is not the old budget steps.
    - **Way to pay**: cash, a dealership loan, their own bank, or not sure. It is what they plan, not an application.
    - **Income range**: monthly income before tax, in tappable ranges, with "I'd rather not say". It never changes the dealer match or whether the shopper can send the request. While switched off it is neither shown nor saved.
    - **Income source**: a job, their own business or somewhere else, then for how long. Same switch and same rules as the range. "Somewhere else" on purpose does not ask about benefits or support payments.
-5. **Confirmation**: only says the request was received, that a dealership near them will be in touch, and that nothing is approved yet. It repeats how and where they will be contacted, and gives the email to change or cancel. No vehicle or price details.
+5. **Confirmation**: only says the request was received, that a dealership near them will be in touch, and that nothing is approved yet. It repeats how and where they will be contacted, and gives the email to change or cancel, which opens with a subject and lines to complete. Someone who goes back to the first page sees there that they already sent a request, and again before sending another. No vehicle or price details.
 
 Language, every answer and the ad that brought them are saved on the lead. All text, consent included, exists in both languages. A fluent Spanish speaker checks it before launch.
 
 ## Lead tracker (dealer)
 - List of our leads for that dealer only, newest first, with language, what the car is for, how soon, price range, down payment, contact details, call or visit request, best time to call, trade-in, way to pay, and the income answers if given.
 - Each lead opens with a one-line summary to read before calling (Alvaro, 2026-12-22), such as "Family car, $15,000 to $19,999, $2,000 down, needs it this week, paid-off trade-in, call in the evening, speaks Spanish." It uses only what the shopper told us, and leaves out what they skipped.
-- Lead status: new, reached, came in, sold. One tap to change, and to undo. A change is refused if someone else changed the lead first. Calls are recorded, and other leads from the same number or email are linked. The list sorts by newest or most urgent.
+- Lead status: new, reached, came in, sold. One tap to change, and to undo. A change is refused if someone else changed the lead first. Calls are recorded, and other leads from the same number or email are linked. The list sorts by newest or most urgent. A lead waits for its first answer until someone calls, even without reaching them, or says that a message with cars was sent. Its status does not change by itself for that. A visit day that passed without an answer comes first.
 - "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
 - "Asked us to stop" flags an opt-out, which reaches Alvaro.
 
 ## Car picks (dealer)
 - Opening a lead shows up to 3 cars from the dealer's own stock. The bot only looks at what the car is for, the price range and the car they typed. It never sees a name, language, ZIP code or income.
 - Someone who names a car gets that model first, then the same kind of car: a Camry brings sedans, not SUVs, whatever the car is for (Alvaro, 2026-12-25). Small typing mistakes are fine.
-- The one car it may pick outside the price range is the model they named, the nearest one, up to $5,000 outside (Claude's limit, can be changed). The page tells the salesperson, and the message marks that car as not in the range the shopper chose.
+- The one car it may pick outside the price range is the model they named, the nearest one, up to $5,000 outside (Claude's limit, can be changed). The page tells the salesperson. If it costs more than the range, the message says so.
 - The page also says when the model is not in stock, or when the bot can't tell which car they typed.
 - It never picks any other car outside the price range, or of an unsuitable kind, to fill up the three. When fewer fit, the page says so.
 - Each car links to its own page on the dealer's website, with the photos, for the salesperson and in the shopper's message (Alvaro, 2026-12-25). We don't copy the photos.
@@ -79,7 +79,7 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 ## Results (Alvaro)
 - Ad spend typed in by hand, by week and language.
 - Requests, usable leads, reached, came in, sold, and cost of each, by language and dealer.
-- Add, edit or pause a dealer. Built: leads this week, still new and longest wait for each dealer. See opt-outs.
+- Add, edit or pause a dealer. Built: leads since Monday, leads waiting for a first answer and the longest wait for each dealer. A wait of more than a day stands out. See opt-outs.
 
 ## Pilot targets (Claude's guesses, to compare against)
 Usable leads at $60 or less each, at least half reached, at least one in five coming in. Fewer than about 100 leads cannot give a reliable close rate.

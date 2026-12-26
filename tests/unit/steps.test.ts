@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { visitDays } from "@/leads/californiaDay";
-import { contactSteps, furthestRequestStep, listSteps } from "@/shopper/requestSteps";
+import { contactSteps, furthestRequestStep, listSteps, placeOf, REQUEST_LENGTH } from "@/shopper/requestSteps";
 import { allSteps, stepToShow, type RequestProgress } from "@/shopper/steps";
 import { typedRequest } from "../madeUpRequest";
 
@@ -86,6 +86,29 @@ describe("the steps of a request", () => {
       expect(listSteps({ ...job, payment }, true)).not.toContain("incomeSource");
     }
     expect(listSteps({ ...job, payment: "ownBank" }, true)).toContain("downPayment");
+  });
+
+  it("never counts down along the way, whatever they answer", () => {
+    const answers = [
+      { payment: "cash", request: "call", contactMethod: "text" },
+      { payment: "notSure", request: "call", contactMethod: "call" },
+      { payment: "ownBank", request: "visit", contactMethod: "call", incomeSource: "job" },
+      { payment: null, request: "call", contactMethod: "email", incomeSource: "job" },
+    ] as const;
+    for (const given of answers) {
+      for (const askIncome of [false, true]) {
+        const list = listSteps({ ...details, ...given }, askIncome);
+        for (const steps of [list, contactSteps({ ...details, ...given })]) {
+          const places = steps.map((step) => placeOf(step, askIncome));
+          const numbers = places.map(({ number }) => number);
+          expect(numbers).toEqual([...numbers].sort());
+          expect(numbers[0]).toBe(1);
+          expect(new Set(places.map(({ count }) => count))).toEqual(new Set([numbers.at(-1)]));
+        }
+      }
+    }
+    // What the ZIP code screen promises
+    expect(placeOf("priceRange", false)).toEqual({ number: 1, count: REQUEST_LENGTH });
   });
 
   it("stops at the first question that cannot be skipped", () => {

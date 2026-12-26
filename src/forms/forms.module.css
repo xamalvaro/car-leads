@@ -100,6 +100,12 @@ textarea.input {
   font-size: var(--font-size-small);
 }
 
+.problem,
+.news {
+  /* Not right at the edge when it comes into view. */
+  scroll-margin-block: calc(var(--header-height, 0px) + 12px) 12px;
+}
+
 .problem {
   color: var(--color-error);
   font-weight: var(--font-weight-button);

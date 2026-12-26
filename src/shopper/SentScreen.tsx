@@ -41,7 +41,7 @@ export function SentScreen({
         </p>
       )}
       <p>
-        {words.change} <ContactEmail />
+        {words.change} <ContactEmail start={words.changeEmail} />
       </p>
       <PanelButton onClick={onAgain}>{words.again}</PanelButton>
     </div>

@@ -18,7 +18,7 @@ type Props = {
   words: Words["admin"];
   language: Language;
   languageNames: Words["languageNames"];
-  /** What happened after saving. */
+  /** What happened after saving. It takes the focus itself. */
   news?: ReactNode;
 };
 
@@ -144,9 +144,7 @@ export function DealerForm({
             </button>
           )}
         </div>
-        {!onCancel && (
-          <div role="status" className={`${forms.wide} ${forms.news}`}>{news}</div>
-        )}
+        {news && <div className={forms.wide}>{news}</div>}
       </form>
     </section>
   );

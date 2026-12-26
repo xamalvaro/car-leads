@@ -14,7 +14,7 @@ export type AskedCar = {
 };
 
 /** Words for a body type, in both languages and without accents. */
-const BODY_WORDS: Record<string, BodyType[]> = {
+const BODY_WORDS: Record<string, BodyType[] | undefined> = {
   suv: ["suv"],
   camioneta: ["suv", "truck"],
   minivan: ["minivan"],
@@ -22,6 +22,7 @@ const BODY_WORDS: Record<string, BodyType[]> = {
   sedan: ["sedan"],
   hatchback: ["hatchback"],
   wagon: ["wagon"],
+  vagoneta: ["wagon"],
   coupe: ["coupe"],
   cupe: ["coupe"],
   truck: ["truck"],
@@ -40,6 +41,12 @@ const KNOWN_MODELS: Model[] = Object.entries(COMMON_CARS).flatMap(([make, kinds]
     models.map((model) => ({ make, model, bodyType: bodyType as BodyType })),
   ),
 );
+
+/** The kinds of car that one word means, also when it speaks of many. */
+export function kindsOf(word: string): BodyType[] {
+  const known = [word, word.replace(/s$/, ""), word.replace(/es$/, "")].find((one) => Object.hasOwn(BODY_WORDS, one));
+  return (known && BODY_WORDS[known]) || [];
+}
 
 /** The model without what only says which version it is: a Silverado 1500 is a Silverado. */
 export function baseModel(model: string): string {
@@ -60,7 +67,7 @@ export function readAskedCar(typed: string, stock: Car[]): AskedCar {
   let models = known.filter((car) => isAsked(baseModel(car.model), car) || isAsked(squeezed(car.model), car));
 
   const unread = words.filter(
-    (word) => !makes.includes(word) && !(word in BODY_WORDS) && !(word in SHORT_MAKES) && !NOT_A_TYPO.has(word),
+    (word) => !makes.includes(word) && !kindsOf(word).length && !(word in SHORT_MAKES) && !NOT_A_TYPO.has(word),
   );
   if (!makes.length) makes = closest(unread, makeNames);
   if (!models.length) {
@@ -74,7 +81,7 @@ export function readAskedCar(typed: string, stock: Car[]): AskedCar {
       ({ model }) => !models.some((other) => other.model !== model && other.model.startsWith(`${model} `) && phrases.has(squeezed(other.model))),
     ),
     makes: new Set(makes),
-    bodyTypes: new Set([...phrases].flatMap((phrase) => BODY_WORDS[phrase] ?? BODY_WORDS[phrase.replace(/s$/, "")] ?? [])),
+    bodyTypes: new Set([...phrases].flatMap(kindsOf)),
   };
 }
 

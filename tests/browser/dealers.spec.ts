@@ -4,7 +4,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { dealers, leadsOf, people } from "@/database/collections";
 import { LANGUAGES } from "@/language/language";
 import { visitDayText } from "@/leads/askedFor";
-import { visitDays } from "@/leads/californiaDay";
+import { dayFormat, visitDays } from "@/leads/californiaDay";
 import { fill, wordsFor } from "@/words/words";
 import { makeAdmin, makeDealer, makePlainDealer } from "../madeUpPeople";
 import { expect, test } from "./checks";
@@ -45,12 +45,12 @@ for (const language of LANGUAGES) {
     await dealer.update({ zipCodes: ["92553", ...zipCodes(92501, 12)] });
     const longEmail = "a.very.long.name.indeed@dealer.example.com";
     const first = leadsOf(dealer).doc(leadId);
-    await first.update({ status: "reached", email: longEmail });
+    await first.update({ status: "reached", email: longEmail, wantedCar: "Honda CR-V", priceRange: "from15000" });
     // An older lead from the same person, that nobody has answered, with a visit coming up.
-    await leadsOf(dealer).add({
+    const visitingAt = new Date(Date.now() - 50 * 60 * 60 * 1000);
+    const visitingLead = await leadsOf(dealer).add({
       ...(await first.get()).data()!, status: "new", name: "Visiting Shopper", email: null,
-      request: "visit", visitDay: visitDays()[1],
-      createdAt: Timestamp.fromMillis(Date.now() - 50 * 60 * 60 * 1000),
+      request: "visit", visitDay: visitDays()[1], createdAt: Timestamp.fromDate(visitingAt),
     });
 
     // Signed out, both private pages lead to the sign-in page.
@@ -108,18 +108,39 @@ for (const language of LANGUAGES) {
     await expect(visiting).toContainText(
       fill(words.dealerHome.waiting, { time: language === "en" ? "2 days" : "2 días" }),
     );
+    // The list says that they are the same person.
+    const asked = fill(words.leadPage.alsoAsked, { day: dayFormat(language).format(visitingAt) });
+    await expect(lead).toContainText(asked);
+    await expect(visiting).not.toContainText(words.dealerHome.dayPassed);
     await page.getByRole("link", { name: words.dealerHome.urgent }).click();
     await expect(page).toHaveURL(`/${language}/dealer?sort=urgent`);
     await expect(names).toHaveText(["Visiting Shopper", "Test Shopper"]);
     await page.getByRole("link", { name: `${words.leadStatus.bad} 0` }).click();
     await expect(page).toHaveURL(`/${language}/dealer?status=bad&sort=urgent`);
     await expect(page.getByText(words.dealerHome.none)).toBeVisible();
+
+    // The way back from a lead leads to the same list, also after a look at the other lead.
+    await visitingLead.update({ visitDay: "2026-01-05" });
+    await page.getByRole("link", { name: `${words.leadStatus.new} 1` }).click();
+    await expect(page).toHaveURL(`/${language}/dealer?status=new&sort=urgent`);
+    await expect(visiting).toContainText(words.dealerHome.dayPassed);
+    await expectGoodLayout(page);
+    await names.first().click();
+    await page.getByRole("link", { name: alsoAsked }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Test Shopper");
+    await page.getByRole("link", { name: words.leadPage.back }).click();
+    await expect(page).toHaveURL(`/${language}/dealer?status=new&sort=urgent`);
     await page.goto(`/${language}/dealer`);
 
     // Each of the two leads from one number leads to the other.
     await names.first().click();
     await page.getByRole("link", { name: alsoAsked }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Visiting Shopper");
+    // With what the other one asked for, and where it stands.
+    const other = page.getByRole("link", { name: alsoAsked }).locator("xpath=../..");
+    for (const text of [words.leadStatus.reached, "Honda CR-V", words.contact.priceRanges.from15000]) {
+      await expect(other).toContainText(text);
+    }
     await page.getByRole("link", { name: alsoAsked }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Test Shopper");
     await expectGoodLayout(page);
@@ -209,7 +230,13 @@ for (const language of LANGUAGES) {
       await expect(page).toHaveURL(`/${language}/admin`);
       const signOut = page.getByRole("button", { name: words.signIn.signOut });
       const last = page.getByRole("listitem").filter({ hasText: "92530" });
-      const showAll = page.getByText(new RegExp(`^${fill(words.admin.showAll, { count: "\\d+" })}$`));
+      // On a phone the bars are below the dealers, on a computer beside them.
+      const showAll = page.getByText(new RegExp(`^${fill(words.admin.showAll, { count: "\\d+" })}$`))
+        .filter({ visible: true });
+      const bars = (await showAll.boundingBox())!;
+      const lastDealer = (await page.getByRole("rowheader").last().boundingBox())!;
+      const isPhone = page.viewportSize()!.width < 900;
+      expect(isPhone ? bars.y > lastDealer.y : bars.x < lastDealer.x).toBe(true);
       await expect(last).toBeHidden();
       await signOut.scrollIntoViewIfNeeded();
       await expect(signOut).toBeInViewport({ ratio: 1 });
@@ -262,8 +289,9 @@ for (const language of LANGUAGES) {
 
     await addForm.getByLabel(admin.emails).fill(email);
     await add.click();
-    const news = addForm.getByRole("status");
-    await expect(news).toContainText(admin.added);
+    const news = addForm.getByText(admin.added);
+    await expect(news).toBeFocused();
+    await expect(news).toBeInViewport({ ratio: 1 });
     // Nothing is sent, so it says what to tell them.
     const address = `${new URL(page.url()).origin}/${language}/dealer/sign-in`;
     await expect(news).toContainText(fill(admin.tellThem, { address, emails: email }));
@@ -272,7 +300,7 @@ for (const language of LANGUAGES) {
     await expectGoodLayout(page);
 
     // Pausing asks once more, because nobody else serves these ZIP codes.
-    const card = page.getByRole("row").filter({ hasText: name });
+    const card = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name }) });
     const pause = page.getByRole("button", { name: `${admin.pause} ${name}` });
     const list = new Intl.ListFormat(`${language}-US`);
     const wouldEmpty = page.getByText(fill(admin.emptyZipCodes, { zipCodes: list.format([first, second]) }));
@@ -280,7 +308,7 @@ for (const language of LANGUAGES) {
     await expect(card).toContainText(admin.active);
     await pause.click();
     await expect(wouldEmpty).toBeFocused();
-    await expect(news).toBeEmpty();
+    await expect(news).toHaveCount(0);
     await expectGoodLayout(page);
     await page.getByRole("button", { name: admin.dontPause }).click();
     await expect(wouldEmpty).toHaveCount(0);
@@ -290,7 +318,12 @@ for (const language of LANGUAGES) {
     await page.getByRole("button", { name: admin.pauseAnyway }).click();
     await expect(card).toContainText(admin.paused);
     await expect(wouldEmpty).toHaveCount(0);
-    const onlyPaused = page.locator("section").filter({ hasText: admin.onlyPaused });
+    // It says what that did, too.
+    const leftEmpty = (...codes: string[]) => fill(admin.leftEmpty, { zipCodes: list.format(codes) });
+    const pausedNews = page.getByText(`${fill(admin.nowPaused, { name })} ${leftEmpty(first, second)}`);
+    await expect(pausedNews).toBeFocused();
+    await expect(pausedNews).toBeInViewport({ ratio: 1 });
+    const onlyPaused = page.locator("section").filter({ hasText: admin.onlyPaused }).filter({ visible: true });
     await expect(onlyPaused).toContainText(first);
     await expectGoodLayout(page);
 
@@ -313,7 +346,7 @@ for (const language of LANGUAGES) {
     // With another dealer there, resuming and pausing take one tap.
     const other = await makePlainDealer(`Other ${name}`, [first, second]);
     await page.goto(`/${language}/admin`);
-    const own = page.getByRole("row").filter({ hasText: name }).filter({ hasNotText: `Other ${name}` });
+    const own = card.filter({ hasNotText: `Other ${name}` });
     await page.getByRole("button", { name: `${admin.resume} ${name}`, exact: true }).click();
     await expect(own).toContainText(admin.active);
     await page.getByRole("button", { name: `${admin.pause} ${name}`, exact: true }).click();
@@ -321,6 +354,15 @@ for (const language of LANGUAGES) {
     await page.getByRole("button", { name: `${admin.resume} ${name}`, exact: true }).click();
     await expect(own).toContainText(admin.active);
     await dealers().doc(other).delete();
+
+    // In a list of only the active ones the dealer goes away, but the message stays.
+    await page.getByRole("link", { name: new RegExp(`^${admin.active} \\d`) }).click();
+    await expect(page.getByText(fill(admin.showingOnly, { status: admin.active }))).toBeVisible();
+    await page.getByRole("button", { name: `${admin.pause} ${name}`, exact: true }).click();
+    await page.getByRole("button", { name: admin.pauseAnyway }).click();
+    await expect(own).toHaveCount(0);
+    await expect(pausedNews).toBeInViewport({ ratio: 1 });
+    await page.goto(`/${language}/admin`);
 
     // A name that exists already is only a warning.
     await addForm.getByLabel(admin.name).fill(name);
@@ -375,6 +417,7 @@ for (const language of LANGUAGES) {
     await expect(message).toBeFocused();
     const address = `${new URL(page.url()).origin}/${language}/dealer/sign-in`;
     await expect(message).toContainText(fill(admin.tellThem, { address, emails: colleague }));
+    await expect(message).toContainText(fill(admin.leftEmpty, { zipCodes: first }));
     const renamed = page.getByRole("row").filter({ hasText: newName });
     await expect(renamed).toContainText(colleague);
     await expect(renamed).toContainText(`${second}, ${third}`);
@@ -400,15 +443,19 @@ for (const language of LANGUAGES) {
     const leads = leadsOf(dealers().doc(dealerId));
     const lead = (await leads.doc(leadId).get()).data()!;
     const hoursAgo = (hours: number) => Timestamp.fromMillis(Date.now() - hours * 60 * 60 * 1000);
-    await leads.add({ ...lead, createdAt: hoursAgo(20 * 24 + 1) });
+    const old = await leads.add({ ...lead, createdAt: hoursAgo(20 * 24 + 1) });
     await leads.add({ ...lead, status: "sold", createdAt: hoursAgo(40 * 24) });
 
     await signIn(page, language, adminEmail);
     const row = page.getByRole("row").filter({ hasText: name });
     await expect(row).toContainText(fill(admin.thisWeek, { count: "1" }));
-    await expect(row).toContainText(fill(admin.stillNew, { count: "2" }));
+    await expect(row).toContainText(fill(admin.waiting, { count: "2" }));
     const time = language === "es" ? "20 días" : "20 days";
-    await expect(row).toContainText(fill(admin.longestWait, { time }));
+    const longest = row.getByText(admin.longestWait.replace("{time}", ""));
+    await expect(longest).toHaveText(fill(admin.longestWait, { time }));
+    // More than a day stands out, and not only by its color.
+    const weight = () => longest.evaluate((text) => Number(getComputedStyle(text).fontWeight));
+    expect(await weight()).toBeGreaterThanOrEqual(700);
     // Of all dealers together, so other tests add to it.
     await expect(page.getByText(admin.leadsThisWeek).locator("xpath=following-sibling::dd")).toHaveText(/^[1-9]\d*$/);
 
@@ -431,5 +478,16 @@ for (const language of LANGUAGES) {
     expect(html).toContain(name);
     for (const detail of [lead.name, lead.mobile!, leadId]) expect(html).not.toContain(detail);
     await expectGoodLayout(page);
+
+    // Once someone tried to call the oldest one, only the newer one waits, not long yet.
+    const state = { status: "new" as const, badReason: null };
+    await old.update({
+      history: [{
+        before: state, after: state, call: "noAnswer", undoes: null, by: adminEmail, at: Timestamp.now(),
+      }],
+    });
+    await page.reload();
+    await expect(row).toContainText(fill(admin.waiting, { count: "1" }));
+    expect(await weight()).toBeLessThan(700);
   });
 }

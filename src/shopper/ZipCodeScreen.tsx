@@ -7,20 +7,18 @@ import { fill, type Words } from "@/words/words";
 import { changeDealerRequest, type DealerRequest } from "./dealerRequest";
 import { PanelButton } from "./PanelButton";
 import styles from "./QuestionScreen.module.css";
+import { REQUEST_LENGTH } from "./requestSteps";
 import { TextField } from "./TextField";
 
 /** Asks where the shopper is, before any dealer is named. */
 export function ZipCodeScreen({
   request: { zipCode, found },
-  questions,
   language,
   words,
   onFound,
   onBack,
 }: {
   request: DealerRequest;
-  /** How many come after this one. */
-  questions: number;
   language: Language;
   words: Words;
   onFound: () => void;
@@ -29,10 +27,13 @@ export function ZipCodeScreen({
   const [problem, setProblem] = useState<string | false>(false);
   const [checking, startChecking] = useTransition();
   const form = useRef<HTMLFormElement>(null);
-  const outside = found?.language === language && !found.dealers.length;
+  // Typing another one leaves the ZIP code they had alone, until we know that a dealer serves it
+  const hadDealers = !!found?.dealers.length;
+  const [typed, setTyped] = useState(zipCode);
+  const [outside, setOutside] = useState(false);
 
   function check() {
-    if (!isZipCode(zipCode)) {
+    if (!isZipCode(typed)) {
       setProblem(words.zipCode.problem);
       form.current?.querySelector("input")?.focus();
       return;
@@ -40,9 +41,11 @@ export function ZipCodeScreen({
     setProblem(false);
     startChecking(async () => {
       try {
-        const answer = await findDealers(language, zipCode);
-        changeDealerRequest({ found: { ...answer, language } });
-        if (answer.dealers.length) onFound();
+        const answer = await findDealers(language, typed);
+        const inArea = !!answer.dealers.length;
+        if (inArea || !hadDealers) changeDealerRequest({ zipCode: typed, found: { ...answer, language } });
+        setOutside(!inArea);
+        if (inArea) onFound();
       } catch {
         setProblem(words.contact.failed);
       }
@@ -63,7 +66,7 @@ export function ZipCodeScreen({
         {words.zipCode.title}
       </h1>
       <p id="zip-help">
-        {words.zipCode.help} {fill(words.zipCode.next, { count: String(questions) })}
+        {words.zipCode.help} {fill(words.zipCode.next, { count: String(REQUEST_LENGTH) })}
       </p>
       <TextField
         id="zip"
@@ -72,10 +75,13 @@ export function ZipCodeScreen({
         inputMode="numeric"
         autoComplete="postal-code"
         maxLength={5}
-        value={zipCode}
-        onType={(typed) => {
+        value={typed}
+        onType={(text) => {
+          const zipCode = text.trim();
           setProblem(false);
-          changeDealerRequest({ zipCode: typed.trim(), found: null });
+          setOutside(false);
+          setTyped(zipCode);
+          if (!hadDealers) changeDealerRequest({ zipCode, found: null });
         }}
       />
       <div role="status" className={forms.news}>
@@ -83,16 +89,15 @@ export function ZipCodeScreen({
           <>
             <h2 className={forms.title}>{words.zipCode.outsideTitle}</h2>
             <p className={forms.plain}>{words.zipCode.outside}</p>
+            <p className={forms.plain}>{words.zipCode.another}</p>
           </>
         )}
       </div>
       <div className={styles.navigation}>
         <PanelButton onClick={onBack}>{words.questions.back}</PanelButton>
-        {!outside && (
-          <PanelButton main submit busy={checking}>
-            {words.zipCode.check}
-          </PanelButton>
-        )}
+        <PanelButton main submit busy={checking}>
+          {words.zipCode.check}
+        </PanelButton>
       </div>
     </form>
   );

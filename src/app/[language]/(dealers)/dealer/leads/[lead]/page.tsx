@@ -4,6 +4,7 @@ import { ownDealer } from "@/dealers/dealers";
 import { isLanguage } from "@/language/language";
 import { openLead } from "@/leads/leads";
 import { LeadScreen } from "@/leads/LeadScreen";
+import { readListView } from "@/leads/listView";
 import { requireRole } from "@/signIn/session";
 import { ownStock } from "@/stock/stock";
 import { wordsFor } from "@/words/words";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: wordsFor(language).dealerHome.shopper, description: null };
 }
 
-export default async function LeadPage({ params }: Props) {
+export default async function LeadPage({ params, searchParams }: Props) {
   const { language, lead: leadId } = await params;
   if (!isLanguage(language)) notFound();
   const { session, user } = await requireRole("dealer", language);
@@ -33,6 +34,7 @@ export default async function LeadPage({ params }: Props) {
       lead={lead}
       stock={stock}
       dealerName={dealer.name}
+      view={readListView(await searchParams)}
       email={user.email}
       language={language}
       words={wordsFor(language)}

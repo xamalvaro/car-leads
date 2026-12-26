@@ -19,8 +19,8 @@ export type DealerRequest = {
   problems: Problem[];
   /** What the confirmation shows, until they go back to the first page. */
   sent: SentRequest | null;
-  /** Whether they sent one before, since this page was opened. */
-  sentBefore: boolean;
+  /** The dealer who got their last request since this page was opened. Null if they sent none. */
+  sentTo: string | null;
 };
 
 export type SentRequest = Pick<Details, "request" | "contactMethod" | "visitDay"> & {
@@ -54,7 +54,7 @@ const NOTHING: DealerRequest = {
   },
   problems: [],
   sent: null,
-  sentBefore: false,
+  sentTo: null,
 };
 
 // The tapped answers and the ZIP code are also kept for this tab (./keptAnswers), so a
@@ -84,13 +84,13 @@ export function changeDealerRequest(change: Partial<DealerRequest>) {
 }
 
 /** Forgets the request once it is with the dealer, except what the confirmation shows. */
-export function finishDealerRequest() {
+export function finishDealerRequest(sentTo: string) {
   const { carUse, zipCode, details } = current;
   const { request, contactMethod, visitDay } = details;
   const sent = {
     request, contactMethod, visitDay, contact: contactShown(details), loan: mayNeedLoan(details),
   };
-  changeDealerRequest({ ...NOTHING, carUse, zipCode, sent, sentBefore: true });
+  changeDealerRequest({ ...NOTHING, carUse, zipCode, sent, sentTo });
 }
 
 /** The mobile number or email the dealer will use, written the way it is saved. */

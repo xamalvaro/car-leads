@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ownDealer } from "@/dealers/dealers";
 import { isLanguage } from "@/language/language";
 import { listLeads } from "@/leads/leads";
+import { listQuery, readListView } from "@/leads/listView";
 import { leadsPerWeek } from "@/leads/leadsPerWeek";
 import { LeadTable } from "@/leads/LeadTable";
 import table from "@/leads/leadTable.module.css";
@@ -32,15 +33,10 @@ export default async function DealerPage({ params, searchParams }: Props) {
   const { session, user } = await requireRole("dealer", language);
   const [dealer, leads] = await Promise.all([ownDealer(session), listLeads(session)]);
 
-  const { status, sort } = await searchParams;
-  const chosen = LEAD_STATUSES.find((name) => name === status);
-  const urgent = sort === "urgent";
-  const linkTo = (name?: LeadStatus, urgentFirst = urgent) => {
-    const choices = new URLSearchParams({
-      ...(name && { status: name }), ...(urgentFirst && { sort: "urgent" }),
-    });
-    return `/${language}/dealer${choices.size ? `?${choices}` : ""}`;
-  };
+  const view = readListView(await searchParams);
+  const { status: chosen, urgent } = view;
+  const linkTo = (status?: LeadStatus, urgentFirst = urgent) =>
+    `/${language}/dealer${listQuery({ status, urgent: urgentFirst })}`;
   const withStatus = (name: LeadStatus) => leads.filter((lead) => lead.status === name);
   const shown = chosen ? withStatus(chosen) : leads;
 
@@ -81,7 +77,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
           </Link>
         </nav>
       )}
-      <LeadTable leads={urgent ? byUrgency(shown) : shown} language={language} words={words} />
+      <LeadTable leads={urgent ? byUrgency(shown) : shown} view={view} language={language} words={words} />
       <dl className={office.facts}>
         <div>
           <dt>{admin.zipCodes}</dt>

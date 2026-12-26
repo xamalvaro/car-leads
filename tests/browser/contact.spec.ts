@@ -18,10 +18,20 @@ const newMobile = () => `951-55${randomInt(5, 8)}-${String(randomInt(10_000)).pa
 const summary = (page: Page, { contact }: ReturnType<typeof wordsFor>) =>
   page.getByRole("list", { name: contact.summary.title }).getByRole("listitem");
 
-/** Our own address, right after the words that say what it is for. */
-async function expectContactEmail(page: Page, before: string) {
+const allAnswers = (page: Page, { contact }: ReturnType<typeof wordsFor>) =>
+  page.getByRole("list", { name: contact.summary.seeAll }).getByRole("listitem");
+
+/** Our own address, right after the words that say what it is for. It starts an email with lines to complete. */
+async function expectContactEmail(page: Page, before: string, { sent: { changeEmail } }: ReturnType<typeof wordsFor>) {
   const link = page.getByText(before).getByRole("link", { name: CONTACT_EMAIL });
-  await expect(link).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`);
+  const address = new URL((await link.getAttribute("href"))!);
+  expect(address.protocol + address.pathname).toBe(`mailto:${CONTACT_EMAIL}`);
+  // A mail app reads a "+" as a plus, not as a space
+  expect(address.search).not.toContain("+");
+  expect(address.searchParams.get("subject")).toBe(changeEmail.subject);
+  // Nothing of what they typed is filled in
+  const lines = address.searchParams.get("body")!.split("\r\n\r\n").map((line) => line.trim());
+  expect(lines).toEqual(Object.values(changeEmail.lines));
 }
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -61,7 +71,7 @@ for (const language of LANGUAGES) {
     // Paying the whole price in cash, there is no loan to qualify for and nothing to put down
     await button(page, contact.payments.cash).click();
     await expect(heading(page)).toHaveText(contact.steps.tradeIn.title);
-    await expect(page.getByText(fill(words.questions.progress, { number: "2", count: "2" }))).toBeVisible();
+    await expect(page.getByText(fill(words.questions.progress, { number: "3", count: "3" }))).toBeVisible();
     await expect(page.getByRole("list", { name: list.myList })).not.toContainText(list.parts.downPayment);
     const paidOff = button(page, contact.tradeIns.paidOff);
     await expect(paidOff).toHaveAttribute("aria-pressed", "true");
@@ -113,7 +123,7 @@ for (const language of LANGUAGES) {
 
     await expect(heading(page)).toHaveText(sent.title);
     await expect(page.getByText(fill(sent.call, { contact: mobile }), { exact: true })).toBeVisible();
-    await expectContactEmail(page, sent.change);
+    await expectContactEmail(page, sent.change, words);
     await expectGoodScreen(page);
     expect(await savedLeads(ids[1])).toEqual([]);
     expect(await savedLeads(ids[0])).toMatchObject([
@@ -129,6 +139,11 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(sent.title);
     await button(page, sent.again).click();
     await expect(heading(page)).toHaveText(words.landing.headline);
+    // It says so before they answer everything again
+    await expect(page.getByText(contact.sentBefore)).toBeVisible();
+    await expectContactEmail(page, contact.changeFirst, words);
+    await expect(button(page, words.landing.start)).toBeInViewport({ ratio: 1 });
+    await expectGoodScreen(page);
     // Another request starts from nothing.
     await button(page, words.landing.start).click();
     await button(page, words.carUse.work).click();
@@ -142,20 +157,21 @@ for (const language of LANGUAGES) {
     await askDealer(page, words, zipCode);
     await button(page, contact.skip).click();
     await button(page, contact.skip).click();
-    await button(page, contact.requests.text).click();
+    await button(page, contact.requests.email).click();
+    const email = `${randomUUID()}@example.com`;
     await page.getByLabel(contact.name).fill("Test Shopper");
-    await page.getByLabel(contact.mobile).fill(mobile);
+    await page.getByLabel(contact.email, { exact: true }).fill(email);
     await button(page, words.questions.next).click();
     await expect(page.getByText(contact.sentBefore)).toBeVisible();
-    await expectContactEmail(page, contact.changeFirst);
+    await expectContactEmail(page, contact.changeFirst, words);
     await expectGoodScreen(page);
     await page.getByRole("checkbox").check();
-    await button(page, contact.qualify.send).click();
-    // They asked for a text, so it does not say call
-    await expect(page.getByText(fill(sent.text, { contact: mobile }))).toBeVisible();
-    // The same dealer again, though it was the other one's turn
+    await button(page, contact.send).click();
+    // They asked for an email, so it does not say call
+    await expect(page.getByText(fill(sent.email, { contact: email }))).toBeVisible();
+    // The same dealer again, though it was the other one's turn and nobody knows this email
     expect(await savedLeads(ids[1])).toEqual([]);
-    expect(await savedLeads(ids[0])).toHaveLength(2);
+    expect(await savedLeads(ids[0])).toMatchObject([{ mobile, email: null }, { mobile: null, email }]);
   });
 
   test(`a shopper corrects what they are about to send in ${language}`, async ({ page }) => {
@@ -215,12 +231,73 @@ for (const language of LANGUAGES) {
       line(labels.visitDay, contact.noVisitDay),
     ]);
     await expectGoodScreen(page);
+
+    // The dealership gets the other answers too. They are one closed row until someone looks.
+    const { others, skipped, seeAll } = labels;
+    const answers = allAnswers(page, words);
+    await expect(page.getByText(seeAll)).toBeVisible();
+    await expect(answers).toHaveCount(0);
+    const row = (await page.locator("details").boundingBox())!;
+    expect(row.height).toBeLessThanOrEqual(48);
+    const seeAnswers = () => page.getByText(seeAll).click();
+    await seeAnswers();
+    await expectGoodScreen(page);
+    const expectAnswers = (changed: Partial<Record<keyof typeof others, string>>) => {
+      const { payment, downPayment, tradeIn, priceRange, timing, wantedCar, ...known } = others;
+      const values = { ...known, carUse: words.carUse.family, zipCode, ...changed } as Record<string, string>;
+      const order = { carUse: "", payment, downPayment, tradeIn, priceRange, timing, wantedCar, zipCode: "" };
+      const names = Object.keys(order).filter((name) => values[name] !== "") as (keyof typeof others)[];
+      return expect(answers).toHaveText(names.map((name) => line(others[name], values[name] ?? skipped)));
+    };
+    await expectAnswers({});
+    // Each one comes straight back, also when the ones after it were skipped
+    for (const [step, title, answer] of [
+      ["priceRange", contact.steps.priceRange.title, contact.priceRanges.from20000],
+      ["carUse", words.carUseQuestion, words.carUse.work],
+      ["payment", contact.steps.payment.title, contact.payments.dealerFinancing],
+    ] as const) {
+      await correct(others[step]);
+      await expect(heading(page)).toHaveText(title);
+      await button(page, answer).click();
+      await atSend();
+      await seeAnswers();
+    }
+    // Paying cash, the down payment is gone. Without cash, that question is new again
+    await correct(others.payment);
+    await button(page, contact.payments.cash).click();
+    await expect(heading(page)).toHaveText(contact.title);
+    await seeAnswers();
+    const now = { priceRange: contact.priceRanges.from20000, carUse: words.carUse.work };
+    await expectAnswers({ ...now, payment: contact.payments.cash, downPayment: "" });
+    await correct(others.payment);
+    await button(page, contact.payments.notSure).click();
+    await expect(heading(page)).toHaveText(contact.steps.downPayment.title);
+    await button(page, "$2,000").click();
+    await atSend();
+    // A ZIP code outside the area does not replace the one that works
+    await seeAnswers();
+    await correct(others.zipCode);
+    await expect(heading(page)).toHaveText(words.zipCode.title);
+    await page.getByLabel(words.zipCode.label).fill("99999");
+    await button(page, words.zipCode.check).click();
+    await expect(page.getByText(words.zipCode.outsideTitle)).toBeVisible();
+    await button(page, words.questions.back).click();
+    await atSend();
+    await seeAnswers();
+    await correct(others.wantedCar);
+    await expect(heading(page)).toHaveText(contact.steps.details.title);
+    await page.getByLabel(contact.wantedCar).fill("Honda Civic");
+    await button(page, words.questions.next).click();
+    await atSend();
+    await seeAnswers();
+    await expectAnswers({ ...now, payment: contact.payments.notSure, downPayment: "$2,000", wantedCar: "Honda Civic" });
+
     await page.getByRole("checkbox").check();
-    await button(page, contact.qualify.send).click();
+    await button(page, contact.send).click();
     const next = `${fill(sent.text, { contact: mobile })} ${sent.visit} ${sent.qualify.talk}`;
     await expect(page.getByText(next, { exact: true })).toBeVisible();
     expect(await savedLeads(ids[0])).toMatchObject([
-      { name: "Test Shopper", mobile, email: null, request: "visit", visitDay: null, contactMethod: "text", callTime: null },
+      { name: "Test Shopper", mobile, email: null, request: "visit", visitDay: null, contactMethod: "text", callTime: null, carUse: "work", priceRange: "from20000", payment: "notSure", downPayment: 2000, wantedCar: "Honda Civic", zipCode },
     ]);
   });
 
@@ -259,7 +336,7 @@ for (const language of LANGUAGES) {
     await expect(page).toHaveURL(/step=details/);
     await typeAll();
     await page.getByRole("checkbox").check();
-    await button(page, contact.qualify.send).click();
+    await button(page, contact.send).click();
     await expect(heading(page)).toHaveText(sent.title);
     for (const value of ["from15000", zipCode, mobile]) expect(await kept()).not.toContain(value);
     await page.reload();
@@ -321,7 +398,7 @@ for (const language of LANGUAGES) {
     await button(page, words.zipCode.check).click();
     await expect(page.getByRole("checkbox")).not.toBeChecked();
     await page.getByRole("checkbox").check();
-    await button(page, contact.qualify.send).click();
+    await button(page, contact.send).click();
 
     // Nobody has checked anything, and it says so.
     await expect(heading(page)).toHaveText(sent.title);
@@ -338,6 +415,7 @@ for (const language of LANGUAGES) {
   });
 
   test(`outside the area there is no form in ${language}`, async ({ page }) => {
+    const { zipCode } = await twoDealers();
     await openRequest(page, language, "9255");
     await expect(page.getByText(words.zipCode.problem)).toBeVisible();
     await expectGoodScreen(page);
@@ -353,6 +431,9 @@ for (const language of LANGUAGES) {
     await expect(page.getByText(contact.failed)).toHaveCount(0);
     await expect(page.getByRole("checkbox")).toHaveCount(0);
     await expectGoodScreen(page);
+    // Another ZIP code can be typed right there
+    await expect(page.getByText(words.zipCode.another)).toBeVisible();
+    await expect(button(page, words.zipCode.check)).toBeVisible();
     // The list is theirs all the same.
     await button(page, words.questions.back).click();
     await expect(heading(page)).toHaveText(list.title);
@@ -362,6 +443,14 @@ for (const language of LANGUAGES) {
     const newTab = await page.context().newPage();
     await newTab.goto(`/${language}?step=details`);
     await expect(heading(newTab)).toHaveText(words.landing.headline);
+
+    await page.getByLabel(words.zipCode.label).fill("99998");
+    await button(page, words.zipCode.check).click();
+    await expect(page.getByText(words.zipCode.outsideTitle)).toBeVisible();
+    await page.getByLabel(words.zipCode.label).fill(zipCode);
+    await expect(page.getByText(words.zipCode.outsideTitle)).toHaveCount(0);
+    await button(page, words.zipCode.check).click();
+    await expect(heading(page)).toHaveText(contact.steps.request.title);
   });
 
   test(`the income questions can be switched on and skipped in ${language}`, async ({ page }) => {
@@ -489,7 +578,7 @@ test.describe(() => {
     await page.getByLabel(contact.mobile).fill(mobile);
     await button(page, wordsFor("en").questions.next).click();
     await page.getByRole("checkbox").check();
-    await button(page, contact.qualify.send).click();
+    await button(page, contact.send).click();
     await expect(heading(page)).toHaveText(sent.title);
     // The body of the family car
     const car = page.locator('main svg path[d^="M10 84V50"]');

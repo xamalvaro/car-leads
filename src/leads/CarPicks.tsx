@@ -3,13 +3,14 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { CarDrawing, DRAWING_OF } from "@/cars/CarDrawing";
 import forms from "@/forms/forms.module.css";
+import type { Language } from "@/language/language";
 import { formatDollars } from "@/money/dollars";
 import office from "@/office/office.module.css";
 import { carName, formatMiles, listingLink } from "@/stock/car";
 import { MOST_CARS, type AskedNote, type Picked, type Suggestion } from "@/stock/pickCars";
 import { fill, type Words } from "@/words/words";
 import { CarChooser } from "./CarChooser";
-import { wantsCall } from "./askedFor";
+import { callsFirst } from "./askedFor";
 import styles from "./carPicks.module.css";
 import type { OpenLead } from "./leads";
 import { sendCars } from "./offerActions";
@@ -17,6 +18,8 @@ import { chosen, saveDraft, useDraft, type Choice } from "./offerDraft";
 import { isPrice, messageLink, offerMessage, sendsBy } from "./offerMessage";
 import { OfferPreview } from "./OfferPreview";
 import { openMessage } from "./openMessage";
+import { PickCounts } from "./PickCounts";
+import { Problem } from "./Problem";
 
 type Props = {
   lead: OpenLead;
@@ -24,13 +27,14 @@ type Props = {
   picked: Picked;
   /** The last sending so far. Null before the first one. */
   after: string | null;
+  language: Language;
   words: Words;
   onSent: () => void;
   /** Someone else sent cars while this page was open. */
   onAlreadySent: () => void;
 };
 
-type Problem = keyof Words["carPicks"]["problems"];
+type ProblemName = keyof Words["carPicks"]["problems"];
 
 /** Null if it is not whole dollars. */
 function readPrice(typed: string) {
@@ -50,11 +54,13 @@ function noteText(note: AskedNote, { askedNotes }: Words["carPicks"]) {
 }
 
 /** The bot's cars, for a salesperson to check, change and send. */
-export function CarPicks({ lead, dealerName, picked, after, words, onSent, onAlreadySent }: Props) {
+export function CarPicks({
+  lead, dealerName, picked, after, language, words, onSent, onAlreadySent,
+}: Props) {
   const { carPicks } = words;
   const choices = useDraft(lead.id, after) ?? picked.picks.map(chosen);
   const setChoices = (changed: Choice[]) => saveDraft(lead.id, after, changed);
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<ProblemName | null>(null);
   /** What the open list of cars is for: replacing this car, or adding one. */
   const [choosing, setChoosing] = useState<{ replaces: string | null } | null>(null);
   const [sending, startSending] = useTransition();
@@ -70,16 +76,17 @@ export function CarPicks({ lead, dealerName, picked, after, words, onSent, onAlr
   });
   const left = suggestions.filter(({ car }) => !cards.some(({ choice }) => choice.id === car.id));
 
-  const message = offerMessage({
-    name: lead.name,
-    dealerName,
-    language: lead.language,
-    priceRange: lead.priceRange,
-    cars: cards.map(({ choice, suggestion: { car } }) => ({
-      ...car,
-      price: readPrice(choice.price) ?? car.price,
-    })),
-  });
+  const messageIn = (language: Language) =>
+    offerMessage({
+      lead,
+      dealerName,
+      language,
+      again: after !== null,
+      cars: cards.map(({ choice, suggestion: { car } }) => ({
+        ...car,
+        price: readPrice(choice.price) ?? car.price,
+      })),
+    });
 
   function change(id: string, changes: Partial<Choice>) {
     setProblem(null);
@@ -116,7 +123,7 @@ export function CarPicks({ lead, dealerName, picked, after, words, onSent, onAlr
         const result = await sendCars(lead.id, priced, after);
         // First the record, then the message: never a text about a car that was just sold.
         if (result === "saved") {
-          openMessage(messageLink(lead, message));
+          openMessage(messageLink(lead, messageIn(lead.language)));
           onSent();
         }
         if (result === "alreadySent") onAlreadySent();
@@ -131,10 +138,16 @@ export function CarPicks({ lead, dealerName, picked, after, words, onSent, onAlr
     ? { some: carPicks.fewNew, none: carPicks.noneNew }
     : { some: carPicks.fewFit, none: carPicks.noneFit };
   // The main button is for calling them.
-  const callsFirst = wantsCall(lead);
+  const calls = callsFirst(lead);
 
   return (
     <>
+      <PickCounts
+        counts={picked.counts}
+        picked={cards.length}
+        hasRange={!!lead.priceRange}
+        words={carPicks.counts}
+      />
       {!lead.priceRange && <p className={styles.few}>{carPicks.noPriceRange}</p>}
       {picked.notes.length > 0 && (
         <p className={styles.few}>{picked.notes.map((note) => noteText(note, carPicks)).join(" ")}</p>
@@ -178,19 +191,24 @@ export function CarPicks({ lead, dealerName, picked, after, words, onSent, onAlr
         />
       )}
       <section className={forms.band}>
-        {callsFirst && <h2 className={forms.title}>{carPicks.orSend}</h2>}
+        {calls && <h2 className={forms.title}>{carPicks.orSend}</h2>}
         {cards.length > 0 && (
-          <OfferPreview message={message.body} language={lead.language} words={words} />
+          <OfferPreview
+            messageIn={(one) => messageIn(one).body}
+            language={lead.language}
+            pageLanguage={language}
+            words={words}
+          />
         )}
         <div className={styles.send}>
           <button
-            className={callsFirst ? forms.quietButton : forms.mainButton}
+            className={calls ? forms.quietButton : forms.mainButton}
             onClick={send}
             disabled={sending}
           >
             {carPicks.send[sendsBy(lead)]}
           </button>
-          <p role="status" className={forms.problem}>{problem && carPicks.problems[problem]}</p>
+          {problem && <Problem key={problem} text={carPicks.problems[problem]} />}
           <p className={styles.quiet}>{carPicks.opens[sendsBy(lead)]}</p>
         </div>
       </section>
@@ -204,7 +222,7 @@ type CardProps = {
   carUse: OpenLead["carUse"];
   words: Words["carPicks"];
   bodyTypes: Words["bodyTypes"];
-  problem: Problem | null;
+  problem: ProblemName | null;
   onChange: (changes: Partial<Choice>) => void;
   onSwap: () => void;
   onTakeOut: () => void;

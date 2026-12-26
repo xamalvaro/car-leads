@@ -66,7 +66,7 @@ describe("an offer", () => {
   it("only counts as sent once someone says so, and that is saved with who and when", async () => {
     await saveOffer(dealer.session, dealer.leadId, [first], null);
     expect((await listLeads(dealer.session))[0]).toMatchObject({
-      carsSent: 0, lastSentAt: null, unconfirmed: true,
+      carsSent: 0, lastSentAt: null, unconfirmed: true, waiting: true,
     });
     const [{ id }] = (await openLead(dealer.session, dealer.leadId))!.offers;
     // Nothing else goes out before the question is answered.
@@ -75,8 +75,9 @@ describe("an offer", () => {
     expect(await confirmOffer(dealer.session, dealer.leadId, id)).toBe("saved");
     expect((await offersOf(dealer.dealerId))[0].confirmed).toMatchObject({ by: dealer.email });
     expect((await listLeads(dealer.session))[0]).toMatchObject({
-      carsSent: 1, lastSentAt: expect.any(Date), unconfirmed: false,
+      status: "new", carsSent: 1, lastSentAt: expect.any(Date), unconfirmed: false, waiting: false,
     });
+    expect(await openLead(dealer.session, dealer.leadId)).toMatchObject({ status: "new", waiting: false });
     // A colleague's old page still asks. Their "No" does not erase the answer.
     expect(await takeBackOffer(dealer.session, dealer.leadId, id, false)).toBe("changedMeanwhile");
     expect(await offersOf(dealer.dealerId)).toHaveLength(1);
@@ -132,6 +133,8 @@ describe("an offer", () => {
     const id = await send([first]);
     await takeBackOffer(dealer.session, dealer.leadId, id, true);
     expect(await offersOf(dealer.dealerId)).toEqual([]);
+    // Nobody has answered this shopper after all.
+    expect((await listLeads(dealer.session))[0].waiting).toBe(true);
     expect(await saveOffer(dealer.session, dealer.leadId, [second], null)).toBe("saved");
   });
 
@@ -181,13 +184,17 @@ describe("what happened with a lead", () => {
     await change(1, { kind: "call", result: "noAnswer" });
     expect(await now()).toEqual(["new", null, 2]);
     await change(2, { kind: "undo" });
-    expect((await listLeads(dealer.session))[0].tries).toBe(1);
-    await change(3, { kind: "call", result: "reached" });
-    expect(await now()).toEqual(["reached", null, 4]);
-    // Calling a buyer again does not send them back.
-    await change(4, status("sold"));
+    expect((await listLeads(dealer.session))[0]).toMatchObject({ tries: 1, waiting: false });
+    // Without any call left, the lead waits for its first answer again.
+    await change(3, { kind: "undo" });
+    expect((await listLeads(dealer.session))[0]).toMatchObject({ tries: 0, waiting: true });
+    await change(4, { kind: "call", result: "noAnswer" });
     await change(5, { kind: "call", result: "reached" });
-    expect(await now()).toEqual(["sold", null, 6]);
+    expect(await now()).toEqual(["reached", null, 6]);
+    // Calling a buyer again does not send them back.
+    await change(6, status("sold"));
+    await change(7, { kind: "call", result: "reached" });
+    expect(await now()).toEqual(["sold", null, 8]);
     expect(standing((await openLead(dealer.session, dealer.leadId))!.history)).toHaveLength(4);
   });
 
@@ -224,8 +231,10 @@ it("a lead names the dealer's other leads with the same number or email, on both
   await leads.doc(mine.leadId).update({ email: "same@example.com" });
   const createdAt = Timestamp.fromMillis(Date.now() + 1000);
   const sameEmail = await copy({ mobile: null, email: "same@example.com", createdAt });
-  const sameMobile = await copy({ email: null, createdAt: Timestamp.fromMillis(Date.now() + 5000) });
-  await copy({ mobile: "951-555-0199", email: null });
+  const sameMobile = await copy({
+    email: null, status: "sold", wantedCar: "Civic", priceRange: "from15000", createdAt: Timestamp.fromMillis(Date.now() + 5000),
+  });
+  const stranger = await copy({ mobile: "951-555-0199", email: null });
 
   const others = async (id: string) =>
     (await openLead(mine.session, id))!.alsoAsked.map((other) => other.id);
@@ -234,6 +243,17 @@ it("a lead names the dealer's other leads with the same number or email, on both
   expect(await others(mine.leadId)).toEqual([sameMobile, sameEmail]);
   expect(await others(sameEmail)).toEqual([mine.leadId]);
   expect(await others(sameMobile)).toEqual([mine.leadId]);
+  // With what the other one asked for, and how it ended.
+  expect((await openLead(mine.session, mine.leadId))!.alsoAsked[0]).toMatchObject({
+    status: "sold", wantedCar: "Civic", priceRange: "from15000",
+  });
+  // The list says it too, without the leads of other people.
+  const rows = await listLeads(mine.session);
+  const cameIn = (id: string) => rows.find((row) => row.id === id)!.receivedAt;
+  const alsoAsked = (id: string) => rows.find((row) => row.id === id)!.alsoAsked;
+  expect(alsoAsked(mine.leadId)).toEqual([cameIn(sameMobile), cameIn(sameEmail)]);
+  expect(alsoAsked(sameEmail)).toEqual([cameIn(mine.leadId)]);
+  expect(alsoAsked(stranger)).toEqual([]);
 });
 
 describe("another dealer's lead and stock", () => {
