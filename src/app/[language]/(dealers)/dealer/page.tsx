@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ownDealer } from "@/dealers/dealers";
 import { isLanguage } from "@/language/language";
-import { LEAD_STATUSES, listLeads, type LeadStatus } from "@/leads/leads";
+import { listLeads } from "@/leads/leads";
 import { leadsPerWeek } from "@/leads/leadsPerWeek";
 import { LeadTable } from "@/leads/LeadTable";
+import table from "@/leads/leadTable.module.css";
+import { LEAD_STATUSES, type LeadStatus } from "@/leads/status";
+import { byUrgency } from "@/leads/urgency";
 import { WeekGraph } from "@/leads/WeekGraph";
 import { BarGraphChoices } from "@/office/BarGraph";
 import { Office } from "@/office/Office";
@@ -28,10 +32,17 @@ export default async function DealerPage({ params, searchParams }: Props) {
   const { session, user } = await requireRole("dealer", language);
   const [dealer, leads] = await Promise.all([ownDealer(session), listLeads(session)]);
 
-  const { status } = await searchParams;
+  const { status, sort } = await searchParams;
   const chosen = LEAD_STATUSES.find((name) => name === status);
-  const home = `/${language}/dealer`;
+  const urgent = sort === "urgent";
+  const linkTo = (name?: LeadStatus, urgentFirst = urgent) => {
+    const choices = new URLSearchParams({
+      ...(name && { status: name }), ...(urgentFirst && { sort: "urgent" }),
+    });
+    return `/${language}/dealer${choices.size ? `?${choices}` : ""}`;
+  };
   const withStatus = (name: LeadStatus) => leads.filter((lead) => lead.status === name);
+  const shown = chosen ? withStatus(chosen) : leads;
 
   return (
     <Office
@@ -42,9 +53,9 @@ export default async function DealerPage({ params, searchParams }: Props) {
         <>
           <BarGraphChoices
             title={dealerHome.title}
-            total={{ href: home, label: dealerHome.all, count: leads.length, current: !chosen }}
+            total={{ href: linkTo(), label: dealerHome.all, count: leads.length, current: !chosen }}
             bars={LEAD_STATUSES.map((name) => ({
-              href: `${home}?status=${name}`,
+              href: linkTo(name),
               label: leadStatus[name],
               count: withStatus(name).length,
               current: name === chosen,
@@ -58,25 +69,29 @@ export default async function DealerPage({ params, searchParams }: Props) {
         </>
       }
     >
-      <div className={office.heading}>
-        <h1 className={office.title}>{dealer.name}</h1>
-        <dl className={office.facts}>
-          <div>
-            <dt>{admin.zipCodes}</dt>
-            <dd>{dealer.zipCodes.join(", ")}</dd>
-          </div>
-          <div>
-            <dt>{admin.languages}</dt>
-            <dd>{dealer.languages.map((name) => languageNames[name]).join(", ")}</dd>
-          </div>
-        </dl>
-      </div>
+      <h1 className={office.title}>{dealer.name}</h1>
       {dealer.paused && <p className={office.notice}>{dealerHome.paused}</p>}
-      <LeadTable
-        leads={chosen ? withStatus(chosen) : leads}
-        language={language}
-        words={words}
-      />
+      {shown.length > 1 && (
+        <nav className={table.order} aria-label={dealerHome.order}>
+          <Link href={linkTo(chosen, false)} aria-current={urgent ? undefined : "true"}>
+            {dealerHome.newest}
+          </Link>
+          <Link href={linkTo(chosen, true)} aria-current={urgent ? "true" : undefined}>
+            {dealerHome.urgent}
+          </Link>
+        </nav>
+      )}
+      <LeadTable leads={urgent ? byUrgency(shown) : shown} language={language} words={words} />
+      <dl className={office.facts}>
+        <div>
+          <dt>{admin.zipCodes}</dt>
+          <dd>{dealer.zipCodes.join(", ")}</dd>
+        </div>
+        <div>
+          <dt>{admin.languages}</dt>
+          <dd>{dealer.languages.map((name) => languageNames[name]).join(", ")}</dd>
+        </div>
+      </dl>
     </Office>
   );
 }

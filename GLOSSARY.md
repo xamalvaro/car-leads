@@ -9,7 +9,7 @@ Draft terms, to be confirmed with Alvaro. Use these exact words in specs, code, 
 - **Shared lead**: a lead delivered to more than one dealer.
 - **Consent record**: proof of what the shopper agreed to, when, and the exact wording shown.
 - **Lead tracker**: the small tool where a dealer sees the leads we sent and updates them. Never call it a "CRM"; that is the dealer's own system.
-- **Lead status**: new, reached, came in, or sold.
+- **Lead status**: new, reached, came in, sold, or bad lead with a reason (wrong number, duplicate, not looking for a car).
 - **Insurance** is **seguranza** in Spanish, the word our shoppers use. "Seguro" stays only in "Seguro Social".
 - **Dealership** stays **dealership** in Spanish ("el dealership"), Alvaro's choice (2026-12-23). Never "concesionario".
 - **Dealer user**: a person who signs in for one dealer. In the database, a user whose role is dealer.
@@ -23,4 +23,4 @@ Draft terms, to be confirmed with Alvaro. Use these exact words in specs, code, 
 - **Last dealer**: the dealer who got a shopper's last request, kept for 90 days under a hash of their number or email.
 - **Stock**: the cars one dealer has for sale, as in its own car list.
 - **Pick**: a car the bot suggests to the salesperson for one lead. Up to three.
-- **Offer**: the cars a salesperson checked and marked as sent to a shopper, with their prices at that moment.
+- **Offer**: the cars a salesperson checked for one sending, with their prices at that moment. A lead can have several. Not confirmed until someone says that the message left.

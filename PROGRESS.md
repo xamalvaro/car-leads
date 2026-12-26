@@ -40,6 +40,8 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-26: Salesperson pages after the blind test. Of ticket 5, status changes, the summary and "Bad lead" are done; email alerts and "Asked us to stop" are open
+- See docs/progress/2026-12-26-sales.md
 ### 2026-12-26: Shopper pages after the blind test
 - See docs/progress/2026-12-26-shopper-pages.md
 ### 2026-12-25: The bot follows the car they typed

@@ -22,7 +22,7 @@ export async function makePlainDealer(
   return id;
 }
 
-/** A made-up dealer with one person and one lead. */
+/** A made-up dealer with one person and one lead, which is as old as the site: nothing was recorded on it. */
 export async function makeDealer(name = "Test dealer", person = "person") {
   const email = `${person}-${randomUUID()}@example.com`;
   const dealerId = await makePlainDealer(name, ["92553"]);

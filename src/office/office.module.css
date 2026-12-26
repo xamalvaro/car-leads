@@ -164,6 +164,7 @@
   color: var(--color-panel);
 }
 
+.tag[data-tag="bad"],
 .tag[data-tag="paused"] {
   background: var(--color-tag-paused);
 }

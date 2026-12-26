@@ -26,6 +26,8 @@ export type Suggestion = {
   price: "within" | "above" | "below" | null;
   /** The bot could pick it: it is what they asked for, or near enough. */
   fits: boolean;
+  /** A salesperson already sent it to this shopper. */
+  alreadySent: boolean;
 };
 
 /** What the salesperson should know about the car the shopper typed. */
@@ -104,8 +106,14 @@ function comparePrice(
  * Someone who names a model or a kind of car gets those, and cars like them, before
  * anything else. Only the model they named may be outside their price range, one car at
  * most and not by much. No other car is ever picked to fill up the three.
+ *
+ * A car that was already sent is never picked again, but a salesperson can still add it.
  */
-export function pickCars(stock: Car[], { carUse, priceRange, wantedCar }: Wish): Picked {
+export function pickCars(
+  stock: Car[],
+  { carUse, priceRange, wantedCar }: Wish,
+  sentIds: ReadonlySet<string> = new Set(),
+): Picked {
   const typed = wantedCar?.trim() ?? "";
   const asked = readAskedCar(typed, stock);
   const askedMakes = new Set([...asked.makes, ...asked.models.map(({ make }) => squeezed(make))]);
@@ -118,6 +126,7 @@ export function pickCars(stock: Car[], { carUse, priceRange, wantedCar }: Wish):
       return {
         car,
         asked: match,
+        alreadySent: sentIds.has(car.id),
         suitsUse: fit >= GOOD_FIT,
         suitsAtAll: fit > 0,
         ...comparePrice(car.price, priceRange),
@@ -139,14 +148,16 @@ export function pickCars(stock: Car[], { carUse, priceRange, wantedCar }: Wish):
     );
 
   const inRange = ranked.filter(({ dollarsOutside }) => dollarsOutside === 0);
-  const [nearest] = ranked.filter((option) => option.asked === "model");
-  const outside = nearest?.dollarsOutside > 0 ? nearest : null;
+  const nearest = ranked.filter((option) => option.asked === "model");
+  const [nextNearest] = nearest.filter(({ alreadySent }) => !alreadySent);
+  const outside = nextNearest?.dollarsOutside > 0 ? nextNearest : null;
   const likeIt = inRange.filter((option) => option.asked);
   const namedCar = asked.models.length > 0 || asked.bodyTypes.size > 0;
-  const fitting = [
+  const suitable = [
     ...(outside && outside.dollarsOutside <= DOLLARS_OUTSIDE_FOR_MODEL ? [outside] : []),
-    ...(namedCar && likeIt.length ? likeIt : inRange.filter((option) => option.suitsAtAll || option.asked)),
+    ...(namedCar && likeIt.some(({ alreadySent }) => !alreadySent) ? likeIt : inRange.filter((option) => option.suitsAtAll || option.asked)),
   ];
+  const fitting = suitable.filter(({ alreadySent }) => !alreadySent);
 
   const picks: typeof ranked = [];
   while (picks.length < Math.min(MOST_CARS, fitting.length)) {
@@ -161,7 +172,7 @@ export function pickCars(stock: Car[], { carUse, priceRange, wantedCar }: Wish):
 
   const notes: AskedNote[] = [];
   if (typed && !namedCar && !asked.makes.size) notes.push({ kind: "unknown" });
-  if (asked.models.length && !nearest) notes.push({ kind: "notInStock", name: nameOf(asked.models[0]) });
+  if (asked.models.length && !nearest.length) notes.push({ kind: "notInStock", name: nameOf(asked.models[0]) });
   if (outside) notes.push({ kind: "outsideRange", car: outside.car });
   if (namedCar && !likeIt.length) notes.push({ kind: "nothingLikeIt" });
 
@@ -171,11 +182,13 @@ export function pickCars(stock: Car[], { carUse, priceRange, wantedCar }: Wish):
     suitsUse: option.suitsUse,
     price: option.price,
     fits: fitting.includes(option),
+    alreadySent: option.alreadySent,
   });
   const others = ranked.filter((option) => !picks.includes(option));
-  // First the model they asked for, whatever it costs, then the rest that fit.
+  // First the model they asked for, whatever it costs, then the rest that fit. What they
+  // already got comes last.
   const inTurn = (option: (typeof ranked)[number]) =>
-    option.asked === "model" ? 0 : fitting.includes(option) ? 1 : 2;
+    option.alreadySent ? 3 : option.asked === "model" ? 0 : fitting.includes(option) ? 1 : 2;
 
   return {
     picks: picks.map(suggestion),
