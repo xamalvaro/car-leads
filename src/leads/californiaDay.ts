@@ -1,3 +1,5 @@
+import type { Language } from "@/language/language";
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const format = new Intl.DateTimeFormat("en-CA", {
@@ -10,6 +12,17 @@ const format = new Intl.DateTimeFormat("en-CA", {
 /** The calendar day in Southern California, such as "2026-12-23", wherever this runs. */
 export function californiaDay(moment: Date) {
   return format.format(moment);
+}
+
+/** Writes a moment for dealers, who are in Southern California wherever the server runs. */
+export function momentFormat(language: Language) {
+  return new Intl.DateTimeFormat(`${language}-US`, {
+    timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 /** The seven days a shopper can ask to visit on, starting tomorrow. */

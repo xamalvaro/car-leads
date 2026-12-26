@@ -95,6 +95,7 @@ Until ticket 5 adds email, sign-in links on the test site are in its log, in the
 - `src/signIn`: sign-in links, sessions and signing out
 - `src/dealers`: adding, pausing and listing dealers
 - `src/office`: the frame of the dealer, admin and sign-in screens
+- `src/stock`: a dealer's cars for sale, and the bot that picks up to three for a shopper
 - `src/matching`: ZIP code and language in, dealers out
 - `src/leads`: the leads and their consent records. No other code changes them
 - `src/database`: what is kept in Firestore, and `access.ts`, which decides who may see it

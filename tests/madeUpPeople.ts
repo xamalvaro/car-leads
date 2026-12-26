@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import {
-  consentRecords, dealers, leadsOf, people, type ConsentDocument, type LeadDocument,
+  consentRecords, dealers, leadsOf, people, stockOf, type ConsentDocument, type LeadDocument,
 } from "@/database/collections";
 import type { Language } from "@/language/language";
+import type { Car } from "@/stock/car";
+import { MADE_UP_STOCK } from "../database/madeUpStock.mts";
 
 // These write to the database directly, past the site's own checks. For setup and for checking.
 
@@ -32,13 +34,18 @@ export async function makeDealer(name = "Test dealer", person = "person") {
     visitDay: null, callTime: null, wantedCar: null, tradeIn: null,
     downPayment: null, payment: null, incomeRange: null, incomeSource: null, incomeTime: null,
     ad: { source: null, campaign: null, content: null },
-    duplicateMobile: false, createdAt,
+    duplicateMobile: false, offer: null, createdAt,
   });
   await consentRecords().doc(leadId).set({
     dealerId, dealerName: name, wording: `Made-up consent for ${name}`,
     language: "en", formVersion: "made-up", agreedAt: createdAt,
   });
   return { email, dealerId, leadId };
+}
+
+/** Gives a dealer cars to sell, in place of the ones it had. */
+export async function setStock(dealerId: string, cars: Car[] = MADE_UP_STOCK) {
+  await stockOf(dealers().doc(dealerId)).set({ cars, updatedAt: Timestamp.now() });
 }
 
 export async function makeAdmin() {
