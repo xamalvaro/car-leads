@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import forms from "@/forms/forms.module.css";
 import type { Language } from "@/language/language";
 import { sendRequest, type FoundDealers } from "@/leads/actions";
-import type { TypedRequest } from "@/leads/newLead";
+import { mayNeedLoan, type TypedRequest } from "@/leads/newLead";
 import type { Words } from "@/words/words";
 import { rememberedAd } from "./ad";
 import { changeDealerRequest, finishDealerRequest, type DealerRequest } from "./dealerRequest";
@@ -48,6 +48,7 @@ export function SendScreen({
 
   const generalProblem = GENERAL_PROBLEMS.find((name) => problems.includes(name));
   const general = failed ? words.failed : generalProblem && words.problems[generalProblem];
+  const loan = mayNeedLoan(details);
   const noConsent = problems.includes("consent");
 
   function send() {
@@ -71,7 +72,7 @@ export function SendScreen({
           if (step !== "send") onSolve(step);
           else if (result.problems.includes("consent")) box.current?.focus();
         } else {
-          finishDealerRequest({ request: details.request ?? "call" });
+          finishDealerRequest({ request: details.request ?? "call", loan });
           onSent();
         }
       } catch {
@@ -96,15 +97,18 @@ export function SendScreen({
         words={allWords}
       />
       <h1 className={screen.question} tabIndex={-1} aria-describedby="progress">
-        {words.title}
+        {loan ? words.qualify.title : words.title}
       </h1>
 
       <ul className={styles.next}>
         <li>{words.next.who}</li>
+        {loan && <li>{words.qualify.answer}</li>}
         <li>{words.next.offer}</li>
-        <li>{words.next.start}</li>
-        <li>{words.next.stop}</li>
+        <li>
+          {words.next.start} {words.next.stop}
+        </li>
       </ul>
+      {loan && <p>{words.qualify.credit}</p>}
 
       {/* A program that fills in every field gives itself away here */}
       <div aria-hidden="true" className={styles.trap}>
@@ -147,7 +151,7 @@ export function SendScreen({
       <div className={screen.navigation}>
         <PanelButton onClick={onBack}>{questions.back}</PanelButton>
         <PanelButton main submit busy={sending}>
-          {words.send}
+          {loan ? words.qualify.send : words.send}
         </PanelButton>
       </div>
     </form>

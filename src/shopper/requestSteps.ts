@@ -1,38 +1,45 @@
-import { detailProblems, type Details, type Problem } from "@/leads/newLead";
+import { detailProblems, mayNeedLoan, type Details, type Problem } from "@/leads/newLead";
 
 /** What we ask, one screen each, to send a request to a dealer. */
 export type RequestStep =
-  | "timing"
-  | "priceRange"
-  | "request"
-  | "callTime"
-  | "visitDay"
-  | "contactMethod"
-  | "tradeIn"
-  | "downPayment"
   | "payment"
   | "incomeRange"
   | "incomeSource"
   | "incomeTime"
+  | "downPayment"
+  | "tradeIn"
+  | "priceRange"
+  | "timing"
+  | "request"
+  | "callTime"
+  | "visitDay"
+  | "contactMethod"
   | "details"
   | "send";
 
-/** The steps for this shopper, in order. They depend on what was answered before. */
-export function requestSteps(
-  { request, incomeSource }: Pick<Details, "request" | "incomeSource">,
+/** What a dealership looks at to say if someone qualifies. The shopper's free list is made from it. */
+export function listSteps(
+  details: Pick<Details, "payment" | "incomeSource">,
   askIncome: boolean,
 ): RequestStep[] {
+  const income = askIncome && mayNeedLoan(details);
   return [
-    "timing",
-    "priceRange",
-    "request",
-    ...(request === "visit" ? (["visitDay"] as const) : (["callTime"] as const)),
-    "contactMethod",
-    "tradeIn",
-    "downPayment",
     "payment",
-    ...(askIncome ? (["incomeRange", "incomeSource"] as const) : []),
-    ...(askIncome && incomeSource ? (["incomeTime"] as const) : []),
+    ...(income ? (["incomeRange", "incomeSource"] as const) : []),
+    ...(income && details.incomeSource ? (["incomeTime"] as const) : []),
+    "downPayment",
+    "tradeIn",
+  ];
+}
+
+/** The car, and how to reach the shopper. Asked once they want a dealer to answer. */
+export function contactSteps({ request }: Pick<Details, "request">): RequestStep[] {
+  return [
+    "priceRange",
+    "timing",
+    "request",
+    request === "visit" ? "visitDay" : "callTime",
+    "contactMethod",
     "details",
     "send",
   ];

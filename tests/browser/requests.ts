@@ -19,26 +19,51 @@ export async function twoDealers() {
   return { zipCode, names, ids };
 }
 
-/** A car, then a ZIP code. */
-export async function openRequest(page: Page, language: Language, zipCode: string, site = "") {
-  const words = wordsFor(language);
-  await page.goto(`${site}/${language}?utm_source=ad`);
-  await button(page, words.carUse.family).click();
-  await expect(heading(page)).toHaveText(words.zipCode.title);
-  await page.getByLabel(words.zipCode.label).fill(zipCode);
-  await page.keyboard.press("Enter");
-}
-
 type Words = ReturnType<typeof wordsFor>;
 type TapStep = Exclude<keyof Words["contact"]["steps"], "details">;
 
-/** Answers each question of the request with a tap, checking that it is the one on the screen. */
-export async function tapThrough(page: Page, { contact }: Words, answers: [TapStep, string][]) {
+/** Starts the free list, for a family car. */
+export async function openList(page: Page, language: Language, site = "") {
+  const words = wordsFor(language);
+  await page.goto(`${site}/${language}?utm_source=ad`);
+  await button(page, words.landing.start).click();
+  await expect(heading(page)).toHaveText(words.carUseQuestion);
+  await button(page, words.carUse.family).click();
+}
+
+/** From the free list to a ZIP code. */
+export async function askDealer(page: Page, { list, zipCode }: Words, typed: string, ask = list.ask) {
+  await expect(heading(page)).toHaveText(list.title);
+  await button(page, ask).click();
+  await expect(heading(page)).toHaveText(zipCode.title);
+  await page.getByLabel(zipCode.label).fill(typed);
+  await page.keyboard.press("Enter");
+}
+
+/** A free list without answers, then a ZIP code. */
+export async function openRequest(page: Page, language: Language, zipCode: string) {
+  const words = wordsFor(language);
+  const { steps, skip } = words.contact;
+  await openList(page, language);
+  for (const step of ["payment", "downPayment", "tradeIn"] as const) {
+    await expect(heading(page)).toHaveText(steps[step].title);
+    await button(page, skip).click();
+  }
+  await askDealer(page, words, zipCode);
+}
+
+/** Answers each question with a tap, checking that it is the one on the screen. */
+export async function tapThrough(
+  page: Page,
+  { contact }: Words,
+  answers: [TapStep, string][],
+  then = contact.steps.details.title,
+) {
   for (const [step, answer] of answers) {
     await expect(heading(page)).toHaveText(contact.steps[step].title);
     await expect(heading(page)).toBeFocused();
     await expectGoodScreen(page);
     await button(page, answer).click();
   }
-  await expect(heading(page)).toHaveText(contact.steps.details.title);
+  await expect(heading(page)).toHaveText(then);
 }

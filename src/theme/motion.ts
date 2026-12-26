@@ -1,4 +1,4 @@
-type Motion = "--motion-answer" | "--motion-car-fly";
+type Motion = "--motion-answer";
 
 /** How long a movement in theme.css takes, in ms. Zero with reduced motion on. */
 export function motionTime(motion: Motion) {

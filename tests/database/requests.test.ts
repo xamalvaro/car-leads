@@ -2,7 +2,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { attempts, dealers } from "@/database/collections";
 import type { Language } from "@/language/language";
-import { findDealers, sendRequest } from "@/leads/actions";
+import { asksIncome, findDealers, sendRequest } from "@/leads/actions";
 import { visitDays } from "@/leads/californiaDay";
 import { createLead } from "@/leads/leads";
 import { checkNewLead } from "@/leads/newLead";
@@ -150,10 +150,10 @@ describe("a request", () => {
   it("saves the income answers only while the questions are on", async () => {
     const typed = await requestTo(newZipCode());
     Object.assign(typed.details, { incomeRange: "from3000", incomeSource: "job", incomeTime: "from2years" });
-    expect((await findDealers("en", typed.zipCode)).askIncome).toBe(false);
+    expect(await asksIncome()).toBe(false);
     await sendRequest("en", typed);
     vi.stubEnv("INCOME_QUESTION", "on");
-    expect((await findDealers("en", typed.zipCode)).askIncome).toBe(true);
+    expect(await asksIncome()).toBe(true);
     await sendRequest("en", typed);
     Object.assign(typed.details, { incomeRange: null, incomeSource: null, incomeTime: null });
     await sendRequest("en", typed);
