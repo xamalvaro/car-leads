@@ -1,5 +1,8 @@
+import { Timestamp } from "firebase-admin/firestore";
 import { dealers, leadsOf } from "@/database/collections";
 import { LANGUAGES } from "@/language/language";
+import { visitDayText } from "@/leads/askedFor";
+import { visitDays } from "@/leads/californiaDay";
 import { carName } from "@/stock/car";
 import { pickCars } from "@/stock/pickCars";
 import { fill, wordsFor } from "@/words/words";
@@ -38,7 +41,7 @@ for (const language of LANGUAGES) {
     const send = page.getByRole("button", { name: carPicks.send.text });
     await send.click();
     await expect(page.getByText(carPicks.problems.unchecked)).toBeVisible();
-    expect((await savedLeads(dealerId))[0].offer).toBeNull();
+    expect((await savedLeads(dealerId))[0].offers).toBeUndefined();
 
     // Swap the second car for one found by its stock number, and take out the third.
     const swapped = others.at(-1)!.car;
@@ -65,25 +68,170 @@ for (const language of LANGUAGES) {
     for (const box of await boxes.all()) await box.check();
     await send.click();
 
-    await expect(page.getByText(carPicks.sentTitle)).toBeVisible();
+    // Opening the app is not sending, so the page asks, where they can see it.
+    const question = page.getByRole("heading", { name: carPicks.question });
+    await expect(question).toBeInViewport({ ratio: 1 });
+    await expect(question).toBeFocused();
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
     const link = await page.getByRole("link", { name: carPicks.openAgain }).getAttribute("href");
     expect(link).toMatch(/^sms:\+19515550100\?&body=/);
     const message = decodeURIComponent(link!);
     expect(message).toContain(wordsFor(other).offerMessage.price);
     expect(message).toContain(`$26,999\n${listing}`);
     expect(message).toContain(carName(swapped));
-    expect((await savedLeads(dealerId))[0].offer).toMatchObject({
+    expect((await savedLeads(dealerId))[0].offers).toMatchObject([{
       cars: [{ id: picks[0].car.id, price: 26999 }, { id: swapped.id }], by: "text", sentBy: email,
-    });
+      confirmed: null,
+    }]);
+    await expectGoodLayout(page);
+    await page.getByRole("link", { name: words.leadPage.back }).click();
+    const row = page.getByRole("row").filter({ hasText: "Test Shopper" });
+    await expect(row).toContainText(words.dealerHome.unconfirmed);
     await expectGoodLayout(page);
 
-    await page.getByRole("link", { name: words.leadPage.back }).click();
-    await expect(page.getByText(fill(words.dealerHome.carsSent, { count: "2" }))).toBeVisible();
-    await expectGoodLayout(page);
+    // "No" brings the same cars back, with their prices and ticks.
     await page.getByRole("link", { name: "Test Shopper" }).click();
-    await page.getByRole("button", { name: carPicks.takeBack }).click();
+    await page.getByRole("button", { name: carPicks.no, exact: true }).click();
+    await expect(names).toHaveText([carName(picks[0].car), carName(swapped)]);
+    await expect(price).toHaveValue("$26,999");
+    for (const box of await boxes.all()) await expect(box).toBeChecked();
+    expect((await savedLeads(dealerId))[0].offers).toEqual([]);
+
+    await send.click();
+    await page.getByRole("button", { name: carPicks.yes }).click();
+    const sent = page.getByRole("region", { name: carPicks.sentTitle, exact: true });
+    await expect(sent).toContainText(email);
+    await expect(sent).toContainText("$26,999");
+    await expect(sent.getByRole("heading", { name: carPicks.sentTitle, exact: true })).toBeInViewport();
+    await expectGoodLayout(page);
+
+    // More cars later: others first, and the first sending stays.
+    await page.getByRole("button", { name: carPicks.sendMore }).click();
     await expect(names).toHaveCount(3);
-    expect((await savedLeads(dealerId))[0].offer).toBeNull();
+    await expect(names.filter({ hasText: carName(picks[0].car) })).toHaveCount(0);
+    await page.getByRole("button", { name: fill(carPicks.swapCar, { car: await names.first().innerText() }) }).click();
+    await page.getByLabel(carPicks.chooser.search).fill(swapped.id);
+    await expect(page.getByRole("button", { name: carName(swapped) })).toContainText(carPicks.alreadySent);
+    await page.getByRole("button", { name: carPicks.chooser.close }).click();
+    for (const box of await boxes.all()) await box.check();
+    await expectGoodLayout(page);
+    await send.click();
+    await page.getByRole("button", { name: carPicks.yes }).click();
+    await expect(sent).toHaveCount(2);
+    await page.getByRole("link", { name: words.leadPage.back }).click();
+    const total = fill(words.dealerHome.carsSent, { count: "5", day: "" });
+    await expect(row).toContainText(total);
+    await expect(row).not.toContainText(words.dealerHome.unconfirmed);
+    await expectGoodLayout(page);
+
+    // Taking one back leaves the other.
+    await page.getByRole("link", { name: "Test Shopper" }).click();
+    await sent.last().getByRole("button", { name: carPicks.takeBack }).click();
+    await expect(sent).toHaveCount(1);
+    await expect(sent).toContainText("$26,999");
+    expect((await savedLeads(dealerId))[0].offers).toHaveLength(1);
+  });
+
+  test(`the cars being checked are still there after a look at the list in ${language}`, async ({ page }) => {
+    const { email, dealerId, leadId } = await makeDealer();
+    await setStock(dealerId);
+    await signIn(page, language, email);
+    const open = page.getByRole("link", { name: "Test Shopper" });
+    await open.click();
+    // They gave no price range, and the page says so.
+    await expect(page.getByText(carPicks.noPriceRange)).toBeVisible();
+    const boxes = page.getByRole("checkbox");
+    await expect(boxes).toHaveCount(3);
+    const names = await page.getByRole("main").getByRole("listitem").getByRole("heading").allInnerTexts();
+    await page.getByLabel(carPicks.totalPrice).first().fill("$12,345");
+    await boxes.first().check();
+    await boxes.last().check();
+    await page.getByRole("link", { name: words.leadPage.back }).click();
+    await open.click();
+    await expect(page.getByLabel(carPicks.totalPrice).first()).toHaveValue("$12,345");
+    await expect(boxes.first()).toBeChecked();
+    await expect(boxes.nth(1)).not.toBeChecked();
+    await expect(boxes.last()).toBeChecked();
+
+    // A new price in the car list has to be checked again.
+    await setStock(dealerId, MADE_UP_STOCK.map((car) =>
+      carName(car) === names[0] ? { ...car, price: car.price - 100 } : car));
+    await page.reload();
+    await expect(boxes.first()).not.toBeChecked();
+    await expect(boxes.last()).toBeChecked();
+
+    // A colleague sends cars meanwhile: nothing is overwritten, and the page says why.
+    const colleague = {
+      id: "colleague", cars: [MADE_UP_STOCK[0]], by: "text" as const, sentAt: Timestamp.now(),
+      sentBy: "colleague@example.com", confirmed: { by: "colleague@example.com", at: Timestamp.now() },
+    };
+    await leadsOf(dealers().doc(dealerId)).doc(leadId).update({ offers: [colleague] });
+    for (const box of await boxes.all()) await box.check();
+    await page.getByRole("button", { name: carPicks.send.text }).click();
+    await expect(page.getByText(carPicks.problems.alreadySent)).toBeVisible();
+    await expect(page.getByText("colleague@example.com")).toBeVisible();
+    expect((await savedLeads(dealerId))[0].offers).toMatchObject([{ id: "colleague" }]);
+    await expectGoodLayout(page);
+  });
+
+  test(`a salesperson sees every answer, calls, and records what happened in ${language}`, async ({ page }) => {
+    const { leadPage, leadStatus, contact } = words;
+    const { email, dealerId, leadId } = await makeDealer();
+    await setStock(dealerId);
+    const lead = leadsOf(dealers().doc(dealerId)).doc(leadId);
+    const [visitDay] = visitDays();
+    await lead.update({
+      request: "visit", visitDay, tradeIn: "stillPaying", downPayment: 5000, payment: "ownBank",
+      incomeRange: "from3000", incomeSource: "ownBusiness", incomeTime: "from2years",
+    });
+    await signIn(page, language, email);
+    await page.getByRole("link", { name: "Test Shopper" }).click();
+    const shopper = page.getByRole("region", { name: words.dealerHome.shopper, exact: true });
+    for (const answer of [
+      fill(leadPage.asked.visit, { day: visitDayText(visitDay, language) }), leadPage.asked.confirmTime,
+      leadPage.tradeIns.stillPaying, fill(contact.orMore, { amount: "$5,000" }), leadPage.payments.ownBank,
+      contact.incomeRanges.from3000, leadPage.incomeSources.ownBusiness, contact.incomeTimes.from2years,
+      "92553", contact.timings.thisWeek,
+    ]) {
+      await expect(shopper).toContainText(answer);
+    }
+    // What they skipped leaves nothing behind.
+    await expect(shopper).not.toContainText(leadPage.wantedCar);
+    await expect(shopper).not.toContainText(leadPage.priceRange);
+
+    await expect(page.getByRole("link", { name: fill(leadPage.callNumber, { mobile: "951-555-0100" }) }))
+      .toHaveAttribute("href", "tel:9515550100");
+    const tap = (name: string) => page.getByRole("main").getByRole("button", { name, exact: true }).click();
+    const status = (name: string) => page.getByRole("button", { name, exact: true });
+    const tries = (count: string) => page.getByText(leadPage.tries.split("{count}")[0] + count);
+    await tap(leadPage.calledNoAnswer);
+    await expect(tries("1")).toBeVisible();
+    await tap(leadPage.calledNoAnswer);
+    await expect(tries("2")).toBeVisible();
+    await expect(status(leadStatus.new)).toHaveAttribute("aria-pressed", "true");
+    await tap(leadPage.calledReached);
+    await expect(status(leadStatus.reached)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("status").filter({ hasText: email })).toContainText(leadPage.calledReached);
+    await expectGoodLayout(page);
+
+    await tap(leadStatus.sold);
+    await expect(status(leadStatus.sold)).toHaveAttribute("aria-pressed", "true");
+    await tap(leadPage.undo);
+    await expect(status(leadStatus.reached)).toHaveAttribute("aria-pressed", "true");
+
+    await tap(leadStatus.bad);
+    await expectGoodLayout(page);
+    await tap(leadPage.badReasons.wrongNumber);
+    await expect(page.getByText(fill(leadPage.badBecause, { reason: leadPage.badReasons.wrongNumber }))).toBeVisible();
+    expect((await savedLeads(dealerId))[0]).toMatchObject({ status: "bad", badReason: "wrongNumber" });
+    await expectGoodLayout(page);
+
+    // Someone else changed it meanwhile.
+    await lead.update({ status: "sold", badReason: null, history: [] });
+    await tap(leadStatus.came_in);
+    await expect(page.getByText(leadPage.changedMeanwhile)).toBeVisible();
+    await expect(status(leadStatus.sold)).toHaveAttribute("aria-pressed", "true");
+    expect((await savedLeads(dealerId))[0].status).toBe("sold");
   });
 
   test(`puts the car they typed first, and says it costs more in ${language}`, async ({ page }) => {
@@ -97,6 +245,10 @@ for (const language of LANGUAGES) {
     const cards = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading") });
     await expect(cards.first()).toContainText(carPicks.asked.model);
     await expect(cards.first()).toContainText(carPicks.price.above);
+    // It must not look like the good news beside it.
+    const color = (text: string) =>
+      cards.first().getByText(text, { exact: true }).evaluate((tag) => getComputedStyle(tag).backgroundColor);
+    expect(await color(carPicks.price.above)).not.toBe(await color(carPicks.asked.model));
     await expect(cards.nth(1)).toContainText(carPicks.asked.similar);
     await expect(
       page.getByText(fill(carPicks.askedNotes.outsideRange, { car: "2022 Toyota Camry SE", price: "$24,900" })),
@@ -130,7 +282,7 @@ for (const language of LANGUAGES) {
     await expect(page.getByText(carPicks.problems.carGone)).toBeVisible();
     await expect(page.getByText(carPicks.noneFit)).toBeVisible();
     await expect(page.getByRole("checkbox")).toHaveCount(0);
-    expect((await savedLeads(dealerId))[0].offer).toBeNull();
+    expect((await savedLeads(dealerId))[0].offers).toBeUndefined();
     await expectGoodLayout(page);
   });
 }

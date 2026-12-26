@@ -93,6 +93,17 @@ a.bar:focus-visible {
   }
 }
 
+/* Narrow: two choices to a line, so that what they pick shows sooner. */
+@media (max-width: 899px) {
+  nav.graph {
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  }
+
+  nav.graph .total {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Only where there is room beside the list, so that on a phone the leads come first. */
 .weeks {
   display: none;

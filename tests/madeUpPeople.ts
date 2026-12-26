@@ -9,6 +9,13 @@ import { MADE_UP_STOCK } from "../database/madeUpStock.mts";
 
 // These write to the database directly, past the site's own checks. For setup and for checking.
 
+const made: string[] = [];
+
+/** Deletes the dealers made here since the last time. Their leads stay, where nobody lists them. */
+export async function removeMadeDealers() {
+  await Promise.all(made.splice(0).map((id) => dealers().doc(id).delete()));
+}
+
 /** A made-up dealer that nobody signs in for yet. */
 export async function makePlainDealer(
   name: string,
@@ -19,10 +26,11 @@ export async function makePlainDealer(
   const { id } = await dealers().add({
     name, zipCodes, languages, paused: false, createdAt: now, waitingSince: now,
   });
+  made.push(id);
   return id;
 }
 
-/** A made-up dealer with one person and one lead. */
+/** A made-up dealer with one person and one lead, which is as old as the site: nothing was recorded on it. */
 export async function makeDealer(name = "Test dealer", person = "person") {
   const email = `${person}-${randomUUID()}@example.com`;
   const dealerId = await makePlainDealer(name, ["92553"]);

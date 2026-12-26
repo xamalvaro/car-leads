@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isPrice, messageLink, offerMessage, sendsBy } from "@/leads/offerMessage";
+import { leadSummary } from "@/leads/leadSummary";
 import type { Car } from "@/stock/car";
+import { wordsFor } from "@/words/words";
 
 const crv: Car = {
   id: "T1", year: 2021, make: "Honda", model: "CR-V", trim: "EX", bodyType: "suv", miles: 39400, price: 26400,
@@ -69,3 +71,41 @@ it.each([[17000, true], [0, false], [-5, false], [1.5, false], [NaN, false], ["1
   "isPrice(%j) is %j",
   (price, expected) => expect(isPrice(price)).toBe(expected),
 );
+
+describe("leadSummary", () => {
+  const nothing = {
+    carUse: "family", priceRange: null, downPayment: null, timing: null, tradeIn: null, payment: null,
+    request: "call", visitDay: null, callTime: null, contactMethod: "call", language: "es",
+  } as const;
+  const summary = (told: object, language: "en" | "es" = "en") =>
+    leadSummary({ ...nothing, ...told }, language, wordsFor(language));
+
+  it("puts everything they told us in one line", () => {
+    const told = {
+      priceRange: "from15000", downPayment: 2000, timing: "thisWeek", tradeIn: "paidOff",
+      payment: "cash", callTime: "evening",
+    };
+    expect(summary(told)).toBe(
+      "Family car, $15,000 to $19,999, $2,000 down, needs it this week, paid-off trade-in, pays cash, " +
+        "call in the evening, speaks Spanish.",
+    );
+    expect(summary(told, "es")).toContain("lo necesita esta semana, deja a cuenta un auto ya pagado");
+  });
+
+  it("leaves no gap or guess where they skipped a question", () => {
+    expect(summary({})).toBe("Family car, wants a call, speaks Spanish.");
+    // What an old document lacks, and answers that say nothing.
+    expect(summary({ timing: undefined, downPayment: undefined, tradeIn: "none", payment: "notSure" }))
+      .toBe("Family car, wants a call, speaks Spanish.");
+    expect(summary({ downPayment: 0, priceRange: "under15000" }))
+      .toBe("Family car, less than $15,000, nothing to put down yet, wants a call, speaks Spanish.");
+    expect(summary({ downPayment: 5000 })).toContain("$5,000 or more down");
+  });
+
+  it("goes by a visit first, with or without a day, and otherwise by how to contact them", () => {
+    expect(summary({ request: "visit", visitDay: "2026-12-27" })).toContain("wants to visit on Sun, Dec 27,");
+    expect(summary({ request: "visit" })).toContain("wants to visit,");
+    expect(summary({ contactMethod: "text", callTime: "evening" })).toBe("Family car, wants a text, speaks Spanish.");
+    expect(summary({ request: "something new", contactMethod: "email" })).toContain("car, wants an email,");
+  });
+});
