@@ -4,6 +4,7 @@ import type { Car } from "@/stock/car";
 
 const crv: Car = {
   id: "T1", year: 2021, make: "Honda", model: "CR-V", trim: "EX", bodyType: "suv", miles: 39400, price: 26400,
+  listing: null,
 };
 const rav4: Car = { ...crv, id: "T2", make: "Toyota", model: "RAV4", trim: null, price: 25900 };
 const shared = { name: "Test Shopper", dealerName: "Sample Motors" };
@@ -14,6 +15,14 @@ describe("offerMessage", () => {
     expect(body).toContain("Hi Test, this is Sample Motors.\nHere are 2 cars");
     expect(body).toContain("1. 2021 Honda CR-V EX, 39,400 miles, $26,400\n2. 2021 Toyota RAV4, 39,400 miles, $25,900");
     expect(body).toContain("Taxes and government fees are extra");
+  });
+
+  it("gives each car's listing under it, but only a normal web address", () => {
+    const listing = "https://dealer.example/cars/T1";
+    const cars = [{ ...crv, listing }, { ...rav4, listing: "javascript:alert(1)" }];
+    const { body } = offerMessage({ ...shared, language: "en", cars });
+    expect(body).toContain(`$26,400\n${listing}\n2. 2021 Toyota RAV4`);
+    expect(body).not.toContain("javascript");
   });
 
   it("is in the shopper's language, and speaks of one car when it is one", () => {

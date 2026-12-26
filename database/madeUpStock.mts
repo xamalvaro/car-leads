@@ -57,6 +57,6 @@ const ROWS: Row[] = [
 /** A made-up dealer's stock, for a local database, tests and demonstrations. */
 export const MADE_UP_STOCK: Car[] = ROWS.map(
   ([bodyType, year, make, model, trim, miles, price], index) => ({
-    id: `T${String(1001 + index)}`, bodyType, year, make, model, trim, miles, price,
+    id: `T${String(1001 + index)}`, bodyType, year, make, model, trim, miles, price, listing: null,
   }),
 );

@@ -4,7 +4,8 @@ import { useId, useRef, useState, useTransition } from "react";
 import { CarDrawing, DRAWING_OF } from "@/cars/CarDrawing";
 import forms from "@/forms/forms.module.css";
 import { formatDollars } from "@/money/dollars";
-import { carName, formatMiles } from "@/stock/car";
+import office from "@/office/office.module.css";
+import { carName, formatMiles, listingLink } from "@/stock/car";
 import { MOST_CARS, type Picked, type Suggestion } from "@/stock/pickCars";
 import { fill, type Words } from "@/words/words";
 import { CarChooser } from "./CarChooser";
@@ -178,6 +179,7 @@ function CarCard({
   const { car, asked, suitsUse, price } = suggestion;
   const id = useId();
   const name = carName(car);
+  const link = listingLink(car);
   const reasons = [
     asked && words.asked[asked],
     suitsUse && words.suits[carUse],
@@ -193,6 +195,18 @@ function CarCard({
         <br />
         <span className={styles.quiet}>{fill(words.stockNumber, { number: car.id })}</span>
       </p>
+      {link && (
+        // In another tab, so the cars checked so far stay as they are.
+        <a
+          className={office.contact}
+          href={link}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={fill(words.listingOf, { car: name })}
+        >
+          {words.listing}
+        </a>
+      )}
       <ul className={styles.reasons}>
         {reasons.map((reason) => (
           <li key={reason}>{reason}</li>
