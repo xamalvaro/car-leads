@@ -244,7 +244,8 @@
 @media (min-width: 900px) {
   .office {
     display: grid;
-    grid-template-columns: clamp(270px, 25vw, 440px) minmax(0, 1fr);
+    /* rem, so that larger text gets a wider side instead of broken words. */
+    grid-template-columns: clamp(270px, max(25vw, 12rem), 440px) minmax(0, 1fr);
     min-height: 0;
     margin: 0;
   }
