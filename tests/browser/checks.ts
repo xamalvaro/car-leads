@@ -1,8 +1,17 @@
 import { expect, test as base, type Page } from "@playwright/test";
+import { removeMadeDealers } from "../madeUpPeople";
 
 export { expect };
 
-export const test = base.extend<{ failOnPageErrors: void }>({
+export const test = base.extend<{ failOnPageErrors: void; cleanUp: void }>({
+  // The admin page lists every dealer, so it would get slower with each test.
+  cleanUp: [
+    async ({}, use) => {
+      await use();
+      await removeMadeDealers();
+    },
+    { auto: true },
+  ],
   failOnPageErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
