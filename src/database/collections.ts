@@ -5,6 +5,7 @@ import type {
 } from "firebase-admin/firestore";
 import type { Language } from "@/language/language";
 import type { NewLead } from "@/leads/newLead";
+import type { LeadEvent, LeadState } from "@/leads/status";
 import type { Car } from "@/stock/car";
 import { database } from "./database";
 
@@ -26,12 +27,18 @@ export type PersonDocument =
 
 /** The dealer is not in here, because a lead is kept inside its dealer. */
 export type LeadDocument = Omit<NewLead, "dealerId" | "ad"> & {
-  status: "new" | "reached" | "came_in" | "sold";
+  status: LeadState["status"];
+  /** Only a bad lead has one. Missing on leads from before 2026-12-26. */
+  badReason?: LeadState["badReason"];
+  /** Everything salespeople recorded, oldest first. Nothing leaves it: an undo is added too. */
+  history?: (Omit<LeadEvent, "at"> & { at: Timestamp })[];
   language: Language;
   /** This dealer already had a lead with the same mobile number. */
   duplicateMobile: boolean;
-  /** The cars a salesperson sent to the shopper. Null until then. */
-  offer: OfferDocument | null;
+  /** Every time a salesperson sent cars to the shopper, oldest first. */
+  offers?: OfferDocument[];
+  /** The one sending that leads from before 2026-12-26 could have. It comes before `offers`. */
+  offer?: Omit<OfferDocument, "id" | "confirmed"> | null;
   /** Where the shopper came from, as written in the ad's link. */
   ad: { source: string | null; campaign: string | null; content: string | null };
   createdAt: Timestamp;
@@ -39,11 +46,17 @@ export type LeadDocument = Omit<NewLead, "dealerId" | "ad"> & {
 
 /** The cars as they were when they were sent, because the stock changes every day. */
 export type OfferDocument = {
+  id: string;
   cars: Car[];
   by: "text" | "email";
   sentAt: Timestamp;
   /** The email of the person who sent them. */
   sentBy: string;
+  /**
+   * Who said that the message really left, and when. Null until someone answers: our site
+   * only opens their texting or email app.
+   */
+  confirmed: { by: string; at: Timestamp } | null;
 };
 
 /**

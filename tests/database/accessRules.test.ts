@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { beforeAll, describe, expect, it } from "vitest";
-import { dealers, people, sessions } from "@/database/collections";
+import { dealers, leadsOf, people, sessions } from "@/database/collections";
 import { database, hashToken } from "@/database/database";
 import { addDealer, listDealers, ownDealer, setPaused } from "@/dealers/dealers";
 import { allowRequest } from "@/leads/attempts";
-import { listLeads } from "@/leads/leads";
+import { confirmOffer, listLeads, openLead, saveOffer, takeBackOffer } from "@/leads/leads";
+import { changeLead } from "@/leads/progress";
 import { createSignInLink, endSession, userOf } from "@/signIn/signIn";
+import { ownStock } from "@/stock/stock";
+import { MADE_UP_STOCK } from "../../database/madeUpStock.mts";
 import { makeAdmin, makeDealer, setStock } from "../madeUpPeople";
 import { signInAs } from "./people";
 
@@ -31,6 +34,26 @@ const newDealer = (email = `${randomUUID()}@example.com`) => ({
 const pausedNow = async (id: string) => (await dealers().doc(id).get()).get("paused");
 
 const REFUSED = "Only for";
+
+/** Only the lead's own dealer may do any of this, so anyone else changes nothing. */
+async function expectNoLeads(session: string) {
+  const { dealerId, leadId } = dealerA;
+  const lead = async () => (await leadsOf(dealers().doc(dealerId)).doc(leadId).get()).data();
+  const before = await lead();
+  for (const attempt of [
+    () => listLeads(session),
+    () => openLead(session, leadId),
+    () => ownStock(session),
+    () => saveOffer(session, leadId, [MADE_UP_STOCK[0]], null),
+    () => confirmOffer(session, leadId, "first"),
+    () => takeBackOffer(session, leadId, "first", true),
+    () => changeLead(session, leadId, 0, { kind: "status", status: "sold", badReason: null }),
+    () => changeLead(session, leadId, 0, { kind: "call", result: "noAnswer" }),
+  ]) {
+    await expect(attempt()).rejects.toThrow(REFUSED);
+  }
+  expect(await lead()).toEqual(before);
+}
 
 beforeAll(async () => {
   dealerA = await signedInDealer();
@@ -106,7 +129,7 @@ describe("a signed-out visitor", () => {
   ])("%s, reads and changes nothing", async (_, getSession) => {
     const session = await getSession();
     expect(await userOf(session)).toBeNull();
-    await expect(listLeads(session)).rejects.toThrow(REFUSED);
+    await expectNoLeads(session);
     await expect(ownDealer(session)).rejects.toThrow(REFUSED);
     await expect(listDealers(session)).rejects.toThrow(REFUSED);
     await expect(addDealer(session, newDealer())).rejects.toThrow(REFUSED);
@@ -159,8 +182,8 @@ describe("the admin", () => {
     expect((await dealers().doc("nobody").get()).exists).toBe(false);
   });
 
-  it("does not see shoppers' details", async () => {
-    await expect(listLeads(admin)).rejects.toThrow(REFUSED);
+  it("does not see shoppers' details, or change a lead", async () => {
+    await expectNoLeads(admin);
     await expect(ownDealer(admin)).rejects.toThrow(REFUSED);
   });
 });

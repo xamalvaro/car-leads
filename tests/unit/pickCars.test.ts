@@ -51,6 +51,20 @@ describe("pickCars", () => {
     expect(counts).toEqual({ inStock: 2, inRange: 2, fitting: 2 });
   });
 
+  it("never picks what they already got, and lists it last", () => {
+    const cars = [car(), car(), car(), car()];
+    const [sent] = pickCars(cars, wish()).picks;
+    const { picks, others } = pickCars(cars, wish(), new Set([sent.car.id]));
+    expect(picks).toHaveLength(3);
+    expect(ids(picks)).not.toContain(sent.car.id);
+    expect(others.at(-1)).toMatchObject({ car: { id: sent.car.id }, alreadySent: true });
+    // The model they asked for was sent: another kind of car, but not "you have none".
+    const crv = car({ model: "CR-V" });
+    const again = pickCars([crv, cars[0]], wish({ wantedCar: "cr-v" }), new Set([crv.id]));
+    expect(ids(again.picks)).toEqual([cars[0].id]);
+    expect(again.notes).toEqual([]);
+  });
+
   it("picks fewer than three instead of a car that does not fit", () => {
     const fits = car();
     const stock = [car({ price: 45000 }), car({ bodyType: "coupe" }), fits];
