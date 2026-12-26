@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import type { Page } from "@playwright/test";
 import type { Language } from "@/language/language";
 import { matchDealers } from "@/matching/matching";
-import { wordsFor } from "@/words/words";
+import { fill, wordsFor } from "@/words/words";
 import { makePlainDealer } from "../madeUpPeople";
 import { expect } from "./checks";
 import { button, expectGoodScreen, heading } from "./shopperPages";
@@ -31,11 +31,12 @@ export async function openList(page: Page, language: Language, site = "") {
   await button(page, words.carUse.family).click();
 }
 
-/** From the free list to a ZIP code. */
+/** From the free list to a ZIP code, which says about how many questions come next. */
 export async function askDealer(page: Page, { list, zipCode }: Words, typed: string, ask = list.ask) {
   await expect(heading(page)).toHaveText(list.title);
   await button(page, ask).click();
   await expect(heading(page)).toHaveText(zipCode.title);
+  await expect(page.getByText(fill(zipCode.next, { count: "5" }))).toBeVisible();
   await page.getByLabel(zipCode.label).fill(typed);
   await page.keyboard.press("Enter");
 }

@@ -3,7 +3,7 @@ import forms from "@/forms/forms.module.css";
 import type { Language } from "@/language/language";
 import { findDealers } from "@/leads/actions";
 import { isZipCode } from "@/leads/newLead";
-import type { Words } from "@/words/words";
+import { fill, type Words } from "@/words/words";
 import { changeDealerRequest, type DealerRequest } from "./dealerRequest";
 import { PanelButton } from "./PanelButton";
 import styles from "./QuestionScreen.module.css";
@@ -12,12 +12,15 @@ import { TextField } from "./TextField";
 /** Asks where the shopper is, before any dealer is named. */
 export function ZipCodeScreen({
   request: { zipCode, found },
+  questions,
   language,
   words,
   onFound,
   onBack,
 }: {
   request: DealerRequest;
+  /** How many come after this one. */
+  questions: number;
   language: Language;
   words: Words;
   onFound: () => void;
@@ -34,6 +37,7 @@ export function ZipCodeScreen({
       form.current?.querySelector("input")?.focus();
       return;
     }
+    setProblem(false);
     startChecking(async () => {
       try {
         const answer = await findDealers(language, zipCode);
@@ -58,7 +62,9 @@ export function ZipCodeScreen({
       <h1 className={styles.question} tabIndex={-1} aria-describedby="zip-help">
         {words.zipCode.title}
       </h1>
-      <p id="zip-help">{words.zipCode.help}</p>
+      <p id="zip-help">
+        {words.zipCode.help} {fill(words.zipCode.next, { count: String(questions) })}
+      </p>
       <TextField
         id="zip"
         label={words.zipCode.label}

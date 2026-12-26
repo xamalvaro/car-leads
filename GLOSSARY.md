@@ -19,7 +19,8 @@ Draft terms, to be confirmed with Alvaro. Use these exact words in specs, code, 
 - **Session**: a signed-in browser. Lasts 30 days, or until signing out.
 - **Free list**: what to have ready at a dealership, made from the shopper's answers. In code, `list`. Never a score or a promise.
 - **Qualify**: what a dealership or lender decides about a loan. Our site only helps a shopper ask.
-- **Request**: what a shopper asks a dealer for: a call or a visit. A visit is never a booking, the dealer confirms the time.
+- **Request**: how a shopper asks to be contacted: a call, a text, an email or a visit. A visit is never a booking, the dealer confirms the time. **Code:** `request` is "visit" for a visit and "call" for everything else; `contactMethod` says how.
+- **Last dealer**: the dealer who got a shopper's last request, kept for 90 days under a hash of their number or email.
 - **Stock**: the cars one dealer has for sale, as in its own car list.
 - **Pick**: a car the bot suggests to the salesperson for one lead. Up to three.
 - **Offer**: the cars a salesperson checked for one sending, with their prices at that moment. A lead can have several. Not confirmed until someone says that the message left.

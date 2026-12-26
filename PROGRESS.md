@@ -42,6 +42,8 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 ## Log
 ### 2026-12-26: Salesperson pages after the blind test. Of ticket 5, status changes, the summary and "Bad lead" are done; email alerts and "Asked us to stop" are open
 - See docs/progress/2026-12-26-sales.md
+### 2026-12-26: Shopper pages after the blind test
+- See docs/progress/2026-12-26-shopper-pages.md
 ### 2026-12-25: The bot follows the car they typed
 - Done: a named model comes first, then the same kind of car. Typing mistakes and models not in stock are understood (`src/stock/askedCar.ts`, `commonCars.ts`). The salesperson is told when it is outside the range or not in stock
 - Why: Alvaro asked for a Camry in the demo and got three SUVs, because the Camry was above the price range and the bot dropped it without a word

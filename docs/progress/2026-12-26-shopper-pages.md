@@ -1,0 +1,13 @@
+# 2026-12-26: Shopper pages, after a blind test
+- Asked by Alvaro: fixes for what people who had never seen the site ran into
+- **After sending**: the confirmation says how and where the dealership will reach them (call, text or email, and the visit's day), and gives our email to change or cancel. A second request in the same tab says that it is an extra one. It is not blocked
+- **Same dealer again**: a request from a mobile number or email we saw in the last 90 days goes to the same dealer, if that dealer still serves the ZIP code and language. New collection `lastDealers`, whose ID is a keyed hash of the contact (`src/leads/lastDealer.ts`)
+- **One question about contact**: call, text, email or a visit. Only a call asks for the best time. Only a visit asks for a day, which can be "I'm not sure yet", and how to confirm it. Email no longer needs a mobile number
+- What is saved: `request` is "visit", or "call" for everyone else. For those, "call" now only means "no visit", and `contactMethod` says call, text or email. A visit can have no `visitDay`. Older leads need no change: some asked for a call but chose text or email as the first contact, and they read as that first contact
+- **Cash for the whole price** skips the down payment and saves none
+- **Before sending**: a summary with a "Change" button on each line, which leads straight back. The text above the consent box is shorter, with the same points. The consent wording is the same. `FORM_VERSION` is 2026-12-26.1
+- **A reload** returns to the same step. The tapped answers, the ZIP code and the IDs of the matching dealers are kept in `sessionStorage` until sending or closing the tab. The name, number, email and typed car never are
+- Also: the ZIP code screen says about how many questions follow, the next one says that a dealership is taking part, an old connection error goes away, the lists have dots instead of boxes, and some Spanish reads better
+- Evidence: unit, database and browser tests, and screenshots at 320, 390 and 1440 px in both languages. The consent box is higher on a phone than before (390 px: 664 to 685 instead of 686. 320 px: 700 to 760 instead of 754 to 778)
+- Merge danger: easy to undo. It decides which dealer gets a person's details, so review `src/leads/lastDealer.ts` and `sendRequest` carefully. After merging, `npx firebase deploy --only firestore` turns on the automatic deleting of `lastDealers`. Until then, old ones are ignored but stay
+- Not checked: a real phone, a real screen reader, Spanish by a fluent speaker, the wording by a lawyer
