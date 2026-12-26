@@ -53,13 +53,15 @@ The first time, the browser tests need `npx playwright install chromium`. In a C
 | `FIRESTORE_EMULATOR_HOST`, `GCLOUD_PROJECT` | Only on your computer: where the local database is. On Firebase, leave both out: the site finds its own database |
 | `LIMITS_SECRET` | A long random text, kept secret. It hides who is behind the counted requests that hold back spam |
 | `SENDER_HEADER` | The header where the host writes a visitor's internet address, for the same limits. `apphosting.yaml` sets the one for Firebase. Without it, `x-forwarded-for`, which visitors can fake on Firebase |
+| `SITE_OPEN` | `on` lets everyone in. Without it, a hosted site shows nothing without its password. `npm run dev` is always open |
+| `SITE_PASSWORD` | The password of a site that is not open yet. The browser asks for a user name too: any will do. Without a password, nobody gets in |
 | `SITE_ADDRESS` | The site's own address, used in sign-in links |
 | `INCOME_QUESTION` | `on` asks shoppers optional questions about income: how much, from where and for how long. Keep it off until the GM and a lawyer agree |
 | `SIGN_IN_LINKS` | `log` writes sign-in links to the server's log. Never use it on a public site: whoever reads the log can sign in. Ticket 5 adds email |
 
 ## Setting up Firebase
 
-The project exists: `car-leads-2b786`, set in `.firebaserc`. Its database and hosting are not set up yet. The project's owner does the rest once.
+The project exists: `car-leads-2b786`, set in `.firebaserc`. Its database exists, is closed to strangers (checked 2026-12-25) and has its admin. Hosting is not set up yet.
 
 The site needs none of the web settings that the Firebase console offers to copy, `apiKey` included. Only our server talks to the database, and on Firebase it is recognized without a key. Never make or share a service account key for it.
 
@@ -68,16 +70,19 @@ The database is free up to 50,000 reads and 20,000 writes a day, and needs no ca
 1. Create a Firestore database: Standard edition, ID `(default)`, location `us-central1`, production mode. The location cannot be changed later. Production mode closes the database to everyone but the site.
 2. Add the admin: start a collection `people`. The document ID is the admin's email in small letters. Give it a text field `role` with the value `admin`.
 
-Hosting needs the Blaze plan, which needs a card. A site this small should stay within its free amounts, but nothing stops the bill by itself, so set a budget alert. **Connecting it puts the site online**, contact form included, so do "Before real shoppers see it" in [the spec](docs/SPEC.md) first:
+Hosting needs the Blaze plan, which needs a card. A site this small should stay within its free amounts, but nothing stops the bill by itself, so set a budget alert.
+
+A test site comes first. It stays behind a password (`src/proxy.ts`), so no shopper reaches it:
 
 1. In this folder, run `npx firebase login`, then `npx firebase deploy --only firestore`. This puts our own access rules in place, and from then on, old sign-in links, sessions and counted requests are deleted by themselves. This needs Blaze too.
-2. Run `npx firebase apphosting:secrets:set LIMITS_SECRET` and give it a long random text.
+2. Run `npx firebase apphosting:secrets:set LIMITS_SECRET` and give it a long random text. Do the same for `SITE_PASSWORD`, with the password for the test site.
 3. In the console, under App Hosting, create a backend in `us-central1` from this repository. From then on, every merge to `main` goes online.
 4. Add `SITE_ADDRESS` to `apphosting.yaml`, with the site's address.
-5. Check that a request arrives, and that the site is told the visitor's address (`SENDER_HEADER`).
-6. Turn on backups for Firestore. Consent records must be kept for five years.
+5. Check that the site asks for the password, that a request arrives, and that the site is told the visitor's address (`SENDER_HEADER`).
 
-Dealers cannot sign in on a hosted site until ticket 5 adds email.
+To open it to shoppers, first do "Before real shoppers see it" in [the spec](docs/SPEC.md) and add email for sign-in links (ticket 5). Turn on backups for Firestore, because consent records must be kept for five years. Delete the test data. Then set `SITE_OPEN` to `on` in `apphosting.yaml`.
+
+Until ticket 5 adds email, sign-in links on the test site are in its log, in the Google Cloud console.
 
 ## Where things are
 
@@ -96,4 +101,5 @@ Dealers cannot sign in on a hosted site until ticket 5 adds email.
 - `firestore.rules`, `firestore.indexes.json`: who reaches the database directly (nobody), and what it deletes by itself
 - `apphosting.yaml`: how Firebase runs the site
 - `database`: the local database and its made-up data
+- `src/proxy.ts`: the password in front of a site that is not open yet
 - `src/app`: the pages

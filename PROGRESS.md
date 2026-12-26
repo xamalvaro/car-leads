@@ -39,6 +39,11 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-25: Password in front of the hosted site
+- Done: a hosted site shows nothing without a password until `SITE_OPEN` is `on`, so a test site can run on Firebase before launch. Forgetting the password keeps everyone out
+- The database in `car-leads-2b786` exists, and refuses strangers (tried over the internet, 2026-12-25)
+- Merge danger: easy to undo, nothing is hosted yet
+- Not checked: Firebase App Hosting itself
 ### 2026-12-23: The "up to 3 cars that fit" offer
 - Asked by Alvaro. The first page leads with the offer, and the last screen before sending repeats it. One new question, the price range, comes after how soon, is optional and is saved on the lead as `priceRange`
 - Claude's choices, easy to change: the wording, the four ranges, the place of the question, and "Taxes and government fees are extra" on the first page
@@ -53,7 +58,7 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 - Not checked: a real phone, screen readers, Spanish by a fluent speaker
 ### 2026-12-23: Backend moved to Firebase
 - Asked by Alvaro. Dealers, people, leads, consent records, sign-in links, sessions and the spam limits are now in Firestore instead of Postgres. The screens did not change
-- The Firebase project is `car-leads-2b786` (Alvaro, 2026-12-25). Not set up yet: its database, and hosting. The steps are in the README, "Setting up Firebase"
+- The Firebase project is `car-leads-2b786` (Alvaro, 2026-12-25). Not set up yet: hosting. The steps are in the README, "Setting up Firebase"
 - Notes for ticket 5: start from `ownDealerOnly` to reach leads. Dealers cannot change a lead's status yet, not even in the database as before. The new lead details are listed in `LeadDocument`
 - Merge danger: easy to undo while there is no hosted database. Access to personal data now depends on our own code instead of the database (adr/0005), so review `src/database/access.ts` carefully
 - Not checked: a real Firebase project, because none exists yet. That includes the header with the visitor's address and the automatic deleting

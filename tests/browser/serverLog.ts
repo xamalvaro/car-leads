@@ -9,6 +9,11 @@ export const SERVER_LOG = join(tmpdir(), "car-leads-browser-tests.log");
 export const INCOME_PORT = 3101;
 export const INCOME_SITE = `http://localhost:${INCOME_PORT}`;
 
+/** A third copy, closed to everyone without this password. */
+export const LOCKED_PORT = 3102;
+export const LOCKED_SITE = `http://localhost:${LOCKED_PORT}`;
+export const SITE_PASSWORD = "made-up: password";
+
 /** The addresses of the sign-in links made for this email, oldest first. */
 export async function signInLinks(email: string) {
   const lines = (await readFile(SERVER_LOG, "utf8")).split("\n");

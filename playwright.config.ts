@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { localDatabaseSettings, PORTS } from "./database/addresses.mts";
-import { INCOME_PORT, INCOME_SITE, SERVER_LOG } from "./tests/browser/serverLog";
+import { INCOME_PORT, INCOME_SITE, LOCKED_PORT, SERVER_LOG, SITE_PASSWORD } from "./tests/browser/serverLog";
 
 const PORT = 3100;
 const databaseSettings = localDatabaseSettings(PORTS.browserTests);
@@ -39,6 +39,7 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         ...databaseSettings,
+        SITE_OPEN: "on",
         SITE_ADDRESS: `http://localhost:${PORT}`,
         SIGN_IN_LINKS: "log",
       },
@@ -50,8 +51,16 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         ...databaseSettings,
+        SITE_OPEN: "on",
         INCOME_QUESTION: "on",
       },
+    },
+    {
+      // The same site before it opens, behind its password.
+      command: `npm run start -- --port ${LOCKED_PORT}`,
+      port: LOCKED_PORT,
+      reuseExistingServer: false,
+      env: { ...databaseSettings, SITE_PASSWORD },
     },
   ],
 });
