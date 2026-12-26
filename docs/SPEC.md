@@ -59,7 +59,7 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 ## Lead tracker (dealer)
 - List of our leads for that dealer only, newest first, with language, what the car is for, how soon, price range, down payment, contact details, call or visit request, best time to call, trade-in, way to pay, and the income answers if given.
 - Each lead opens with a one-line summary to read before calling (Alvaro, 2026-12-22), such as "Family car, $15,000 to $19,999, $2,000 down, needs it this week, paid-off trade-in, call in the evening, speaks Spanish." It uses only what the shopper told us, and leaves out what they skipped.
-- Lead status: new, reached, came in, sold. One tap to change, and to undo.
+- Lead status: new, reached, came in, sold. One tap to change, and to undo. A change is refused if someone else changed the lead first. Calls are recorded, and other leads from the same number or email are linked. The list sorts by newest or most urgent.
 - "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
 - "Asked us to stop" flags an opt-out, which reaches Alvaro.
 
@@ -71,7 +71,7 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 - It never picks any other car outside the price range, or of an unsuitable kind, to fill up the three. When fewer fit, the page says so.
 - Each car links to its own page on the dealer's website, with the photos, for the salesperson and in the shopper's message (Alvaro, 2026-12-25). We don't copy the photos.
 - The salesperson ticks each car as here and priced right, corrects a price, swaps a car, takes one out or adds one from the whole stock.
-- "Send" records the cars, who sent them and when, then opens the salesperson's own texting or email app with the message written in the shopper's language. Our site sends nothing itself.
+- "Send" opens the salesperson's own texting or email app with the message written in the shopper's language, then asks "Did you send it?". Every sending is kept, and cars already sent are not picked again. Our site sends nothing itself.
 - The dealer's car list comes from them, and only with their written permission. How it arrives is not built yet.
 
 ## Results (Alvaro)
