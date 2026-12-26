@@ -1,6 +1,7 @@
 import type { Language } from "@/language/language";
 import { formatDollars } from "@/money/dollars";
 import { carName, formatMiles, listingLink, type Car } from "@/stock/car";
+import { isInRange } from "@/stock/pickCars";
 import { fill, wordsFor } from "@/words/words";
 import type { NewLead } from "./newLead";
 
@@ -21,11 +22,13 @@ export function offerMessage({
   name,
   dealerName,
   language,
+  priceRange,
   cars,
 }: {
   name: string;
   dealerName: string;
   language: Language;
+  priceRange: NewLead["priceRange"];
   cars: Car[];
 }) {
   const words = wordsFor(language).offerMessage;
@@ -36,7 +39,8 @@ export function offerMessage({
       miles: formatMiles(car.miles),
       price: formatDollars(car.price),
     });
-    return [line, listingLink(car) ?? []].flat();
+    const note = isInRange(car.price, priceRange) ? "" : ` ${words.outsideRange}`;
+    return [line + note, listingLink(car) ?? []].flat();
   });
   return {
     subject: fill(words.subject, { dealer: dealerName }),

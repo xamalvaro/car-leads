@@ -68,8 +68,15 @@ export const es: Words = {
     },
     asked: {
       model: "El auto que pidió",
+      similar: "Parecido al auto que pidió",
       make: "La marca que pidió",
       bodyType: "El tipo de auto que pidió",
+    },
+    askedNotes: {
+      unknown: "El bot no entendió qué auto escribió, así que usó sus otras respuestas.",
+      notInStock: "Pidió un {car} y no tienes ninguno en inventario.",
+      outsideRange: "Pidió este auto: {car}. Cuesta {price}, fuera del rango de precio que eligió.",
+      nothingLikeIt: "Nada parecido está en su rango de precio, así que los demás van según para qué es el auto.",
     },
     suits: {
       family: "Bueno para la familia",
@@ -127,9 +134,10 @@ export const es: Words = {
   offerMessage: {
     subject: "Autos de {dealer}",
     greeting: "Hola, {name}. Te escribimos de {dealer}.",
-    one: "Este auto va con lo que pediste:",
-    several: "Estos {count} autos van con lo que pediste:",
+    one: "Este auto lo elegimos para ti:",
+    several: "Estos {count} autos los elegimos para ti:",
     car: "{number}. {car}, {miles} millas, {price}",
+    outsideRange: "(fuera del rango de precio que elegiste)",
     price: "Los precios incluyen los cargos de nuestro dealership. Impuestos y cargos del gobierno aparte.",
     reply: "¿Quieres ver alguno? Contesta este mensaje. Si prefieres que ya no te escribamos, dinos y paramos.",
   },

@@ -40,6 +40,11 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-25: The bot follows the car they typed
+- Done: a named model comes first, then the same kind of car. Typing mistakes and models not in stock are understood (`src/stock/askedCar.ts`, `commonCars.ts`). The salesperson is told when it is outside the range or not in stock
+- Why: Alvaro asked for a Camry in the demo and got three SUVs, because the Camry was above the price range and the bot dropped it without a word
+- Not checked: the list of common models is Claude's own, and the Spanish needs a fluent speaker
+- Merge danger: low, dealer pages and the message only
 ### 2026-12-25: Password in front of the hosted site
 - Done: a hosted site shows nothing without a password until `SITE_OPEN` is `on`, so a test site can run on Firebase before launch. Forgetting the password keeps everyone out
 - The database in `car-leads-2b786` exists, and refuses strangers (tried over the internet, 2026-12-25)

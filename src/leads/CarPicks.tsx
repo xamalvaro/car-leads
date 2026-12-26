@@ -6,7 +6,7 @@ import forms from "@/forms/forms.module.css";
 import { formatDollars } from "@/money/dollars";
 import office from "@/office/office.module.css";
 import { carName, formatMiles, listingLink } from "@/stock/car";
-import { MOST_CARS, type Picked, type Suggestion } from "@/stock/pickCars";
+import { MOST_CARS, type AskedNote, type Picked, type Suggestion } from "@/stock/pickCars";
 import { fill, type Words } from "@/words/words";
 import { CarChooser } from "./CarChooser";
 import styles from "./carPicks.module.css";
@@ -35,6 +35,17 @@ function readPrice(typed: string) {
   return isPrice(price) ? price : null;
 }
 
+function noteText(note: AskedNote, { askedNotes }: Words["carPicks"]) {
+  switch (note.kind) {
+    case "notInStock":
+      return fill(askedNotes.notInStock, { car: note.name });
+    case "outsideRange":
+      return fill(askedNotes.outsideRange, { car: carName(note.car), price: formatDollars(note.car.price) });
+    default:
+      return askedNotes[note.kind];
+  }
+}
+
 /** The bot's cars, for a salesperson to check, change and send. */
 export function CarPicks({ lead, dealerName, picked, words }: Props) {
   const { carPicks } = words;
@@ -57,6 +68,7 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
     name: lead.name,
     dealerName,
     language: lead.language,
+    priceRange: lead.priceRange,
     cars: cards.map(({ choice, suggestion: { car } }) => ({
       ...car,
       price: readPrice(choice.price) ?? car.price,
@@ -107,6 +119,9 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
 
   return (
     <>
+      {picked.notes.length > 0 && (
+        <p className={styles.few}>{picked.notes.map((note) => noteText(note, carPicks)).join(" ")}</p>
+      )}
       {cards.length < MOST_CARS && picked.picks.length < MOST_CARS && (
         <p className={styles.few}>{picked.picks.length ? carPicks.fewFit : carPicks.noneFit}</p>
       )}
