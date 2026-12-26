@@ -6,8 +6,10 @@ import styles from "./RoadTrip.module.css";
 
 /** Where the car is at each step. A place left out of the trip is driven past. */
 const PLACE_OF: Record<Step, Place> = {
+  start: "home",
   carUse: "home",
-  zipCode: "home",
+  list: "gasStation",
+  zipCode: "gasStation",
   timing: "beach",
   priceRange: "beach",
   request: "diner",

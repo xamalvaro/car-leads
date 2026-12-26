@@ -259,12 +259,12 @@ function CarLot() {
 /** In the order the car drives past them. */
 export const PLACES = {
   home: Home,
+  bank: Bank,
+  gasStation: GasStation,
   beach: Beach,
   diner: Diner,
   park: Park,
   postOffice: PostOffice,
-  gasStation: GasStation,
-  bank: Bank,
   carLot: CarLot,
 } satisfies Record<string, (props: { words: Signs }) => ReactNode>;
 

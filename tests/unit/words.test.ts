@@ -47,4 +47,12 @@ describe("words", () => {
       .filter((phrase) => /\bseguros?\b/i.test(phrase));
     expect(wrong).toEqual([]);
   });
+
+  it("never tells a shopper that they qualify or are approved", () => {
+    const claims = /pre-?(qualif|approv|aprob|calific)|you(’re| are) (approved|qualified)|you qualify[.!]|(est[áa]s|quedaste) (aprobad|calificad)|guarante|garantiz/i;
+    const allowed = /(if|whether|si) (you qualify|calificas)/gi;
+    const wrong = [...phrases(en), ...phrases(es)].filter(([, phrase]) => claims.test(phrase.replace(allowed, "")));
+    expect(wrong).toEqual([]);
+    expect("You qualify!").toMatch(claims);
+  });
 });

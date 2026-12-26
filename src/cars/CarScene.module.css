@@ -77,15 +77,6 @@
   }
 }
 
-.hidden {
-  visibility: hidden;
-}
-
-.driving {
-  position: fixed;
-  transform-origin: 0 0;
-}
-
 .crease {
   fill: none;
   stroke: var(--color-car-crease);

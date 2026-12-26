@@ -12,6 +12,7 @@
 - Backend on Firebase (Alvaro, 2026-12-23): adr/0005, which replaces adr/0004
 - Look: interactive Parking lot (Alvaro, 2026-12-22): adr/0003, design-system.md
 - SPEC.md approved, start building (Alvaro, 2026-12-22)
+- The site is centered on "See if you qualify for a car", with a free list of what to bring first (Alvaro, 2026-12-24): adr/0007, docs/progress/2026-12-24-see-if-you-qualify.md. The site itself never says that someone qualifies
 - No budget questions and no budget plan (Alvaro, 2026-12-22). Replaces the next line.
 - Replaced: Shopper's reward: a personal budget plan from their own numbers plus a what-to-bring checklist, shown before contact details, no prices or loan terms (Alvaro, 2026-12-22). A loan estimate is a later test, after lawyer approval.
 - First shoppers: budget-first buyers, English and Spanish. Weaker credit is welcome but never mentioned in ads (Alvaro, 2026-12-22)

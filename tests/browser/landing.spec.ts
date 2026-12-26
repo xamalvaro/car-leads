@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { wordsFor } from "@/words/words";
 import { expect, layoutProblems, test } from "./checks";
+import { expectGoodScreen } from "./shopperPages";
 
 for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
   const words = wordsFor(language);
@@ -12,24 +12,19 @@ for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
     await expect(page).toHaveTitle(words.landing.headline);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(words.landing.headline);
 
-    for (const phrase of [otherWords.landing.intro, ...Object.values(otherWords.carUse)]) {
+    for (const phrase of [otherWords.landing.intro, ...Object.values(otherWords.landing.things)]) {
       await expect(page.getByText(phrase, { exact: true })).toHaveCount(0);
     }
 
-    const cars = page
-      .getByRole("group", { name: words.landing.carUseQuestion })
-      .getByRole("button");
-    await expect(cars).toHaveText(Object.values(words.carUse));
-    // On a computer the first question is all there without scrolling
-    if (page.viewportSize()!.width >= 900) {
-      await expect(page.getByText(words.carUse.errands, { exact: true })).toBeInViewport({ ratio: 1 });
-    }
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveText(Object.values(words.landing.things));
+    // The way in is there without scrolling
+    await expect(page.getByRole("button", { name: words.landing.start })).toBeInViewport({ ratio: 1 });
 
-    expect(await layoutProblems(page)).toEqual([]);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Waits for the card to finish fading in, which would look like weak contrast
+    await expectGoodScreen(page);
 
     // Still fits when the shopper's text size is doubled, on this screen and at
-    // the width where the four cars are squeezed into one row.
+    // a width just past a phone's.
     const screen = page.viewportSize()!;
     const largeText = await page.addStyleTag({ content: "html { font-size: 200% }" });
     expect(await layoutProblems(page)).toEqual([]);

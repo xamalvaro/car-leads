@@ -1,12 +1,11 @@
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import type { Language } from "@/language/language";
 import type { Details } from "@/leads/newLead";
 import type { RequestStep } from "@/shopper/requestSteps";
 import type { Step } from "@/shopper/steps";
-import { motionTime } from "@/theme/motion";
 import type { Words } from "@/words/words";
 import { Calendar, CashStack } from "./answerDrawings";
-import { CarDrawing, CarShape } from "./CarDrawing";
+import { CarShape } from "./CarDrawing";
 import styles from "./CarScene.module.css";
 import type { CarUse } from "./carUse";
 import {
@@ -60,8 +59,6 @@ export function CarScene({
   words,
   lookAt,
   leaving = false,
-  drivingFrom,
-  onArrived,
 }: {
   use: CarUse;
   /** The step they are at, which decides where the car is on a phone. */
@@ -74,16 +71,11 @@ export function CarScene({
   lookAt: Stop | null;
   /** The car drives away, because the request was sent. */
   leaving?: boolean;
-  /** Where on the screen the car drives in from, if it is not here yet. */
-  drivingFrom: DOMRect | null;
-  onArrived: () => void;
 }) {
-  const parkingSpot = useRef<SVGRectElement>(null);
   const handle = DOOR_HANDLE[use];
-  const target = drivingFrom ? null : lookAt;
-  const stand = standing(target);
+  const stand = standing(lookAt);
   const wholeCar = stand ? CAR_AND_STAND : WHOLE_CAR;
-  const onPhone = target === "tradeIn" ? OTHER_CAR : wholeCar;
+  const onPhone = lookAt === "tradeIn" ? OTHER_CAR : wholeCar;
   const scene = [styles.scene, !lookAt && styles.whole];
 
   /** What stands beside the car, for the question being asked. */
@@ -150,28 +142,27 @@ export function CarScene({
     <div className={scene.filter(Boolean).join(" ")} aria-hidden="true">
       <RoadTrip at={at} words={words.onTheCar} />
       <div className={styles.view}>
-        <div className={styles.world} style={cameras(camera(target), onPhone)}>
+        <div className={styles.world} style={cameras(camera(lookAt), onPhone)}>
           {/* On its own, so what moves on the car never redraws the street */}
           <svg className={`${styles.layer} ${styles.street}`} viewBox="0 0 300 132">
             <Street />
           </svg>
           <svg className={styles.layer} viewBox="0 0 300 132">
-            <g className={drivingFrom ? styles.hidden : leaving ? styles.leaving : undefined}>
-              <rect ref={parkingSpot} width="300" height="110" fill="none" />
+            <g className={leaving ? styles.leaving : undefined}>
               <CarShape use={use} />
               <path d={`M${handle + 10} 50v20M${handle - 34} 50v20`} className={styles.crease} />
             </g>
             {/* The cash is spent when the car leaves */}
             <CashStack
               x={CASH[use]}
-              asked={target === "downPayment"}
+              asked={lookAt === "downPayment"}
               amount={leaving ? undefined : (details?.downPayment ?? undefined)}
             />
             {details && (
               <g transform={`translate(${TRADE_IN.join(" ")})`}>
                 <TradeInCar
                   use={use}
-                  asked={target === "tradeIn"}
+                  asked={lookAt === "tradeIn"}
                   tradeIn={details.tradeIn}
                   words={words.onTheCar}
                 />
@@ -186,14 +177,6 @@ export function CarScene({
           </svg>
         </div>
       </div>
-      {drivingFrom && (
-        <DrivingCar
-          use={use}
-          from={drivingFrom}
-          to={parkingSpot}
-          onArrived={onArrived}
-        />
-      )}
     </div>
   );
 }
@@ -230,53 +213,5 @@ function Street() {
         fill="var(--color-painted-line)"
       />
     </>
-  );
-}
-
-/** Carries the tapped car from the landing page to its parking spot. */
-function DrivingCar({
-  use,
-  from,
-  to,
-  onArrived,
-}: {
-  use: CarUse;
-  from: DOMRect;
-  to: React.RefObject<SVGRectElement | null>;
-  onArrived: () => void;
-}) {
-  const car = useRef<HTMLDivElement>(null);
-  const arrived = useRef(onArrived);
-
-  useLayoutEffect(() => {
-    if (!car.current || !to.current) return;
-    // The new screen starts at the top, so measure from there
-    window.scrollTo(0, 0);
-    const spot = to.current.getBoundingClientRect();
-    Object.assign(car.current.style, {
-      left: `${spot.left}px`,
-      top: `${spot.top}px`,
-      width: `${spot.width}px`,
-    });
-    const drive = car.current.animate(
-      [
-        {
-          transform: `translate(${from.left - spot.left}px, ${from.top - spot.top}px) scale(${from.width / spot.width})`,
-        },
-        { transform: "none" },
-      ],
-      {
-        duration: motionTime("--motion-car-fly"),
-        easing: "cubic-bezier(0.3, 0.9, 0.3, 1)",
-      },
-    );
-    drive.onfinish = () => arrived.current();
-    return () => drive.cancel();
-  }, [from, to]);
-
-  return (
-    <div ref={car} className={styles.driving}>
-      <CarDrawing use={use} />
-    </div>
   );
 }
