@@ -11,7 +11,8 @@ Prove, with one pilot dealer in Riverside, that our leads get reached, visit and
 - No budget questions and no budget plan: "there is no reason for them to figure out their budget before buying the car" (Alvaro, 2026-12-22). This replaces the plan that ticket 2 built. What the car is for stays as the start, and how soon and the down payment stay as questions they can skip (Alvaro, 2026-12-23).
 - The site is centered on **"See if you qualify for a car"** (Alvaro, 2026-12-24). Of two versions, Alvaro picked the one that first gives a free list of what to bring, before asking for a name or number: adr/0007.
 - **Our site never says that someone qualifies, is approved or is prequalified.** Nobody has checked. Only a dealership or lender can say it (Claude's rule, from the legal research; a test guards the words).
-- What the dealership sends: **up to 3 cars that fit, with the price in writing, before a visit** (Alvaro, 2026-12-23). The dealership picks and sends them. Our site never shows a car or a price.
+- What the dealership sends: **up to 3 cars that fit, with the price in writing, before a visit** (Alvaro, 2026-12-23). The dealership checks and sends them. Shoppers' pages never show a car or a price.
+- A bot suggests those cars to the salesperson, never straight to the shopper (Alvaro, 2026-12-24). See "Car picks".
 - Shoppers' pages say "a dealership near you", never "only one dealership", so we don't seem to work with just one (Alvaro, 2026-12-23). Each request still goes to one dealer.
 - Same flat monthly fee for every dealer, limited data, written consent. The consent line says "a dealership near me", without the name (Alvaro, 2026-12-22).
 
@@ -62,6 +63,13 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 - "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
 - "Asked us to stop" flags an opt-out, which reaches Alvaro.
 
+## Car picks (dealer)
+- Opening a lead shows up to 3 cars from the dealer's own stock. The bot only looks at what the car is for, the price range and the car they typed. It never sees a name, language, ZIP code or income.
+- It never picks a car outside the price range or of an unsuitable kind to fill up the three. When fewer fit, the page says so.
+- The salesperson ticks each car as here and priced right, corrects a price, swaps a car, takes one out or adds one from the whole stock.
+- "Send" records the cars, who sent them and when, then opens the salesperson's own texting or email app with the message written in the shopper's language. Our site sends nothing itself.
+- The dealer's car list comes from them, and only with their written permission. How it arrives is not built yet.
+
 ## Results (Alvaro)
 - Ad spend typed in by hand, by week and language.
 - Requests, usable leads, reached, came in, sold, and cost of each, by language and dealer.
@@ -74,7 +82,7 @@ Usable leads at $60 or less each, at least half reached, at least one in five co
 - A shorter form. Suggested in the advertising plan, not decided.
 
 ## Not in version one
-Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers, AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
+Vehicle listings or prices for shoppers, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers, AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
 
 ## Module shape
 - **matching**: ZIP and language in, dealer out.
@@ -98,6 +106,7 @@ Proposed tools: TypeScript, Next.js, Firestore on Firebase (Alvaro, 2026-12-23),
 - [ ] The GM agrees to tell each shopper who asks whether they qualify, and how
 - [ ] A California lawyer checks "See if you qualify" and everything around it in both languages, and says whether sending these requests makes us a loan broker or brings in fair-lending rules (Regulation B covers some who refer people to lenders)
 - [ ] A California lawyer checks the offer's wording in both languages, including "Taxes and government fees are extra"
+- [ ] The dealer has given written permission to use its car list, and a lawyer has checked the car picks and the message they fill in
 - [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration
 - [ ] The "a dealership near you gets your details" and "may pay us" lines are true and checked by the lawyer
 - [ ] The GM and a lawyer agree to the income questions, or they stay switched off

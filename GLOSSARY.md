@@ -20,3 +20,6 @@ Draft terms, to be confirmed with Alvaro. Use these exact words in specs, code, 
 - **Free list**: what to have ready at a dealership, made from the shopper's answers. In code, `list`. Never a score or a promise.
 - **Qualify**: what a dealership or lender decides about a loan. Our site only helps a shopper ask.
 - **Request**: what a shopper asks a dealer for: a call or a visit. A visit is never a booking, the dealer confirms the time.
+- **Stock**: the cars one dealer has for sale, as in its own car list.
+- **Pick**: a car the bot suggests to the salesperson for one lead. Up to three.
+- **Offer**: the cars a salesperson checked and marked as sent to a shopper, with their prices at that moment.

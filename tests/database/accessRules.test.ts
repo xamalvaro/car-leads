@@ -7,7 +7,7 @@ import { addDealer, listDealers, ownDealer, setPaused } from "@/dealers/dealers"
 import { allowRequest } from "@/leads/attempts";
 import { listLeads } from "@/leads/leads";
 import { createSignInLink, endSession, userOf } from "@/signIn/signIn";
-import { makeAdmin, makeDealer } from "../madeUpPeople";
+import { makeAdmin, makeDealer, setStock } from "../madeUpPeople";
 import { signInAs } from "./people";
 
 type TestDealer = Awaited<ReturnType<typeof makeDealer>> & { session: string };
@@ -36,7 +36,8 @@ beforeAll(async () => {
   dealerA = await signedInDealer();
   dealerB = await signedInDealer();
   admin = await signInAs((await makeAdmin()).email);
-  // One link that nobody uses and one counted request, so that no collection is empty.
+  // Cars, one link that nobody uses and one counted request, so that no collection is empty.
+  await setStock(dealerA.dealerId);
   await createSignInLink(dealerB.email);
   await allowRequest("192.0.2.1", "951-555-0100");
 });
@@ -183,6 +184,7 @@ describe("someone who goes around the site, straight to the database,", () => {
     ].map(({ path }) => path);
     expect(all).toContain("consentRecords");
     expect(all).toContain(`dealers/${dealerA.dealerId}/leads`);
+    expect(all).toContain(`dealers/${dealerA.dealerId}/stock`);
     for (const path of all) {
       const [document] = (await database().collection(path).limit(1).get()).docs;
       for (const headers of visitors()) {
