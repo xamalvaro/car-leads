@@ -76,8 +76,8 @@ A test site comes first. It stays behind a password (`src/proxy.ts`), so no shop
 
 1. In this folder, run `npx firebase login`, then `npx firebase deploy --only firestore`. This puts our own access rules in place, and from then on, old sign-in links, sessions and counted requests are deleted by themselves. This needs Blaze too.
 2. Run `npx firebase apphosting:secrets:set LIMITS_SECRET` and give it a long random text. Do the same for `SITE_PASSWORD`, with the password for the test site.
-3. In the console, under App Hosting, create a backend in `us-central1` from this repository. From then on, every merge to `main` goes online.
-4. Add `SITE_ADDRESS` to `apphosting.yaml`, with the site's address.
+3. In the console, under App Hosting, create a backend named `car-leads` in `us-central1` from this repository. From then on, every merge to `main` goes online.
+4. If the site's address is not the `SITE_ADDRESS` in `apphosting.yaml`, correct it there. Sign-in links use it.
 5. Check that the site asks for the password, that a request arrives, and that the site is told the visitor's address (`SENDER_HEADER`).
 
 To open it to shoppers, first do "Before real shoppers see it" in [the spec](docs/SPEC.md) and add email for sign-in links (ticket 5). Turn on backups for Firestore, because consent records must be kept for five years. Delete the test data. Then set `SITE_OPEN` to `on` in `apphosting.yaml`.
