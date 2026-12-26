@@ -6,7 +6,9 @@ import type { Language } from "@/language/language";
 
 /** The shopper's request to a dealer, while they are working on it. */
 export type DealerRequest = {
-  /** The car they tapped on the landing page. */
+  /** Whether we ask about income. Null until they start. */
+  askIncome: boolean | null;
+  /** What they said the car is for. */
   carUse: CarUse | null;
   zipCode: string;
   /** The dealers for this ZIP code and language. The request goes to the first one. */
@@ -14,10 +16,11 @@ export type DealerRequest = {
   details: Details;
   /** What the shopper still has to correct. */
   problems: Problem[];
-  sent: { request: "call" | "visit" } | null;
+  sent: { request: "call" | "visit"; loan: boolean } | null;
 };
 
 const NOTHING: DealerRequest = {
+  askIncome: null,
   carUse: null,
   zipCode: "",
   found: null,

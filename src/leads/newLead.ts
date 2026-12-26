@@ -21,7 +21,7 @@ export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
 export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
-export const FORM_VERSION = "2026-12-23.8";
+export const FORM_VERSION = "2026-12-24.1";
 
 export type Timing = (typeof TIMINGS)[number];
 
@@ -101,6 +101,11 @@ export function needs({ request, contactMethod }: Pick<Details, "request" | "con
   };
 }
 
+/** Whether there may be a dealership loan to qualify for. Cash and the shopper's own bank need none. */
+export function mayNeedLoan({ payment }: Pick<Details, "payment">) {
+  return payment !== "cash" && payment !== "ownBank";
+}
+
 export function isZipCode(typed: unknown): typed is string {
   return typeof typed === "string" && /^\d{5}$/.test(typed);
 }
@@ -170,7 +175,9 @@ export function checkNewLead(
 
   const { request, contactMethod, visitDay, name, mobile, email, wantedCar } =
     readDetails(details, now);
-  const incomeSource = askIncome ? oneOf(INCOME_SOURCES, details.incomeSource) : null;
+  // Only a loan makes income matter, so nobody else's is kept
+  const keepIncome = askIncome && mayNeedLoan(details);
+  const incomeSource = keepIncome ? oneOf(INCOME_SOURCES, details.incomeSource) : null;
   const problems = detailProblems(details, now);
   if (typed.agreed !== true) problems.push("consent");
 
@@ -198,7 +205,7 @@ export function checkNewLead(
       tradeIn: oneOf(TRADE_INS, details.tradeIn),
       downPayment: oneOf(DOWN_PAYMENTS, details.downPayment),
       payment: oneOf(PAYMENTS, details.payment),
-      incomeRange: askIncome ? oneOf(INCOME_RANGES, details.incomeRange) : null,
+      incomeRange: keepIncome ? oneOf(INCOME_RANGES, details.incomeRange) : null,
       incomeSource,
       incomeTime: incomeSource && oneOf(INCOME_TIMES, details.incomeTime),
     },

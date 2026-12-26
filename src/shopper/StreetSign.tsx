@@ -13,12 +13,10 @@ export function StreetSign({ title, language, words, children }: Props) {
     <main className={flow.flow} data-fills-window data-under-sky data-road-trip>
       <CarScene
         use="school"
-        at="carUse"
+        at="start"
         language={language}
         words={words}
         lookAt={null}
-        drivingFrom={null}
-        onArrived={() => {}}
       />
       <div className={flow.panel}>
         <div className={screen.screen}>

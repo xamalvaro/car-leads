@@ -11,16 +11,16 @@ import { checkNewLead, FORM_VERSION, isZipCode, type Problem, type TypedRequest 
 
 export type FoundDealers = {
   dealers: MatchedDealer[];
-  /** Whether the contact form asks about income: how much, from where and for how long. */
-  askIncome: boolean;
 };
+
+/** Whether the site asks about income: how much, from where and for how long. */
+export async function asksIncome(): Promise<boolean> {
+  return isOn("INCOME_QUESTION");
+}
 
 export async function findDealers(language: Language, zipCode: string): Promise<FoundDealers> {
   if (!isLanguage(language) || !isZipCode(zipCode)) throw new Error("Not from the form");
-  return {
-    dealers: await matchDealers(zipCode, language),
-    askIncome: isOn("INCOME_QUESTION"),
-  };
+  return { dealers: await matchDealers(zipCode, language) };
 }
 
 export type RequestResult =
