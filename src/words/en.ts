@@ -66,8 +66,15 @@ export const en = {
     },
     asked: {
       model: "The car they asked for",
+      similar: "Like the car they asked for",
       make: "The make they asked for",
       bodyType: "The kind they asked for",
+    },
+    askedNotes: {
+      unknown: "The bot couldn’t tell which car they typed, so it went by their other answers.",
+      notInStock: "They asked for a {car}, and you have none in stock.",
+      outsideRange: "They asked for this car: {car}. At {price}, it’s outside the price range they chose.",
+      nothingLikeIt: "Nothing like it is in their price range, so the rest go by what the car is for.",
     },
     suits: {
       family: "Good for a family",
@@ -125,9 +132,10 @@ export const en = {
   offerMessage: {
     subject: "Cars from {dealer}",
     greeting: "Hi {name}, this is {dealer}.",
-    one: "Here is a car that fits what you asked for:",
-    several: "Here are {count} cars that fit what you asked for:",
+    one: "Here is a car picked for you:",
+    several: "Here are {count} cars picked for you:",
     car: "{number}. {car}, {miles} miles, {price}",
+    outsideRange: "(not in the price range you chose)",
     price: "Prices include our dealership’s fees. Taxes and government fees are extra.",
     reply: "Want to see one? Just reply here. If you’d rather we stop writing, tell us and we will.",
   },

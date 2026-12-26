@@ -7,7 +7,7 @@ const crv: Car = {
   listing: null,
 };
 const rav4: Car = { ...crv, id: "T2", make: "Toyota", model: "RAV4", trim: null, price: 25900 };
-const shared = { name: "Test Shopper", dealerName: "Sample Motors" };
+const shared = { name: "Test Shopper", dealerName: "Sample Motors", priceRange: null };
 
 describe("offerMessage", () => {
   it("lists each car with its total price, and says what is extra", () => {
@@ -25,10 +25,17 @@ describe("offerMessage", () => {
     expect(body).not.toContain("javascript");
   });
 
+  it("says which car is outside the price range they chose", () => {
+    const cars = [{ ...crv, price: 21000 }, { ...rav4, price: 19000 }];
+    const { body } = offerMessage({ ...shared, language: "en", priceRange: "from15000", cars });
+    expect(body).toContain("$21,000 (not in the price range you chose)");
+    expect(body).toMatch(/\$19,000$/m);
+  });
+
   it("is in the shopper's language, and speaks of one car when it is one", () => {
     const { subject, body } = offerMessage({ ...shared, language: "es", cars: [crv] });
     expect(subject).toBe("Autos de Sample Motors");
-    expect(body).toContain("Este auto va con lo que pediste:");
+    expect(body).toContain("Este auto lo elegimos para ti:");
     expect(body).toContain("39,400 millas, $26,400");
   });
 });

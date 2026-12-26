@@ -86,6 +86,26 @@ for (const language of LANGUAGES) {
     expect((await savedLeads(dealerId))[0].offer).toBeNull();
   });
 
+  test(`puts the car they typed first, and says it costs more in ${language}`, async ({ page }) => {
+    const { email, dealerId, leadId } = await makeDealer();
+    await setStock(dealerId, MADE_UP_STOCK);
+    // Our made-up Camry costs $24,900: a little above the range.
+    await leadsOf(dealers().doc(dealerId)).doc(leadId)
+      .update({ carUse: "family", priceRange: "from15000", wantedCar: "toyota camery" });
+    await signIn(page, language, email);
+    await page.getByRole("link", { name: "Test Shopper" }).click();
+    const cards = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading") });
+    await expect(cards.first()).toContainText(carPicks.asked.model);
+    await expect(cards.first()).toContainText(carPicks.price.above);
+    await expect(cards.nth(1)).toContainText(carPicks.asked.similar);
+    await expect(
+      page.getByText(fill(carPicks.askedNotes.outsideRange, { car: "2022 Toyota Camry SE", price: "$24,900" })),
+    ).toBeVisible();
+    await expect(page.getByText(wordsFor("en").offerMessage.outsideRange)
+      .or(page.getByText(wordsFor("es").offerMessage.outsideRange))).toHaveCount(1);
+    await expectGoodLayout(page);
+  });
+
   test(`says so when fewer cars fit, none do, or one was just sold in ${language}`, async ({ page }) => {
     const { email, dealerId, leadId } = await makeDealer();
     const lead = leadsOf(dealers().doc(dealerId)).doc(leadId);

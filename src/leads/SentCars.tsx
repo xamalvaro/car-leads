@@ -17,7 +17,7 @@ export function SentCars({ lead, offer, sentAt, dealerName, words }: Props) {
   const [news, setNews] = useState("");
   const [working, startWork] = useTransition();
   const message = offerMessage({
-    name: lead.name, dealerName, language: lead.language, cars: offer.cars,
+    name: lead.name, dealerName, language: lead.language, priceRange: lead.priceRange, cars: offer.cars,
   });
 
   function copy() {

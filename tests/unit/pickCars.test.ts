@@ -69,7 +69,7 @@ describe("pickCars", () => {
 
   it("picks nothing from an empty stock", () => {
     expect(pickCars([], wish())).toEqual({
-      picks: [], others: [], counts: { inStock: 0, inRange: 0, fitting: 0 },
+      picks: [], others: [], counts: { inStock: 0, inRange: 0, fitting: 0 }, notes: [],
     });
   });
 
@@ -140,6 +140,59 @@ describe("pickCars", () => {
     const one = pickCars(MADE_UP_STOCK, wish({ priceRange: "from20000" }));
     const other = pickCars([...MADE_UP_STOCK].reverse(), wish({ priceRange: "from20000" }));
     expect(other).toEqual(one);
+  });
+});
+
+describe("pickCars, for a shopper who typed a car", () => {
+  const sedan = (model: string, price: number, make = "Toyota") => car({ make, model, price, bodyType: "sedan" });
+  const camry = sedan("Camry", 24245);
+  const corolla = sedan("Corolla", 17000);
+  const k5 = sedan("K5", 17000, "Kia");
+  const suv = car({ price: 17000 });
+  const stock = [suv, k5, corolla, camry];
+  const ask = (wantedCar: string, changes: Partial<Wish> = {}, cars = stock) =>
+    pickCars(cars, wish({ wantedCar, priceRange: "from15000", ...changes }));
+
+  it.each(CAR_USES)("puts a Camry just above their range first, then sedans, for %s", (carUse) => {
+    const { picks, notes } = ask("Camry", { carUse });
+    expect(ids(picks)).toEqual([camry.id, corolla.id, k5.id]);
+    expect(picks.map(({ asked, price }) => [asked, price])).toEqual([
+      ["model", "above"], ["similar", "within"], ["similar", "within"],
+    ]);
+    expect(notes).toEqual([{ kind: "outsideRange", car: camry }]);
+  });
+
+  it("picks no more than one car outside the range, the nearest", () => {
+    const nearer = sedan("Camry", 21000);
+    expect(ids(ask("camry", {}, [...stock, nearer]).picks)).toEqual([nearer.id, corolla.id, k5.id]);
+  });
+
+  it("does not pick it far outside the range, but says so and lists it first", () => {
+    const { picks, others, notes } = ask("camry", { priceRange: "under15000" }, [camry, sedan("Forte", 14000, "Kia"), suv]);
+    expect(models(picks)).toEqual(["Forte"]);
+    expect(others[0].car).toBe(camry);
+    expect(notes).toEqual([{ kind: "outsideRange", car: camry }]);
+  });
+
+  it("offers the same kind of car when the model is not in stock", () => {
+    const { picks, notes } = ask("Honda Accord");
+    expect(ids(picks).sort()).toEqual([corolla.id, k5.id].sort());
+    expect(notes).toEqual([{ kind: "notInStock", name: "Honda Accord" }]);
+  });
+
+  it("goes by the use, and says so, when nothing like it is in the range", () => {
+    const { picks, notes } = ask("Tacoma");
+    expect(ids(picks)).toContain(suv.id);
+    expect(notes.map(({ kind }) => kind)).toEqual(["notInStock", "nothingLikeIt"]);
+  });
+
+  it("says when it can't tell which car they mean", () => {
+    expect(ask("something red").notes).toEqual([{ kind: "unknown" }]);
+    expect(ask("  ").notes).toEqual([]);
+  });
+
+  it("has nothing to say when the car is there and in the range", () => {
+    expect(ask("corolla").notes).toEqual([]);
   });
 });
 

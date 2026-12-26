@@ -65,7 +65,10 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 
 ## Car picks (dealer)
 - Opening a lead shows up to 3 cars from the dealer's own stock. The bot only looks at what the car is for, the price range and the car they typed. It never sees a name, language, ZIP code or income.
-- It never picks a car outside the price range or of an unsuitable kind to fill up the three. When fewer fit, the page says so.
+- Someone who names a car gets that model first, then the same kind of car: a Camry brings sedans, not SUVs, whatever the car is for (Alvaro, 2026-12-25). Small typing mistakes are fine.
+- The one car it may pick outside the price range is the model they named, the nearest one, up to $5,000 outside (Claude's limit, can be changed). The page tells the salesperson, and the message marks that car as not in the range the shopper chose.
+- The page also says when the model is not in stock, or when the bot can't tell which car they typed.
+- It never picks any other car outside the price range, or of an unsuitable kind, to fill up the three. When fewer fit, the page says so.
 - Each car links to its own page on the dealer's website, with the photos, for the salesperson and in the shopper's message (Alvaro, 2026-12-25). We don't copy the photos.
 - The salesperson ticks each car as here and priced right, corrects a price, swaps a car, takes one out or adds one from the whole stock.
 - "Send" records the cars, who sent them and when, then opens the salesperson's own texting or email app with the message written in the shopper's language. Our site sends nothing itself.
