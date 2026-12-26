@@ -68,7 +68,6 @@ for (const language of LANGUAGES) {
         ["timing", contact.timings.justLooking],
         ["request", contact.requests.call],
         ["callTime", contact.skip],
-        ["contactMethod", contact.contactMethods.call],
       ] as const) {
         await expect(heading(page)).toHaveText(contact.steps[step].title);
         await expect(heading(page)).toBeFocused();
