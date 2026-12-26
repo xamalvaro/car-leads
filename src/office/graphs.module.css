@@ -126,6 +126,26 @@ a.bar:focus-visible {
   }
 }
 
+/* The same graphs in two places: beside the list, or below it where there is no room. */
+.beside,
+.below {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 899px) {
+  .beside {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .below {
+    display: none;
+  }
+}
+
 /* Only where there is room beside the list, so that on a phone the leads come first. */
 .weeks {
   display: none;

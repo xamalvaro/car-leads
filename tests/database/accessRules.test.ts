@@ -382,7 +382,7 @@ describe("the admin's lead counts", () => {
     ]);
     // Exactly these, so nothing about the shoppers comes along.
     expect(await leadCounts(admin, [id], new Date(now))).toEqual([
-      { thisWeek: 2, stillNew: 2, oldestNew: justBefore, maybeOlder: false },
+      { thisWeek: 2, waiting: 2, waitingSince: justBefore, maybeMore: false },
     ]);
   });
 
@@ -391,16 +391,39 @@ describe("the admin's lead counts", () => {
     const busy = await dealerWithLeads([{ at, status: "reached" }]);
     const idle = await dealerWithLeads([]);
     expect(await leadCounts(admin, [idle, busy])).toEqual([
-      { thisWeek: 0, stillNew: 0, oldestNew: null, maybeOlder: false },
-      { thisWeek: 1, stillNew: 0, oldestNew: null, maybeOlder: false },
+      { thisWeek: 0, waiting: 0, waitingSince: null, maybeMore: false },
+      { thisWeek: 1, waiting: 0, waitingSince: null, maybeMore: false },
     ]);
   });
 
-  it("read only so many, and say when one may have waited longer", async () => {
+  it("leave out the leads that someone answered, however old they are", async () => {
+    const hour = (count: number) => new Date(Date.now() - count * 60 * 60 * 1000);
+    const id = await dealerWithLeads([5, 4, 3, 2, 1].map((hours) => ({ at: hour(hours), status: "new" })));
+    const { docs } = await leadsOf(dealers().doc(id)).orderBy("createdAt").get();
+    const sentAt = Timestamp.now();
+    const old = { cars: [MADE_UP_STOCK[0]], by: "text" as const, sentAt, sentBy: "a@example.com" };
+    const offer = { ...old, id: "one", confirmed: { by: "a@example.com", at: sentAt } };
+    const state = { status: "new" as const, badReason: null };
+    const call = {
+      before: state, after: state, call: "noAnswer" as const, undoes: null, by: "a@example.com", at: sentAt,
+    };
+    await docs[0].ref.update({ offers: [offer] });
+    // The one sending that an old lead could have, which counts as sent.
+    await docs[1].ref.update({ offer: old });
+    await docs[2].ref.update({ history: [call] });
+    // Not sent yet, as far as anyone said.
+    await docs[3].ref.update({ offers: [{ ...offer, confirmed: null }] });
+    const [counts] = await leadCounts(admin, [id]);
+    expect(counts).toMatchObject({
+      waiting: 2, waitingSince: docs[3].data().createdAt.toDate(), maybeMore: false,
+    });
+  });
+
+  it("read only so many, and say when more may be waiting, and longer", async () => {
     const at = new Date();
     const id = await dealerWithLeads(Array.from({ length: 201 }, () => ({ at, status: "new" })));
     expect(await leadCounts(admin, [id])).toEqual([
-      { thisWeek: 201, stillNew: 201, oldestNew: at, maybeOlder: true },
+      { thisWeek: 201, waiting: 200, waitingSince: at, maybeMore: true },
     ]);
   });
 });

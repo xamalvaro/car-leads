@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import forms from "@/forms/forms.module.css";
+import type { Language } from "@/language/language";
 import { formatDollars } from "@/money/dollars";
 import type { Picked } from "@/stock/pickCars";
 import { fill, type Words } from "@/words/words";
@@ -17,13 +18,14 @@ type Props = {
   /** Null when there is nothing to pick from, or nobody to send it to. */
   picked: Picked | null;
   dealerName: string;
+  language: Language;
   words: Words;
   /** Shown above the bot's cars. */
   children: ReactNode;
 };
 
 /** Every sending so far, and the bot's cars for the next one. */
-export function CarOffers({ lead, times, picked, dealerName, words, children }: Props) {
+export function CarOffers({ lead, times, picked, dealerName, language, words, children }: Props) {
   const { carPicks } = words;
   const { offers } = lead;
   const [sendsMore, setSendsMore] = useState(false);
@@ -32,7 +34,10 @@ export function CarOffers({ lead, times, picked, dealerName, words, children }: 
   const [problem, setProblem] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
   const last = offers.at(-1);
-  const picks = !last || (last.confirmed && sendsMore);
+  // After a sale, the bot's cars wait until someone asks for them.
+  const sold = lead.status === "sold";
+  const mayPick = !last || last.confirmed;
+  const picks = mayPick && (sendsMore || (!last && !sold));
 
   /** The same cars come back, checked and with the prices they had, to change or send again. */
   function bringBack(offer: Offer) {
@@ -61,7 +66,9 @@ export function CarOffers({ lead, times, picked, dealerName, words, children }: 
           lead={lead}
           offer={offer}
           sentAt={times[index]}
+          again={index > 0}
           dealerName={dealerName}
+          language={language}
           words={words}
           inFocus={here === offer.id || (here === "new" && !offer.confirmed)}
           onConfirmed={() => setHere(offer.id)}
@@ -76,6 +83,7 @@ export function CarOffers({ lead, times, picked, dealerName, words, children }: 
           dealerName={dealerName}
           picked={picked}
           after={last?.id ?? null}
+          language={language}
           words={words}
           onSent={() => {
             setProblem("");
@@ -88,9 +96,12 @@ export function CarOffers({ lead, times, picked, dealerName, words, children }: 
           }}
         />
       )}
-      {last?.confirmed && !sendsMore && picked && (
+      {mayPick && !picks && picked && (
         <div>
-          <button className={forms.mainButton} onClick={() => setSendsMore(true)}>
+          <button
+            className={sold ? forms.quietButton : forms.mainButton}
+            onClick={() => setSendsMore(true)}
+          >
             {carPicks.sendMore}
           </button>
         </div>

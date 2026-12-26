@@ -3,6 +3,7 @@ import { CAR_USES } from "@/cars/carUse";
 import { PRICE_RANGES } from "@/leads/newLead";
 import type { Car } from "@/stock/car";
 import { findCars, pickCars, type Suggestion, type Wish } from "@/stock/pickCars";
+import { wordsFor } from "@/words/words";
 import { MADE_UP_STOCK } from "../../database/madeUpStock.mts";
 
 const wish = (changes: Partial<Wish> = {}): Wish => ({
@@ -200,6 +201,16 @@ describe("pickCars, for a shopper who typed a car", () => {
     expect(notes.map(({ kind }) => kind)).toEqual(["notInStock", "nothingLikeIt"]);
   });
 
+  it.each(["truck", "una troca", "Tacoma"])("says so when every car like a %j was sent", (typed) => {
+    const truck = car({ make: "Toyota", model: "Tacoma", bodyType: "truck" });
+    const other = { ...truck, id: "other truck" };
+    const cars = [suv, truck, other];
+    const one = pickCars(cars, wish({ wantedCar: typed }), new Set([truck.id]));
+    expect([ids(one.picks), one.notes]).toEqual([[other.id], []]);
+    const none = pickCars(cars, wish({ wantedCar: typed }), new Set([truck.id, other.id]));
+    expect([ids(none.picks), none.notes]).toEqual([[suv.id], [{ kind: "noMoreLikeIt" }]]);
+  });
+
   it("says when it can't tell which car they mean", () => {
     expect(ask("something red").notes).toEqual([{ kind: "unknown" }]);
     expect(ask("  ").notes).toEqual([]);
@@ -212,7 +223,7 @@ describe("pickCars, for a shopper who typed a car", () => {
 
 describe("findCars", () => {
   const { picks, others } = pickCars(MADE_UP_STOCK, wish());
-  const find = (typed: string) => findCars([...picks, ...others], typed);
+  const find = (typed: string) => findCars([...picks, ...others], typed, wordsFor("en").bodyTypes);
 
   it("finds by name, however it is written, and by stock number", () => {
     expect(models(find("cr-v"))).toEqual(["CR-V"]);
@@ -220,6 +231,26 @@ describe("findCars", () => {
     expect(ids(find("t1001"))).toEqual(["T1001"]);
     expect(find("2022 ford")).toHaveLength(1);
     expect(find("spaceship")).toEqual([]);
+  });
+
+  it.each([
+    ["truck", ["truck"]], ["Trucks", ["truck"]], ["pickup", ["truck"]], ["pick up", ["truck"]],
+    ["troca", ["truck"]], ["camioneta", ["suv", "truck"]], ["van", ["minivan", "van"]],
+    ["minivan", ["minivan"]], ["mini-van", ["minivan"]], ["SUV", ["suv"]], ["sedan", ["sedan"]],
+    ["sedanes", ["sedan"]], ["hatchback", ["hatchback"]], ["coupé", ["coupe"]], ["vagoneta", ["wagon"]],
+  ])("finds the kinds of car that %j means", (typed, kinds) => {
+    const found = find(typed).map(({ car: { bodyType } }) => bodyType);
+    expect([...new Set(found)].sort()).toEqual(kinds);
+    // All of that kind, not only the ones with the word in their name.
+    expect(found).toHaveLength(MADE_UP_STOCK.filter(({ bodyType }) => found.includes(bodyType)).length);
+  });
+
+  it("finds a kind together with a name, and by what the page calls it", () => {
+    expect(models(find("ford truck")).sort()).toEqual(["F-150", "F-150", "Ranger"]);
+    expect(find("honda truck")).toEqual([]);
+    const { bodyTypes } = wordsFor("es");
+    const vans = findCars([...picks, ...others], "Van de carga", bodyTypes);
+    expect(models(vans).sort()).toEqual(["NV200", "Transit Connect"]);
   });
 
   it("shows everything until something is typed", () => {

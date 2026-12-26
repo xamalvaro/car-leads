@@ -11,7 +11,7 @@ import type { Car } from "@/stock/car";
 import { MOST_CARS } from "@/stock/pickCars";
 import type { NewLead } from "./newLead";
 import { isPrice, sendsBy } from "./offerMessage";
-import { triesOf, type BadReason, type LeadEvent } from "./status";
+import { standing, triesOf, type BadReason, type LeadEvent } from "./status";
 
 /** What the list shows of a lead, without the answers that only its own page needs. */
 export type Lead = Pick<
@@ -30,6 +30,10 @@ export type Lead = Pick<
 > & {
   id: string;
   receivedAt: Date;
+  /** Nobody has answered it: see `isWaiting`. */
+  waiting: boolean;
+  /** When this dealer's other leads with the same number or email came in, newest first. */
+  alsoAsked: Date[];
   /** How many cars salespeople said they sent, in all, and when the last ones went out. */
   carsSent: number;
   lastSentAt: Date | null;
@@ -46,12 +50,16 @@ export type OpenLead = Omit<
 > & {
   id: string;
   receivedAt: Date;
+  /** Nobody has answered it: see `isWaiting`. */
+  waiting: boolean;
   badReason: BadReason | null;
   history: LeadEvent[];
   /** Every sending, oldest first. */
   offers: Offer[];
   /** This dealer's other leads with the same number or email, newest first. */
-  alsoAsked: { id: string; receivedAt: Date }[];
+  alsoAsked: ({ id: string; receivedAt: Date } & Pick<
+    LeadDocument, "status" | "wantedCar" | "priceRange"
+  >)[];
 };
 
 export type Offer = Omit<OfferDocument, "sentAt" | "confirmed"> & {
@@ -64,7 +72,7 @@ export type Offer = Omit<OfferDocument, "sentAt" | "confirmed"> & {
 const OLD_OFFER = "first";
 
 /** Nobody was asked about the old ones, so those count as sent. */
-function offersOf({ offer, offers = [] }: LeadDocument): Offer[] {
+function offersOf({ offer, offers = [] }: Pick<LeadDocument, "offer" | "offers">): Offer[] {
   return [
     ...(offer ? [{ ...offer, id: OLD_OFFER, confirmed: true }] : []),
     ...offers.map((one) => ({ ...one, confirmed: one.confirmed !== null })),
@@ -74,9 +82,31 @@ function offersOf({ offer, offers = [] }: LeadDocument): Offer[] {
 const historyOf = ({ history = [] }: LeadDocument): LeadEvent[] =>
   history.map((event) => ({ ...event, at: event.at.toDate() }));
 
+/** All that says whether a lead is still waiting. */
+export const WAITING_FIELDS = ["status", "history", "offer", "offers"] as const;
+
+/**
+ * Whether a lead still waits for a first answer: it is new, no call was tried and no
+ * message with cars is confirmed as sent. Taking those back makes it wait again. It is
+ * worked out, not saved, so it is right for old leads too.
+ */
+export function isWaiting(lead: Pick<LeadDocument, (typeof WAITING_FIELDS)[number]>): boolean {
+  return (
+    lead.status === "new" &&
+    !standing(lead.history ?? []).some(({ call }) => call) &&
+    !offersOf(lead).some(({ confirmed }) => confirmed)
+  );
+}
+
 /** The signed-in dealer's leads, newest first. */
 export async function listLeads(session: string): Promise<Lead[]> {
   const { docs } = await leadsOf(await ownDealerOnly(session)).orderBy("createdAt", "desc").get();
+  const byContact = new Map<string, typeof docs>();
+  for (const document of docs) {
+    for (const contact of contactsOf(document.data())) {
+      byContact.set(contact, [...(byContact.get(contact) ?? []), document]);
+    }
+  }
   return docs.map((document) => {
     const lead = document.data();
     const offers = offersOf(lead);
@@ -84,10 +114,16 @@ export async function listLeads(session: string): Promise<Lead[]> {
     const {
       status, language, name, mobile, email, zipCode, timing, request, visitDay, callTime, contactMethod,
     } = lead;
+    const sameShopper = new Set(contactsOf(lead).flatMap((contact) => byContact.get(contact) ?? []));
+    sameShopper.delete(document);
     return {
       id: document.id,
       status, language, name, mobile, email, zipCode, timing, request, visitDay, callTime, contactMethod,
       receivedAt: lead.createdAt.toDate(),
+      waiting: isWaiting(lead),
+      alsoAsked: [...sameShopper]
+        .map((other) => other.data().createdAt.toDate())
+        .sort((a, b) => b.getTime() - a.getTime()),
       carsSent: sent.reduce((count, { cars }) => count + cars.length, 0),
       lastSentAt: sent.at(-1)?.sentAt ?? null,
       unconfirmed: sent.length < offers.length,
@@ -95,6 +131,9 @@ export async function listLeads(session: string): Promise<Lead[]> {
     };
   });
 }
+
+const contactsOf = ({ mobile, email }: LeadDocument) =>
+  [mobile, email].flatMap((contact) => contact || []);
 
 /** One of the signed-in dealer's own leads. Null if this dealer has no such lead. */
 export async function openLead(session: string, leadId: string): Promise<OpenLead | null> {
@@ -114,7 +153,7 @@ export async function openLead(session: string, leadId: string): Promise<OpenLea
     ),
   );
   const alsoAsked = new Map(
-    sameShopper.flatMap(({ docs }) => docs.map((other) => [other.id, other.data().createdAt.toDate()])),
+    sameShopper.flatMap(({ docs }) => docs.map((other) => [other.id, other.data()])),
   );
   alsoAsked.delete(leadId);
 
@@ -125,10 +164,13 @@ export async function openLead(session: string, leadId: string): Promise<OpenLea
     incomeRange, incomeSource, incomeTime,
     badReason: lead.badReason ?? null,
     receivedAt: lead.createdAt.toDate(),
+    waiting: isWaiting(lead),
     history: historyOf(lead),
     offers: offersOf(lead),
     alsoAsked: [...alsoAsked]
-      .map(([id, receivedAt]) => ({ id, receivedAt }))
+      .map(([id, { createdAt, status, wantedCar, priceRange }]) => ({
+        id, receivedAt: createdAt.toDate(), status, wantedCar, priceRange,
+      }))
       .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime()),
   };
 }

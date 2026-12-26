@@ -5,6 +5,9 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 export const BAD_REASONS = ["wrongNumber", "duplicate", "notLooking"] as const;
 export type BadReason = (typeof BAD_REASONS)[number];
 
+/** Someone may still sell them a car. */
+export const isOpen = (status: LeadStatus) => status === "new" || status === "reached";
+
 /** A bad lead always has a reason, and no other lead has one. */
 export type LeadState = { status: LeadStatus; badReason: BadReason | null };
 
@@ -34,6 +37,15 @@ export function standing<T extends Pick<LeadEvent, "undoes">>(history: T[]): (T 
   return history
     .map((event, place) => ({ ...event, place }))
     .filter(({ undoes, place }) => undoes === null && !undone.has(place));
+}
+
+/** Where the lead stood at that moment. */
+export function statusAt(
+  { status, history }: { status: LeadStatus; history: LeadEvent[] },
+  moment: Date,
+): LeadStatus {
+  const last = history.findLast(({ at }) => at <= moment);
+  return last?.after.status ?? history[0]?.before.status ?? status;
 }
 
 /** The calls without an answer. */

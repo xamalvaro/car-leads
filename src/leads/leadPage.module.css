@@ -35,6 +35,14 @@
   line-height: 1.25;
 }
 
+/* What the same person asked for another time. */
+.other {
+  padding: 4px 14px 10px;
+  border-left: var(--curb) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+}
+
 .shopper dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));

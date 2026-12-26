@@ -1,9 +1,12 @@
 import type { Language } from "@/language/language";
 import { formatDollars } from "@/money/dollars";
 import { carName, formatMiles, listingLink, type Car } from "@/stock/car";
-import { isInRange } from "@/stock/pickCars";
+import { isAboveRange } from "@/stock/pickCars";
 import { fill, wordsFor } from "@/words/words";
+import { askedFor, visitDayText } from "./askedFor";
+import type { OpenLead } from "./leads";
 import type { NewLead } from "./newLead";
+import { isOpen, statusAt } from "./status";
 
 type Reachable = Pick<NewLead, "contactMethod" | "mobile" | "email">;
 
@@ -17,21 +20,28 @@ export function isPrice(price: unknown): price is number {
   return Number.isInteger(price) && Number(price) > 0 && Number(price) < 1_000_000;
 }
 
-/** The message with the cars, in the language the shopper chose. */
-export function offerMessage({
-  name,
-  dealerName,
-  language,
-  priceRange,
-  cars,
-}: {
-  name: string;
+type Reader = Pick<
+  OpenLead,
+  "name" | "priceRange" | "request" | "visitDay" | "contactMethod" | "status" | "history"
+>;
+
+type Message = {
+  lead: Reader;
   dealerName: string;
-  language: Language;
-  priceRange: NewLead["priceRange"];
   cars: Car[];
-}) {
+  /** They already got cars from this dealer. */
+  again: boolean;
+  language: Language;
+  /** When it goes out, or went out. */
+  at?: Date;
+};
+
+/** The message with the cars. The shopper gets it in the language they chose. */
+export function offerMessage({ lead, dealerName, cars, again, language, at = new Date() }: Message) {
   const words = wordsFor(language).offerMessage;
+  const { name, priceRange } = lead;
+  const { greeting, one, several } = again ? words.again : words;
+  const visit = visitQuestion(lead, language, at);
   const list = cars.flatMap((car, index) => {
     const line = fill(words.car, {
       number: String(index + 1),
@@ -39,22 +49,32 @@ export function offerMessage({
       miles: formatMiles(car.miles),
       price: formatDollars(car.price),
     });
-    const note = isInRange(car.price, priceRange) ? "" : ` ${words.outsideRange}`;
+    const note = isAboveRange(car.price, priceRange) ? ` ${words.aboveRange}` : "";
     return [line + note, listingLink(car) ?? []].flat();
   });
   return {
     subject: fill(words.subject, { dealer: dealerName }),
     body: [
-      fill(words.greeting, { name: name.split(/\s+/)[0], dealer: dealerName }),
-      cars.length === 1 ? words.one : fill(words.several, { count: String(cars.length) }),
+      fill(greeting, { name: name.split(/\s+/)[0], dealer: dealerName }),
+      cars.length === 1 ? one : fill(several, { count: String(cars.length) }),
       "",
       ...list,
       "",
       words.price,
       "",
+      ...(visit ? [visit, ""] : []),
       words.reply,
     ].join("\n"),
   };
+}
+
+/** What is still to be settled of the visit they asked for. Null if there is nothing to ask. */
+function visitQuestion(lead: Reader, language: Language, at: Date): string | null {
+  const { kind, day, passed } = askedFor(lead, at);
+  if (kind !== "visit" || !isOpen(statusAt(lead, at))) return null;
+  const { visit } = wordsFor(language).offerMessage;
+  if (!day) return visit.noDay;
+  return fill(passed ? visit.passed : visit.coming, { day: visitDayText(day, language) });
 }
 
 /** Opens the salesperson's own texting or email app with the message ready to send. */

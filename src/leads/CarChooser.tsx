@@ -24,7 +24,7 @@ export function CarChooser({ suggestions, words, onChoose, onClose }: Props) {
   const { chooser } = carPicks;
   const dialog = useRef<HTMLDialogElement>(null);
   const [typed, setTyped] = useState("");
-  const found = findCars(suggestions, typed);
+  const found = findCars(suggestions, typed, words.bodyTypes);
 
   useEffect(() => dialog.current?.showModal(), []);
 

@@ -2,6 +2,7 @@ import type { Language } from "@/language/language";
 import { fill, type Words } from "@/words/words";
 import { californiaDay } from "./californiaDay";
 import type { NewLead } from "./newLead";
+import { isOpen, type LeadStatus } from "./status";
 
 type Asked = Pick<NewLead, "request" | "contactMethod" | "visitDay">;
 
@@ -10,14 +11,20 @@ type Asked = Pick<NewLead, "request" | "contactMethod" | "visitDay">;
  * someone who wants a text or an email may be saved as asking for a call.
  */
 export function askedFor({ request, contactMethod, visitDay }: Asked, now = new Date()) {
-  if (request !== "visit") return { kind: contactMethod, day: null, coming: false } as const;
+  if (request !== "visit") return { kind: contactMethod, day: null, coming: false, passed: false } as const;
   const day = visitDay || null;
-  return { kind: "visit", day, coming: !!day && day >= californiaDay(now) } as const;
+  const coming = !!day && day >= californiaDay(now);
+  return { kind: "visit", day, coming, passed: !!day && !coming } as const;
 }
 
-/** Whether calling is the way to reach them, for a request or to settle a visit. */
-export function wantsCall({ contactMethod, mobile }: Pick<NewLead, "contactMethod" | "mobile">) {
-  return contactMethod === "call" && !!mobile;
+type Callable = Pick<NewLead, "contactMethod" | "mobile"> & { status: LeadStatus };
+
+/**
+ * Whether the next thing to do is to call them, for a request or to settle a visit. Not
+ * after a sale, or for a wrong number.
+ */
+export function callsFirst({ contactMethod, mobile, status }: Callable) {
+  return contactMethod === "call" && !!mobile && (isOpen(status) || status === "came_in");
 }
 
 /** Writes a day such as "2026-12-27", which has no time zone, as "Sun, Dec 27". */

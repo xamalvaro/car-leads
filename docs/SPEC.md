@@ -61,14 +61,14 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 ## Lead tracker (dealer)
 - List of our leads for that dealer only, newest first, with language, what the car is for, how soon, price range, down payment, contact details, call or visit request, best time to call, trade-in, way to pay, and the income answers if given.
 - Each lead opens with a one-line summary to read before calling (Alvaro, 2026-12-22), such as "Family car, $15,000 to $19,999, $2,000 down, needs it this week, paid-off trade-in, call in the evening, speaks Spanish." It uses only what the shopper told us, and leaves out what they skipped.
-- Lead status: new, reached, came in, sold. One tap to change, and to undo. A change is refused if someone else changed the lead first. Calls are recorded, and other leads from the same number or email are linked. The list sorts by newest or most urgent.
+- Lead status: new, reached, came in, sold. One tap to change, and to undo. A change is refused if someone else changed the lead first. Calls are recorded, and other leads from the same number or email are linked. The list sorts by newest or most urgent. A lead waits for its first answer until someone calls, even without reaching them, or says that a message with cars was sent. Its status does not change by itself for that. A visit day that passed without an answer comes first.
 - "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
 - "Asked us to stop" flags an opt-out, which reaches Alvaro.
 
 ## Car picks (dealer)
 - Opening a lead shows up to 3 cars from the dealer's own stock. The bot only looks at what the car is for, the price range and the car they typed. It never sees a name, language, ZIP code or income.
 - Someone who names a car gets that model first, then the same kind of car: a Camry brings sedans, not SUVs, whatever the car is for (Alvaro, 2026-12-25). Small typing mistakes are fine.
-- The one car it may pick outside the price range is the model they named, the nearest one, up to $5,000 outside (Claude's limit, can be changed). The page tells the salesperson, and the message marks that car as not in the range the shopper chose.
+- The one car it may pick outside the price range is the model they named, the nearest one, up to $5,000 outside (Claude's limit, can be changed). The page tells the salesperson. If it costs more than the range, the message says so.
 - The page also says when the model is not in stock, or when the bot can't tell which car they typed.
 - It never picks any other car outside the price range, or of an unsuitable kind, to fill up the three. When fewer fit, the page says so.
 - Each car links to its own page on the dealer's website, with the photos, for the salesperson and in the shopper's message (Alvaro, 2026-12-25). We don't copy the photos.
@@ -79,7 +79,7 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 ## Results (Alvaro)
 - Ad spend typed in by hand, by week and language.
 - Requests, usable leads, reached, came in, sold, and cost of each, by language and dealer.
-- Add, edit or pause a dealer. Built: leads this week, still new and longest wait for each dealer. See opt-outs.
+- Add, edit or pause a dealer. Built: leads since Monday, leads waiting for a first answer and the longest wait for each dealer. A wait of more than a day stands out. See opt-outs.
 
 ## Pilot targets (Claude's guesses, to compare against)
 Usable leads at $60 or less each, at least half reached, at least one in five coming in. Fewer than about 100 leads cannot give a reliable close rate.

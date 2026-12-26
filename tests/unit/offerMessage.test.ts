@@ -9,7 +9,11 @@ const crv: Car = {
   listing: null,
 };
 const rav4: Car = { ...crv, id: "T2", make: "Toyota", model: "RAV4", trim: null, price: 25900 };
-const shared = { name: "Test Shopper", dealerName: "Sample Motors", priceRange: null };
+const lead: Parameters<typeof offerMessage>[0]["lead"] = {
+  name: "Test Shopper", priceRange: null, request: "call", visitDay: null, contactMethod: "text",
+  status: "new", history: [],
+};
+const shared = { lead, dealerName: "Sample Motors", again: false };
 
 describe("offerMessage", () => {
   it("lists each car with its total price, and says what is extra", () => {
@@ -27,11 +31,45 @@ describe("offerMessage", () => {
     expect(body).not.toContain("javascript");
   });
 
-  it("says which car is outside the price range they chose", () => {
-    const cars = [{ ...crv, price: 21000 }, { ...rav4, price: 19000 }];
-    const { body } = offerMessage({ ...shared, language: "en", priceRange: "from15000", cars });
-    expect(body).toContain("$21,000 (not in the price range you chose)");
+  it("says which car costs more than the price range they chose, and nothing about a cheaper one", () => {
+    const cars = [{ ...crv, price: 21000 }, { ...rav4, price: 19000 }, { ...rav4, price: 14000 }];
+    const { body } = offerMessage({
+      ...shared, lead: { ...lead, priceRange: "from15000" }, language: "en", cars,
+    });
+    expect(body).toContain("$21,000 (above the price range you chose)");
     expect(body).toMatch(/\$19,000$/m);
+    expect(body).toMatch(/\$14,000$/m);
+  });
+
+  it("does not greet as if for the first time when they already got cars", () => {
+    const more = { ...shared, again: true };
+    const { body } = offerMessage({ ...more, language: "en", cars: [crv, rav4] });
+    expect(body).toContain("Hi Test, it’s Sample Motors again.\nHere are 2 more cars");
+    expect(offerMessage({ ...more, language: "es", cars: [crv] }).body)
+      .toContain("Hola otra vez, Test. Te escribimos de Sample Motors.\nAquí va un auto más");
+  });
+
+  // December 26 in Southern California, already the 27th in UTC.
+  const at = new Date("2026-12-27T05:00:00Z");
+  it.each([
+    ["2026-12-26", "You asked to visit on Sat, Dec 26. What time suits you?", "¿A qué hora te queda bien?"],
+    ["2026-12-25", "You asked to visit on Fri, Dec 25. Would you still like to come?", "¿Todavía quieres venir?"],
+    [null, "You asked to visit. Which day suits you?", "¿Qué día te queda bien?"],
+  ])("asks about the visit they wanted on %s", (visitDay, english, spanish) => {
+    const visit = { ...lead, request: "visit" as const, visitDay };
+    const body = (language: "en" | "es", changes: object = {}) =>
+      offerMessage({ ...shared, lead: { ...visit, ...changes }, language, at, cars: [crv] }).body;
+    expect(body("en")).toContain(`\n${english}\n`);
+    expect(body("es")).toContain(spanish);
+    // Someone who was there, or wanted no visit, is not asked.
+    expect(body("en", { status: "came_in" })).not.toContain("You asked to visit");
+    expect(body("en", { request: "call" })).not.toContain("You asked to visit");
+    // What went out before they came in still reads as it did.
+    const came = {
+      before: { status: "new", badReason: null }, after: { status: "came_in", badReason: null },
+      call: null, undoes: null, by: "person@example.com", at: new Date(at.getTime() + 1000),
+    };
+    expect(body("en", { status: "came_in", history: [came] })).toContain(english);
   });
 
   it("is in the shopper's language, and speaks of one car when it is one", () => {

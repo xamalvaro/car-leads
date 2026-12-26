@@ -8,17 +8,28 @@ import { ContactLinks } from "./ContactLinks";
 import styles from "./leadPage.module.css";
 import type { OpenLead } from "./leads";
 import { downPaymentText, leadSummary } from "./leadSummary";
+import { listQuery, type ListView } from "./listView";
+import { isOpen } from "./status";
+import { waitingText } from "./urgency";
 
-type Props = { lead: OpenLead; language: Language; words: Words };
+type Props = {
+  lead: OpenLead;
+  /** The list this person came from. */
+  view: ListView;
+  language: Language;
+  words: Words;
+};
+
+type Answer = [string, string | false | 0 | null | undefined];
 
 /** Who the shopper is and everything they told us. Leaves out what they skipped. */
-export function ShopperFacts({ lead, language, words }: Props) {
+export function ShopperFacts({ lead, view, language, words }: Props) {
   const { carUse, contact, dealerHome, languageNames, leadPage, leadStatus } = words;
   const asked = askedFor(lead);
-  const open = lead.status === "new" || lead.status === "reached";
+  const sent = lead.offers.some(({ confirmed }) => confirmed);
   const time = momentFormat(language);
   const day = dayFormat(language);
-  const answers: [string, string | false | 0 | null | undefined][] = [
+  const answers: Answer[] = [
     [leadPage.contactMethod, asked.kind === "visit" && contact.contactMethods[lead.contactMethod]],
     [leadPage.timing, lead.timing && contact.timings[lead.timing]],
     [leadPage.wantedCar, lead.wantedCar],
@@ -39,22 +50,22 @@ export function ShopperFacts({ lead, language, words }: Props) {
     [dealerHome.zipCode, lead.zipCode],
     [dealerHome.received, time.format(lead.receivedAt)],
   ];
-  const facts = answers.filter(([, value]) => value);
 
   return (
     <section className={styles.shopper} aria-label={dealerHome.shopper}>
-      <Link className={office.contact} href={`/${language}/dealer`}>{leadPage.back}</Link>
+      <Link className={office.contact} href={`/${language}/dealer${listQuery(view)}`}>{leadPage.back}</Link>
       <div className={styles.who}>
         <h1>{lead.name}</h1>
         <span className={office.tag} data-tag={lead.status}>{leadStatus[lead.status]}</span>
+        <span>{waitingText(lead, sent, language, words)}</span>
       </div>
       <div className={styles.asked}>
         <strong>{askedForText(lead, language, words)}</strong>
-        {asked.kind === "visit" && open && (
+        {asked.kind === "visit" && isOpen(lead.status) && (
           <p>
             {asked.coming
               ? leadPage.asked.confirmTime
-              : asked.day
+              : asked.passed
                 ? leadPage.asked.dayPassed
                 : leadPage.asked.askDay}
           </p>
@@ -64,19 +75,39 @@ export function ShopperFacts({ lead, language, words }: Props) {
         <ContactLinks {...lead} />
       </div>
       <p>{leadSummary(lead, language, words)}</p>
-      {lead.alsoAsked.map(({ id, receivedAt }) => (
-        <Link key={id} className={office.contact} href={`/${language}/dealer/leads/${id}`}>
-          {fill(leadPage.alsoAsked, { day: day.format(receivedAt) })}
-        </Link>
-      ))}
-      <dl className={office.facts}>
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
+      {lead.alsoAsked.map(({ id, receivedAt, status, wantedCar, priceRange }) => (
+        <div key={id} className={styles.other}>
+          <div className={styles.who}>
+            <Link className={office.contact} href={`/${language}/dealer/leads/${id}${listQuery(view)}`}>
+              {fill(leadPage.alsoAsked, { day: day.format(receivedAt) })}
+            </Link>
+            <span className={office.tag} data-tag={status}>{leadStatus[status]}</span>
           </div>
-        ))}
-      </dl>
+          <Facts
+            answers={[
+              [leadPage.wantedCar, wantedCar],
+              [leadPage.priceRange, priceRange && contact.priceRanges[priceRange]],
+            ]}
+          />
+        </div>
+      ))}
+      <Facts answers={answers} />
     </section>
+  );
+}
+
+/** Leaves out what they skipped. */
+function Facts({ answers }: { answers: Answer[] }) {
+  const facts = answers.filter(([, value]) => value);
+  if (!facts.length) return null;
+  return (
+    <dl className={office.facts}>
+      {facts.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

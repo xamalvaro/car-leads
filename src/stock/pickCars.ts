@@ -1,6 +1,6 @@
 import type { CarUse } from "@/cars/carUse";
 import { PRICE_RANGES, type NewLead } from "@/leads/newLead";
-import { baseModel, readAskedCar, type AskedCar } from "./askedCar";
+import { baseModel, kindsOf, readAskedCar, type AskedCar } from "./askedCar";
 import { carName, type BodyType, type Car } from "./car";
 import { plain, squeezed } from "./plainText";
 
@@ -38,7 +38,9 @@ export type AskedNote =
   /** The one nearest to their price range is still outside it. */
   | { kind: "outsideRange"; car: Car }
   /** Nothing they asked for, or like it, is in their price range. */
-  | { kind: "nothingLikeIt" };
+  | { kind: "nothingLikeIt" }
+  /** Everything like it that is in their price range was already sent. */
+  | { kind: "noMoreLikeIt" };
 
 export type Picked = {
   /** Up to three, the best first. Fewer when fewer fit. */
@@ -66,9 +68,9 @@ const POINTS_PER_YEAR = 2;
 /** How far outside the range the very model they asked for may be and still be picked. */
 const DOLLARS_OUTSIDE_FOR_MODEL = 5000;
 
-/** True too when the shopper gave no range. */
-export function isInRange(price: number, range: Wish["priceRange"]): boolean {
-  return comparePrice(price, range).dollarsOutside === 0;
+/** Whether it costs more than the shopper has in mind. */
+export function isAboveRange(price: number, range: Wish["priceRange"]): boolean {
+  return comparePrice(price, range).price === "above";
 }
 
 /** How a car matches what the shopper typed. */
@@ -152,10 +154,11 @@ export function pickCars(
   const [nextNearest] = nearest.filter(({ alreadySent }) => !alreadySent);
   const outside = nextNearest?.dollarsOutside > 0 ? nextNearest : null;
   const likeIt = inRange.filter((option) => option.asked);
+  const allSent = likeIt.length > 0 && likeIt.every(({ alreadySent }) => alreadySent);
   const namedCar = asked.models.length > 0 || asked.bodyTypes.size > 0;
   const suitable = [
     ...(outside && outside.dollarsOutside <= DOLLARS_OUTSIDE_FOR_MODEL ? [outside] : []),
-    ...(namedCar && likeIt.some(({ alreadySent }) => !alreadySent) ? likeIt : inRange.filter((option) => option.suitsAtAll || option.asked)),
+    ...(namedCar && likeIt.length && !allSent ? likeIt : inRange.filter((option) => option.suitsAtAll || option.asked)),
   ];
   const fitting = suitable.filter(({ alreadySent }) => !alreadySent);
 
@@ -175,6 +178,7 @@ export function pickCars(
   if (asked.models.length && !nearest.length) notes.push({ kind: "notInStock", name: nameOf(asked.models[0]) });
   if (outside) notes.push({ kind: "outsideRange", car: outside.car });
   if (namedCar && !likeIt.length) notes.push({ kind: "nothingLikeIt" });
+  if (allSent) notes.push({ kind: "noMoreLikeIt" });
 
   const suggestion = (option: (typeof ranked)[number]): Suggestion => ({
     car: option.car,
@@ -200,11 +204,28 @@ export function pickCars(
 
 const nameOf = ({ make, model }: Pick<Car, "make" | "model">) => `${make} ${model}`;
 
-/** The suggestions whose name or stock number has every word that was typed. */
-export function findCars(suggestions: Suggestion[], typed: string): Suggestion[] {
-  const words = plain(typed).split(/\s+/).filter(Boolean);
+/**
+ * The suggestions that every typed word speaks of: it is in the name or stock number, or
+ * it means that kind of car. `kinds` is what the list calls each kind, such as "Van de carga".
+ */
+export function findCars(
+  suggestions: Suggestion[],
+  typed: string,
+  kinds: Record<BodyType, string>,
+): Suggestion[] {
+  const words = plain(typed)
+    .replace(/\b(mini|pick)[\s-]+(?=van|up)/, "$1")
+    .split(/\s+/)
+    .filter(Boolean);
   return suggestions.filter(({ car }) => {
     const text = plain(`${carName(car)} ${car.id}`);
-    return words.every((word) => text.includes(word) || squeezed(text).includes(squeezed(word) || word));
+    const kind = plain(kinds[car.bodyType]).split(" ");
+    return words.every(
+      (word) =>
+        text.includes(word) ||
+        squeezed(text).includes(squeezed(word) || word) ||
+        kind.includes(word) ||
+        kindsOf(word).includes(car.bodyType),
+    );
   });
 }
