@@ -28,7 +28,7 @@ describe("the free list", () => {
       words,
     ).map(({ text }) => text);
     expect(text).toContain(`${list.income.ownBusiness} ${list.income.short}`);
-    expect(text).toContain("You said $2,000. Ask how they take it.");
+    expect(text).toContain("You said $2,000. Ask if they take cash, a card or a check.");
     expect(text).toContain(list.tradeIn.stillPaying);
     expect(titles({ tradeIn: "none" })).not.toContain(list.tradeIn.title);
   });

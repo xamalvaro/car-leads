@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { LANGUAGES } from "@/language/language";
-import { wordsFor } from "@/words/words";
+import { fill, wordsFor } from "@/words/words";
 import { expect, test } from "./checks";
-import { openRequest, twoDealers } from "./requests";
+import { askDealer, openList, openRequest, twoDealers } from "./requests";
 import { button, expectGoodScreen, heading } from "./shopperPages";
 
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders({ "x-forwarded-for": randomUUID() }));
@@ -30,6 +30,8 @@ for (const language of LANGUAGES) {
     await openRequest(page, language, zipCode);
     await expect(heading(page)).toHaveText(contact.steps.priceRange.title);
     await expect(page).toHaveURL(`/${language}?utm_source=ad&step=priceRange`);
+    // As many as the ZIP code screen said
+    await expect(page.getByText(fill(questions.progress, { number: "1", count: "6" }))).toBeVisible();
     await expect(page.locator("[aria-pressed=true]"), "nothing is prefilled").toHaveCount(0);
     await button(page, contact.priceRanges.from15000).click();
     await expect(heading(page)).toHaveText(contact.steps.timing.title);
@@ -78,12 +80,43 @@ for (const language of LANGUAGES) {
   });
 }
 
-test("a hurried shopper only answers what they saw", async ({ page }) => {
-  const { contact, questions } = wordsFor("en");
+test("a hurried shopper only answers what they saw", async ({ page, hasTouch }) => {
+  const { contact, list, questions } = wordsFor("en");
   const { zipCode } = await twoDealers();
-  await openRequest(page, "en", zipCode);
+  /** Two quick taps with a finger, or a double click with a mouse, in the middle of a button. */
+  async function tapTwice(name: string) {
+    await button(page, name).hover();
+    const box = (await button(page, name).boundingBox())!;
+    const spot = [box.x + box.width / 2, box.y + box.height / 2] as const;
+    if (!hasTouch) return page.mouse.dblclick(...spot);
+    await page.touchscreen.tap(...spot);
+    await page.touchscreen.tap(...spot);
+  }
 
-  // Tapping twice on an answer, where the next question has one too
+  // The second of two quick taps is the same answer, and does not take it back
+  await openList(page, "en");
+  for (const [step, answer, next] of [
+    ["payment", contact.payments.notSure, contact.steps.downPayment.title],
+    ["downPayment", "$1,000", contact.steps.tradeIn.title],
+    ["tradeIn", contact.tradeIns.paidOff, list.title],
+  ] as const) {
+    await expect(heading(page)).toHaveText(contact.steps[step].title);
+    await tapTwice(answer);
+    await expect(heading(page)).toHaveText(next);
+  }
+  await expect(page.getByText(list.tradeIn.paidOff)).toBeVisible();
+  await expect(page.getByText("$1,000")).toBeVisible();
+  await askDealer(page, wordsFor("en"), zipCode);
+  await expect(heading(page)).toHaveText(contact.steps.priceRange.title);
+  await tapTwice(contact.priceRanges.under15000);
+  await expect(heading(page)).toHaveText(contact.steps.timing.title);
+  await button(page, questions.back).click();
+  await expect(button(page, contact.priceRanges.under15000)).toHaveAttribute("aria-pressed", "true");
+
+  // Tapping again, where the next question has an answer too
+  await button(page, contact.priceRanges.from15000).click();
+  await expect(heading(page)).toHaveText(contact.steps.timing.title);
+  await button(page, questions.back).click();
   const answer = button(page, contact.priceRanges.under15000);
   await answer.hover();
   const box = (await answer.boundingBox())!;

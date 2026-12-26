@@ -100,7 +100,7 @@ describe("another request from the same shopper", () => {
 
   it("goes to the dealer who got the last one, not to the next in turn", async () => {
     const { mine, again, counts } = await askedSecond();
-    expect(await again()).toEqual({ status: "saved" });
+    expect(await again()).toEqual({ status: "saved", dealerId: mine.dealerId });
     expect(await counts()).toEqual([0, 2]);
     const [, repeat] = await savedLeads(mine.dealerId);
     expect(repeat.consent?.dealerName).toBe("Second");
@@ -115,10 +115,41 @@ describe("another request from the same shopper", () => {
     expect(await counts()).toEqual([2, 1]);
   });
 
+  it("with another contact goes to the dealer that the open page got back", async () => {
+    const zipCode = newZipCode();
+    const first = await requestTo(zipCode, "First");
+    const second = await requestTo(zipCode, "Second");
+    const byEmail = { ...first.details, contactMethod: "email" as const, email: `${randomUUID()}@example.com` };
+    const saved = { status: "saved", dealerId: first.dealerId };
+    expect(await sendRequest("en", first)).toEqual(saved);
+    // It is the second dealer's turn now, and nobody has seen this email
+    const again = { ...second, details: byEmail, sentTo: first.dealerId };
+    expect(await sendRequest("en", again)).toEqual(saved);
+    expect(await savedLeads(first.dealerId)).toMatchObject([
+      { mobile: first.details.mobile, email: null },
+      { mobile: null, email: byEmail.email },
+    ]);
+    expect(await savedLeads(second.dealerId)).toEqual([]);
+  });
+
+  it("goes only to a dealer that matches, whatever the page says", async () => {
+    const zipCode = newZipCode();
+    const typed = await requestTo(zipCode, "Right");
+    const elsewhere = await requestTo(newZipCode(), "Elsewhere");
+    const paused = await requestTo(zipCode, "Paused");
+    await pause(paused.dealerId);
+    for (const sentTo of [elsewhere.dealerId, paused.dealerId, "", { id: 1 } as unknown as string]) {
+      const details = { ...typed.details, mobile: newMobile() };
+      const result = await sendRequest("en", { ...typed, details, sentTo });
+      expect(result).toEqual({ status: "saved", dealerId: typed.dealerId });
+    }
+    for (const { dealerId } of [elsewhere, paused]) expect(await savedLeads(dealerId)).toEqual([]);
+  });
+
   it("goes to the dealer who has waited longest when the last one is paused", async () => {
-    const { mine, again, counts } = await askedSecond();
+    const { first, mine, again, counts } = await askedSecond();
     await pause(mine.dealerId);
-    expect(await again()).toEqual({ status: "saved" });
+    expect(await again()).toEqual({ status: "saved", dealerId: first.dealerId });
     expect(await counts()).toEqual([1, 1]);
   });
 
@@ -132,8 +163,8 @@ describe("another request from the same shopper", () => {
   });
 
   it("does not change whose turn it is for a different shopper", async () => {
-    const { again, counts } = await askedSecond();
-    expect(await again({ mobile: newMobile() })).toEqual({ status: "saved" });
+    const { first, again, counts } = await askedSecond();
+    expect(await again({ mobile: newMobile() })).toEqual({ status: "saved", dealerId: first.dealerId });
     expect(await counts()).toEqual([1, 1]);
   });
 
@@ -163,7 +194,7 @@ describe("a request", () => {
       ad: { source: "facebook", campaign: "x".repeat(300) },
       details: { mobile, wantedCar: " Honda Civic ", callTime: "evening", tradeIn: "paidOff", timing: "thisWeek", priceRange: "under15000", downPayment: 1000, payment: "dealerFinancing" },
     });
-    expect(await sendRequest("es", typed)).toEqual({ status: "saved" });
+    expect(await sendRequest("es", typed)).toEqual({ status: "saved", dealerId });
 
     const [lead, ...others] = await savedLeads(dealerId);
     expect(others).toEqual([]);
@@ -186,7 +217,7 @@ describe("a request", () => {
       request: "visit", visitDay, contactMethod: "email", mobile: "",
       email: `${randomUUID()}@example.com`,
     });
-    expect(await sendRequest("en", typed)).toEqual({ status: "saved" });
+    expect(await sendRequest("en", typed)).toEqual({ status: "saved", dealerId: typed.dealerId });
     expect(await savedLeads(typed.dealerId)).toMatchObject([
       { request: "visit", visitDay, mobile: null },
     ]);
@@ -195,7 +226,7 @@ describe("a request", () => {
   it("for a visit is saved without a day for someone who is not sure yet", async () => {
     const typed = await requestTo(newZipCode());
     Object.assign(typed.details, { request: "visit", contactMethod: "text", visitDay: null });
-    expect(await sendRequest("en", typed)).toEqual({ status: "saved" });
+    expect(await sendRequest("en", typed)).toEqual({ status: "saved", dealerId: typed.dealerId });
     expect(await savedLeads(typed.dealerId)).toMatchObject([{ request: "visit", visitDay: null }]);
   });
 
@@ -287,7 +318,7 @@ describe("a request", () => {
   it("from a program that fills in every field is dropped, without saying so", async () => {
     const typed = await requestTo(newZipCode());
     const sent = await sendRequest("en", { ...typed, website: "https://spam.example" });
-    expect(sent).toEqual({ status: "saved" });
+    expect(sent).toEqual({ status: "saved", dealerId: typed.dealerId });
     expect(await savedLeads(typed.dealerId)).toEqual([]);
   });
 

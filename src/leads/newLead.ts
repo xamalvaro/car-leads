@@ -25,7 +25,7 @@ export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
 export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
-export const FORM_VERSION = "2026-12-26.1";
+export const FORM_VERSION = "2026-12-26.2";
 
 export type Timing = (typeof TIMINGS)[number];
 
@@ -60,6 +60,8 @@ export type Ad = { source?: string; campaign?: string; content?: string };
 export type TypedRequest = {
   zipCode: string;
   dealerId: string;
+  /** Who got the request before this one, if the shopper sent one since opening the page. */
+  sentTo: string | null;
   /** What the car is for. */
   carUse: CarUse;
   details: Details;

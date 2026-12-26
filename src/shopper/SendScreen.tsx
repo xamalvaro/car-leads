@@ -6,22 +6,22 @@ import { sendRequest, type FoundDealers } from "@/leads/actions";
 import { mayNeedLoan, type TypedRequest } from "@/leads/newLead";
 import type { Words } from "@/words/words";
 import { rememberedAd } from "./ad";
-import { ContactEmail } from "./ContactEmail";
 import { changeDealerRequest, finishDealerRequest, type DealerRequest } from "./dealerRequest";
 import { PanelButton } from "./PanelButton";
 import { Progress } from "./Progress";
 import screen from "./QuestionScreen.module.css";
-import { stepToSolve, type RequestStep } from "./requestSteps";
+import { stepToSolve, type Place, type RequestStep } from "./requestSteps";
 import styles from "./SendScreen.module.css";
-import { SendSummary } from "./SendSummary";
+import { SendSummary, type Correctable } from "./SendSummary";
+import { SentBefore } from "./SentBefore";
 
 /** Problems with the whole request, not with one answer. */
 const GENERAL_PROBLEMS = ["dealerGone", "formChanged", "tooMany"] as const;
 
 /** Asks for consent and sends the request. */
 export function SendScreen({
-  request: { carUse, zipCode, details, problems, sentBefore },
-  steps,
+  request,
+  place,
   found: {
     dealers: [dealer],
   },
@@ -33,7 +33,7 @@ export function SendScreen({
   onBack,
 }: {
   request: DealerRequest;
-  steps: readonly RequestStep[];
+  place: Place;
   found: FoundDealers;
   language: Language;
   words: Words;
@@ -41,9 +41,10 @@ export function SendScreen({
   /** Opens the step where a problem can be solved. */
   onSolve: (step: RequestStep) => void;
   /** Opens a step to change its answer. */
-  onCorrect: (step: RequestStep) => void;
+  onCorrect: (step: Correctable) => void;
   onBack: () => void;
 }) {
+  const { carUse, zipCode, details, problems, sentTo } = request;
   const { contact: words, questions } = allWords;
   const [agreed, setAgreed] = useState(false);
   const [trap, setTrap] = useState("");
@@ -60,6 +61,7 @@ export function SendScreen({
     const typed: TypedRequest = {
       zipCode,
       dealerId: dealer.id,
+      sentTo,
       carUse: carUse!,
       details,
       ad: rememberedAd(),
@@ -77,7 +79,7 @@ export function SendScreen({
           if (step !== "send") onSolve(step);
           else if (result.problems.includes("consent")) box.current?.focus();
         } else {
-          finishDealerRequest();
+          finishDealerRequest(result.dealerId);
           onSent();
         }
       } catch {
@@ -95,22 +97,13 @@ export function SendScreen({
         send();
       }}
     >
-      <Progress
-        number={steps.length}
-        count={steps.length}
-        share={steps.length / (steps.length + 1)}
-        words={allWords}
-      />
-      <h1 className={screen.question} tabIndex={-1} aria-describedby={sentBefore ? "progress sent-before" : "progress"}>
+      <Progress place={place} words={allWords} />
+      <h1 className={screen.question} tabIndex={-1} aria-describedby={sentTo !== null ? "progress sent-before" : "progress"}>
         {loan ? words.qualify.title : words.title}
       </h1>
 
-      {sentBefore && (
-        <p id="sent-before" className={styles.before}>
-          <strong>{words.sentBefore}</strong> {words.changeFirst} <ContactEmail />
-        </p>
-      )}
-      <SendSummary details={details} language={language} words={allWords} onCorrect={onCorrect} />
+      {sentTo !== null && <SentBefore words={allWords} />}
+      <SendSummary request={request} language={language} words={allWords} onCorrect={onCorrect} />
       <p className={styles.next}>
         {loan ? words.qualify.who : words.next.who} {words.next.offer} {words.next.stop}
         {loan && ` ${words.qualify.credit}`}
@@ -157,7 +150,7 @@ export function SendScreen({
       <div className={screen.navigation}>
         <PanelButton onClick={onBack}>{questions.back}</PanelButton>
         <PanelButton main submit busy={sending}>
-          {loan ? words.qualify.send : words.send}
+          {words.send}
         </PanelButton>
       </div>
     </form>

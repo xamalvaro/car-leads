@@ -16,6 +16,12 @@ describe("words", () => {
     );
   });
 
+  it("never sends with the same words as on the free list, because only the last button sends", () => {
+    for (const { list, contact } of [en, es]) {
+      expect([list.ask, list.askCars]).not.toContain(contact.send);
+    }
+  });
+
   it("has no empty phrase", () => {
     const empty = [...phrases(en), ...phrases(es)].filter(
       ([, phrase]) => !phrase.trim(),

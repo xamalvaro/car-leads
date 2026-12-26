@@ -329,7 +329,7 @@ export const en = {
     insurance: { title: "Proof of insurance", text: "If you have none yet, ask what they accept." },
     downPayment: {
       title: "Your down payment",
-      some: "You said {amount}. Ask how they take it.",
+      some: "You said {amount}. Ask if they take cash, a card or a check.",
       none: "You said nothing yet. Ask what’s the least they’d accept.",
       unknown: "Ask how much they’d want.",
     },
@@ -348,7 +348,7 @@ export const en = {
   zipCode: {
     title: "Where should we look?",
     help: "We check if a dealership near you is taking part.",
-    next: "If one is, about {count} quick questions come next. Then you choose whether to send.",
+    next: "If one is, about {count} quick steps come next. At the last one, you choose whether to send.",
     inside: "Good news: a dealership near you is taking part.",
     label: "ZIP code",
     check: "Check my area",
@@ -356,6 +356,7 @@ export const en = {
     outsideTitle: "We’re not in your area yet",
     outside:
       "We won’t ask for your details, because no dealership near you is taking part. Your list still works at any dealership.",
+    another: "Trying a different area? Type another ZIP code above and check again.",
   },
   contact: {
     title: "Ready to send your request?",
@@ -364,7 +365,7 @@ export const en = {
       offer: "They send up to 3 cars that fit, or fewer if fewer fit, with the price in writing. Taxes and government fees are extra.",
       stop: "You can ask them to stop at any time.",
     },
-    sentBefore: "You already sent a request. This would be an extra one.",
+    sentBefore: "You already sent a request. Another one would be extra.",
     changeFirst: "To change or cancel the one you sent, write to",
     summary: {
       title: "What you’re sending",
@@ -376,12 +377,27 @@ export const en = {
       anyTime: "Any time",
       change: "Change",
       changeWhat: "Change: {what}",
+      seeAll: "See all your answers",
+      skipped: "Skipped",
+      others: {
+        carUse: "Car for",
+        payment: "How you’ll pay",
+        incomeRange: "Monthly income before tax",
+        incomeSource: "Income from",
+        incomeTime: "Had that income for",
+        downPayment: "Down payment",
+        tradeIn: "Trade-in",
+        priceRange: "Price range",
+        timing: "How soon",
+        wantedCar: "Car in mind",
+        zipCode: "ZIP code",
+      },
     },
     steps: {
       timing: { title: "How soon do you need a car?", help: "Optional. It helps them get ready for you." },
       priceRange: {
         title: "What price range do you have in mind?",
-        help: "Optional. It helps them pick cars that fit. In some ranges, fewer than 3 may fit.",
+        help: "Optional. The dealership sends up to 3 cars that fit. In some price ranges, it may send fewer.",
       },
       request: {
         title: "How should they contact you first?",
@@ -415,8 +431,8 @@ export const en = {
     },
     skip: "Skip",
     timings: {
-      thisWeek: "This week",
-      thisMonth: "This month",
+      thisWeek: "Within a week",
+      thisMonth: "Within a month",
       justLooking: "No rush, just looking",
     },
     priceRanges: {
@@ -470,14 +486,13 @@ export const en = {
       title: "Ready to ask if you qualify?",
       who: "A dealership near you gets your answers and contact details, and tells you if you qualify.",
       credit: "This isn’t a credit application or permission to check your credit.",
-      send: "Ask if I qualify",
     },
     send: "Send my request",
     problems: {
       request: "Choose how they should contact you.",
       visitDay: "Choose one of these days.",
       contactMethod: "Choose how they should confirm your visit.",
-      name: "Enter your name, up to 100 letters.",
+      name: "Enter your name.",
       mobile: "Enter a 10-digit mobile number.",
       email: "Enter an email address, like name@example.com.",
       wantedCar: "Use up to 200 letters.",
@@ -496,6 +511,14 @@ export const en = {
     visitDay: "They’ll confirm a time for your visit on {day}. It isn’t booked yet.",
     visit: "They’ll agree with you on a day and time for your visit.",
     change: "Need to change or cancel your request? Write to",
+    changeEmail: {
+      subject: "Change or cancel my request",
+      lines: {
+        name: "My name:",
+        contact: "The mobile number or email I gave:",
+        change: "What I want to change or cancel:",
+      },
+    },
     qualify: {
       talk: "They’ll talk with you about whether you qualify.",
       notYet: "Nothing is approved yet. Only a dealership or lender can tell you if you qualify.",

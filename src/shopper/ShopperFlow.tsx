@@ -24,8 +24,9 @@ import { DetailsScreen } from "./DetailsScreen";
 import { ListScreen } from "./ListScreen";
 import { ListSoFar } from "./ListSoFar";
 import { RequestQuestion, type TapStep } from "./RequestQuestion";
-import { contactSteps, furthestRequestStep, listSteps, type RequestStep } from "./requestSteps";
+import { contactSteps, furthestRequestStep, listSteps, placeOf, type RequestStep } from "./requestSteps";
 import { SendScreen } from "./SendScreen";
+import type { Correctable } from "./SendSummary";
 import { SentScreen } from "./SentScreen";
 import styles from "./ShopperFlow.module.css";
 import { StartScreen } from "./StartScreen";
@@ -69,11 +70,12 @@ function Steps({ language }: { language: Language }) {
   });
   const { advance, stay } = useStepChange(step);
   const [starting, startStarting] = useTransition();
-  // Correcting one answer from the last screen, and then straight back to it
-  const [fromSend, setFromSend] = useState(false);
+  // Correcting one answer from the last screen, and then straight back to it. These are the
+  // steps there were at that moment.
+  const [stepsAtSend, setStepsAtSend] = useState<Step[] | null>(null);
   const forList = listSteps(details, askIncome);
   const forContact = contactSteps(details);
-  const correcting = fromSend && step !== "send" && forContact.some((name) => name === step);
+  const correcting = stepsAtSend !== null && isCorrectable(step);
 
   useEffect(() => rememberAd(new URLSearchParams(query)), [query]);
 
@@ -114,24 +116,25 @@ function Steps({ language }: { language: Language }) {
 
   function nextStep(): Step {
     if (!correcting) return besideStep(step, 1);
+    // First what the correction brought up: a new question without an answer, or something it needs
     const { details } = currentDealerRequest();
-    const after = contactSteps(details);
-    const open = after.slice(after.indexOf(step as RequestStep) + 1).find((next) =>
-      isTapStep(next) ? details[next] === null : next === furthestRequestStep(details),
+    const after = allSteps(details, askIncome);
+    const open = after.slice(after.indexOf(step) + 1).find(
+      (next) => isTapStep(next) && !stepsAtSend.includes(next) && details[next] === null,
     );
-    return open ?? "send";
+    return open ?? furthestRequestStep(details);
   }
 
   function goBack() {
     if (correcting) return window.history.back();
-    setFromSend(false);
+    setStepsAtSend(null);
     openStep(besideStep(step, -1));
   }
 
   const goOn = () => openStep(nextStep());
 
-  function correct(step: RequestStep) {
-    setFromSend(true);
+  function correct(step: Correctable) {
+    setStepsAtSend(steps);
     openStep(step);
   }
 
@@ -145,28 +148,30 @@ function Steps({ language }: { language: Language }) {
       lookAt={isTapStep(step) || step === "details" ? step : null}
       leaving={step === "sent"}
     >
-      {step === "start" && <StartScreen words={words} busy={starting} onStart={start} />}
+      {step === "start" && (
+        <StartScreen words={words} sentBefore={request.sentTo !== null} busy={starting} onStart={start} />
+      )}
       {step === "carUse" && (
         <CarUseScreen
           words={words}
           carUse={request.carUse}
           onAnswer={(carUse) => {
             changeDealerRequest({ carUse });
-            advance(motionTime("--motion-answer"), () => besideStep(step, 1));
+            advance(motionTime("--motion-answer"), nextStep);
           }}
           onBack={goBack}
         />
       )}
-      {isTapStep(step) && forList.includes(step) && (
+      {isTapStep(step) && forList.includes(step) && !correcting && (
         <ListSoFar details={details} askIncome={askIncome} words={words} />
       )}
       {isTapStep(step) && (
         <RequestQuestion
           key={step}
           step={step}
-          steps={forList.includes(step) ? forList : forContact}
+          place={placeOf(step, askIncome)}
           details={details}
-          news={step === forContact[0] ? words.zipCode.inside : undefined}
+          news={step === forContact[0] && !correcting ? words.zipCode.inside : undefined}
           language={language}
           words={words}
           onAnswer={(changed) => {
@@ -186,8 +191,8 @@ function Steps({ language }: { language: Language }) {
       )}
       {step === "zipCode" && (
         <ZipCodeScreen
+          key={language}
           request={request}
-          questions={forContact.length - 1}
           language={language}
           words={words}
           // After a change of language, back to the question they were at
@@ -200,7 +205,7 @@ function Steps({ language }: { language: Language }) {
       {step === "details" && found && (
         <DetailsScreen
           request={request}
-          steps={forContact}
+          place={placeOf(step, askIncome)}
           words={words}
           onNext={goOn}
           onBack={goBack}
@@ -209,12 +214,12 @@ function Steps({ language }: { language: Language }) {
       {step === "send" && found && (
         <SendScreen
           request={request}
-          steps={forContact}
+          place={placeOf(step, askIncome)}
           found={found}
           language={language}
           words={words}
           onSent={() => {
-            setFromSend(false);
+            setStepsAtSend(null);
             openStep("sent");
           }}
           onSolve={openStep}
@@ -247,6 +252,11 @@ function Street({ children, ...scene }: ComponentProps<typeof CarScene> & { chil
 
 function isRequestStep(step: Step): step is RequestStep {
   return isTapStep(step) || step === "details" || step === "send";
+}
+
+/** Whether the last screen can lead here to change an answer. */
+function isCorrectable(step: Step): step is Correctable {
+  return step === "carUse" || step === "zipCode" || (isRequestStep(step) && step !== "send");
 }
 
 function isTapStep(step: Step): step is TapStep {

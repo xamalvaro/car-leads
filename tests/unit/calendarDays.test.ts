@@ -24,6 +24,8 @@ describe("calendarDays", () => {
   it("goes on into the next month", () => {
     expect(marked("2026-12-29", "thisWeek")).toEqual([29, 30, 31, 1, 2, 3, 4]);
     expect(marked("2026-12-01", "thisMonth")).toHaveLength(30);
+    // Late in the month, all the days left on this page
+    expect(marked("2026-12-31", "thisMonth")).toEqual([31, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
   it("marks one picked day", () => {
