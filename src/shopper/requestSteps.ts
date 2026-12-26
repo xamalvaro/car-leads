@@ -34,7 +34,6 @@ export function listSteps(
 
 /** The car, and how to reach the shopper. Asked once they want a dealer to answer. */
 export function contactSteps(details: Pick<Details, "request" | "contactMethod">): RequestStep[] {
-  // Counts on a call until they choose, so that most shoppers never see the count go up
   const call = !details.request || asksCall(details);
   return [
     "priceRange",
@@ -46,6 +45,26 @@ export function contactSteps(details: Pick<Details, "request" | "contactMethod">
     "send",
   ];
 }
+
+/** The steps of a request for a call. */
+const LONGEST_REQUEST = contactSteps({ request: null, contactMethod: null });
+
+/** How many steps the ZIP code screen promises. */
+export const REQUEST_LENGTH = LONGEST_REQUEST.length;
+
+/**
+ * Where a step is, such as 2 of 6. It counts the steps that an answer can take away too,
+ * and skips over them, so that neither number ever goes down along the way.
+ */
+export function placeOf(step: RequestStep, askIncome: boolean): Place {
+  const list = listSteps({ payment: null, incomeSource: "job" }, askIncome);
+  const all = list.includes(step) ? list : LONGEST_REQUEST;
+  // A visit asks two questions where a call asks one
+  const at = step === "visitDay" || step === "contactMethod" ? "callTime" : step;
+  return { number: all.indexOf(at) + 1, count: all.length };
+}
+
+export type Place = { number: number; count: number };
 
 const STEP_OF_PROBLEM: Partial<Record<Problem, RequestStep>> = {
   request: "request",

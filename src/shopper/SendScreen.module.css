@@ -5,15 +5,40 @@
   line-height: 1.35;
 }
 
-.before {
-  padding: 8px 14px;
-  border: var(--border) solid var(--color-text);
-  border-radius: var(--radius);
-  background: var(--color-curb);
-}
-
 .summary {
   border-top: var(--border) solid var(--color-text);
+}
+
+/* The row that opens the other answers looks like one more line of the summary */
+.others summary {
+  display: block;
+  min-height: var(--tap-target);
+  padding: 11px 0 9px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.others summary::before {
+  content: "+";
+  /* Not underlined with the words */
+  display: inline-block;
+  width: 1.2em;
+  font-weight: var(--font-weight-button);
+}
+
+.others[open] summary::before {
+  content: "–";
+}
+
+.others summary::-webkit-details-marker {
+  display: none;
+}
+
+.others .summary {
+  border-top: 0;
 }
 
 .summary li {

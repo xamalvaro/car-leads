@@ -25,7 +25,8 @@ export async function findDealers(language: Language, zipCode: string): Promise<
 }
 
 export type RequestResult =
-  | { status: "saved" }
+  /** With the ID of the dealer who got it, for the shopper's next request. */
+  | { status: "saved"; dealerId: string }
   | { status: "problems"; problems: Problem[] };
 
 const refused = (...problems: Problem[]): RequestResult => ({ status: "problems", problems });
@@ -37,7 +38,7 @@ export async function sendRequest(
 ): Promise<RequestResult> {
   if (!isLanguage(language)) throw new Error("Unknown language");
   // Let the program that filled this in believe it worked.
-  if (typed.website) return { status: "saved" };
+  if (typed.website) return { status: "saved", dealerId: typed.dealerId };
 
   const { lead, problems } = checkNewLead(typed, { askIncome: isOn("INCOME_QUESTION") });
   if (!lead) return refused(...problems);
@@ -53,10 +54,10 @@ export async function sendRequest(
   }
 
   // Someone who asks again is not handed to a second dealer
-  const dealerId = await pickDealer(lead, dealers);
+  const dealerId = await pickDealer(lead, dealers, typed.sentTo);
   const consent = { wording, formVersion: FORM_VERSION };
   const saved = await createLead({ ...lead, dealerId }, language, consent);
-  return saved ? { status: "saved" } : refused("dealerGone");
+  return saved ? { status: "saved", dealerId } : refused("dealerGone");
 }
 
 /**

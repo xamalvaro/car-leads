@@ -6,19 +6,19 @@ import { changeDealerRequest, type DealerRequest } from "./dealerRequest";
 import { PanelButton } from "./PanelButton";
 import { Progress } from "./Progress";
 import styles from "./QuestionScreen.module.css";
-import type { RequestStep } from "./requestSteps";
+import type { Place } from "./requestSteps";
 import { TextField } from "./TextField";
 
 /** Asks who the shopper is and where the dealer can reach them. */
 export function DetailsScreen({
   request: { details, problems },
-  steps,
+  place,
   words,
   onNext,
   onBack,
 }: {
   request: DealerRequest;
-  steps: readonly RequestStep[];
+  place: Place;
   words: Words;
   onNext: () => void;
   onBack: () => void;
@@ -26,7 +26,6 @@ export function DetailsScreen({
   const { contact, questions } = words;
   const form = useRef<HTMLFormElement>(null);
   const needed = needs(details);
-  const number = steps.indexOf("details") + 1;
   const problemWith = (...names: Problem[]) => {
     const name = names.find((name) => problems.includes(name));
     return name && contact.problems[name];
@@ -52,7 +51,7 @@ export function DetailsScreen({
         form.current?.querySelector<HTMLElement>("[data-wrong] input")?.focus();
       }}
     >
-      <Progress number={number} count={steps.length} share={number / (steps.length + 1)} words={words} />
+      <Progress place={place} words={words} />
       <h1 className={styles.question} tabIndex={-1} aria-describedby="progress help">
         {contact.steps.details.title}
       </h1>
@@ -62,6 +61,7 @@ export function DetailsScreen({
         label={contact.name}
         problem={problemWith("name")}
         autoComplete="name"
+        maxLength={100}
         value={details.name}
         onType={(name) => change({ name })}
       />

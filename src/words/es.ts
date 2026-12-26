@@ -367,7 +367,7 @@ export const es: Words = {
     insurance: { title: "Comprobante de seguranza", text: "Si todavía no tienes, pregunta qué aceptan." },
     downPayment: {
       title: "Tu pago inicial",
-      some: "Dijiste {amount}. Pregunta cómo lo reciben.",
+      some: "Dijiste {amount}. Pregunta si aceptan cash, tarjeta o cheque.",
       none: "Dijiste que nada todavía. Pregunta cuánto es lo mínimo que aceptan.",
       unknown: "Pregunta cuánto pedirían.",
     },
@@ -386,14 +386,15 @@ export const es: Words = {
   zipCode: {
     title: "¿Dónde buscamos?",
     help: "Revisamos si participa un dealership cerca de ti.",
-    next: "Si hay uno, siguen unas {count} preguntas rápidas. Después decides si envías tu solicitud.",
+    next: "Si hay uno, siguen unos {count} pasos rápidos. En el último decides si envías tu solicitud.",
     inside: "Buenas noticias: un dealership cerca de ti participa.",
     label: "Código postal",
     check: "Revisar mi zona",
-    problem: "Escribe un código postal de 5 números.",
+    problem: "Escribe un código postal de 5 dígitos.",
     outsideTitle: "Todavía no estamos en tu zona",
     outside:
       "No te pediremos tus datos, porque ningún dealership cerca de ti participa. Tu lista sirve en cualquier dealership.",
+    another: "¿Buscas en otra zona? Escribe otro código postal arriba y revisa otra vez.",
   },
   contact: {
     title: "¿Enviamos tu solicitud?",
@@ -402,7 +403,7 @@ export const es: Words = {
       offer: "Te mandan hasta 3 autos que te convengan, o menos si no hay tantos, con el precio por escrito. Impuestos y cargos del gobierno aparte.",
       stop: "Puedes pedirles que paren en cualquier momento.",
     },
-    sentBefore: "Ya enviaste una solicitud. Esta sería otra más.",
+    sentBefore: "Ya enviaste una solicitud. Si envías otra, será adicional.",
     changeFirst: "Para cambiar o cancelar la que enviaste, escribe a",
     summary: {
       title: "Lo que vas a enviar",
@@ -418,15 +419,30 @@ export const es: Words = {
       anyTime: "A cualquier hora",
       change: "Cambiar",
       changeWhat: "Cambiar: {what}",
+      seeAll: "Ver todas tus respuestas",
+      skipped: "Sin respuesta",
+      others: {
+        carUse: "Auto para",
+        payment: "Cómo piensas pagar",
+        incomeRange: "Ingresos al mes antes de impuestos",
+        incomeSource: "De dónde vienen",
+        incomeTime: "Desde hace cuánto",
+        downPayment: "Pago inicial",
+        tradeIn: "Auto a cuenta",
+        priceRange: "Rango de precio",
+        timing: "Qué tan pronto",
+        wantedCar: "Auto en mente",
+        zipCode: "Código postal",
+      },
     },
     steps: {
       timing: {
         title: "¿Qué tan pronto necesitas un auto?",
-        help: "Opcional. Les ayuda a prepararse para ti.",
+        help: "Opcional. Así el dealership puede prepararse mejor.",
       },
       priceRange: {
         title: "¿Qué rango de precio tienes en mente?",
-        help: "Opcional. Les ayuda a elegir autos que te convengan. En algunos rangos puede haber menos de 3.",
+        help: "Opcional. El dealership te manda hasta 3 autos que te convengan. En algunos rangos de precio pueden ser menos.",
       },
       request: {
         title: "¿Cómo deben contactarte primero?",
@@ -443,7 +459,7 @@ export const es: Words = {
       },
       tradeIn: {
         title: "¿Tienes un auto para dejar a cuenta?",
-        help: "Opcional. Les ayuda a prepararse para ti.",
+        help: "Opcional. Así el dealership puede prepararse mejor.",
       },
       downPayment: {
         title: "¿Cuánto podrías dar de pago inicial?",
@@ -466,8 +482,8 @@ export const es: Words = {
     },
     skip: "Omitir",
     timings: {
-      thisWeek: "Esta semana",
-      thisMonth: "Este mes",
+      thisWeek: "En menos de una semana",
+      thisMonth: "En menos de un mes",
       justLooking: "Sin prisa, solo estoy viendo",
     },
     priceRanges: {
@@ -526,15 +542,14 @@ export const es: Words = {
       title: "¿Preguntamos si calificas?",
       who: "Un dealership cerca de ti recibe tus respuestas y tus datos de contacto, y te dice si calificas.",
       credit: "Esto no es una solicitud de crédito ni un permiso para revisar tu crédito.",
-      send: "Preguntar si califico",
     },
     send: "Enviar mi solicitud",
     problems: {
       request: "Elige cómo deben contactarte.",
       visitDay: "Elige uno de estos días.",
       contactMethod: "Elige cómo deben confirmar tu visita.",
-      name: "Escribe tu nombre, de hasta 100 letras.",
-      mobile: "Escribe un número de celular de 10 números.",
+      name: "Escribe tu nombre.",
+      mobile: "Escribe un número de celular de 10 dígitos.",
       email: "Escribe un correo, como nombre@example.com.",
       wantedCar: "Usa hasta 200 letras.",
       consent: "Marca la casilla para que puedan contactarte.",
@@ -553,6 +568,14 @@ export const es: Words = {
     visitDay: "Confirmarán contigo la hora de tu visita. Pediste este día: {day}. Todavía no es una cita.",
     visit: "Acordarán contigo el día y la hora de tu visita.",
     change: "¿Necesitas cambiar o cancelar tu solicitud? Escribe a",
+    changeEmail: {
+      subject: "Cambiar o cancelar mi solicitud",
+      lines: {
+        name: "Mi nombre:",
+        contact: "El celular o correo que di:",
+        change: "Lo que quiero cambiar o cancelar:",
+      },
+    },
     qualify: {
       talk: "Hablarán contigo sobre si calificas.",
       notYet: "Todavía no hay nada aprobado. Solo un dealership o quien presta el dinero puede decirte si calificas.",

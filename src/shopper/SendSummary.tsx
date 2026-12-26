@@ -1,30 +1,37 @@
 import type { ReactNode } from "react";
 import type { Language } from "@/language/language";
-import { asksCall, type Details } from "@/leads/newLead";
+import { asksCall } from "@/leads/newLead";
 import { fill, type Words } from "@/words/words";
 import { ContactShown } from "./ContactShown";
 import { dayName } from "./dayName";
-import { contactShown } from "./dealerRequest";
-import type { RequestStep } from "./requestSteps";
+import { contactShown, type DealerRequest } from "./dealerRequest";
+import { answerShown, type TapStep } from "./RequestQuestion";
+import { listSteps, type RequestStep } from "./requestSteps";
 import styles from "./SendScreen.module.css";
 
-/** Who and how to contact, before it is sent. Each line can still be changed. */
+/** A screen where an answer can be changed. */
+export type Correctable = "carUse" | "zipCode" | RequestStep;
+
+type Line = [label: string, value: ReactNode, step: Correctable];
+
+/** What is about to be sent: who and how to contact, and on request the rest. Each line can still be changed. */
 export function SendSummary({
-  details,
+  request: { askIncome, carUse, zipCode, details },
   language,
-  words: { contact },
+  words,
   onCorrect,
 }: {
-  details: Details;
+  request: DealerRequest;
   language: Language;
   words: Words;
-  onCorrect: (step: RequestStep) => void;
+  onCorrect: (step: Correctable) => void;
 }) {
+  const { contact } = words;
   const { summary } = contact;
   const { request, contactMethod, visitDay, callTime } = details;
   const visit = request === "visit";
   const method = contactMethod ?? "call";
-  const lines: [label: string, value: ReactNode, step: RequestStep][] = [
+  const lines: Line[] = [
     [summary.you, <>{details.name.trim()}, <ContactShown {...details} contact={contactShown(details)} /></>, "details"],
     [summary.way, visit ? summary.visits[method] : contact.requests[method], "request"],
   ];
@@ -35,8 +42,17 @@ export function SendSummary({
     lines.push([summary.callTime, callTime ? contact.timesOfDay[callTime] : summary.anyTime, "callTime"]);
   }
 
-  return (
-    <ul className={styles.summary} aria-label={summary.title}>
+  const { others } = summary;
+  const tapped = [...listSteps(details, !!askIncome), "priceRange", "timing"] as (TapStep & keyof typeof others)[];
+  const otherLines: Line[] = [
+    [others.carUse, carUse && words.carUse[carUse], "carUse"],
+    ...tapped.map((step): Line => [others[step], answerShown(step, details, words, language) ?? summary.skipped, step]),
+    [others.wantedCar, details.wantedCar.trim() || summary.skipped, "details"],
+    [others.zipCode, zipCode, "zipCode"],
+  ];
+
+  const list = (label: string, lines: Line[]) => (
+    <ul className={styles.summary} aria-label={label}>
       {lines.map(([label, value, step]) => (
         <li key={label}>
           <span>
@@ -52,5 +68,15 @@ export function SendSummary({
         </li>
       ))}
     </ul>
+  );
+
+  return (
+    <div>
+      {list(summary.title, lines)}
+      <details className={styles.others}>
+        <summary>{summary.seeAll}</summary>
+        {list(summary.seeAll, otherLines)}
+      </details>
+    </div>
   );
 }

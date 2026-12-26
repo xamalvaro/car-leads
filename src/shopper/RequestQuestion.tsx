@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Language } from "@/language/language";
 import { visitDays } from "@/leads/californiaDay";
 import {
@@ -21,7 +21,7 @@ import { PanelButton } from "./PanelButton";
 import { dayName } from "./dayName";
 import { Progress } from "./Progress";
 import styles from "./QuestionScreen.module.css";
-import type { RequestStep } from "./requestSteps";
+import type { Place, RequestStep } from "./requestSteps";
 
 /** The steps of a request that are answered with one tap. */
 export type TapStep = Exclude<RequestStep, "details" | "send">;
@@ -32,7 +32,7 @@ const PRIVATE: readonly TapStep[] = ["incomeRange", "incomeSource", "incomeTime"
 /** One question about the shopper's request, answered with one tap. */
 export function RequestQuestion({
   step,
-  steps,
+  place,
   details,
   news,
   language,
@@ -43,7 +43,7 @@ export function RequestQuestion({
   onNext,
 }: {
   step: TapStep;
-  steps: readonly RequestStep[];
+  place: Place;
   details: Details;
   /** Something good to know before this question. */
   news?: string;
@@ -62,13 +62,15 @@ export function RequestQuestion({
   const chosen = choices.some(([value]) => value === answer) ? answer : null;
   // Only for a shopper who comes back: a first answer moves on by itself
   const [answeredBefore] = useState(chosen !== null);
+  // The answer just given is on its way to the next question. Another tap on it, such as the
+  // second one of a double tap, means the same answer. Only an earlier one can be taken back.
+  const given = useRef<string | number>(null);
   const required = REQUIRED.includes(step);
-  const number = steps.indexOf(step) + 1;
   const { title, help } = contact.steps[step];
 
   return (
     <div className={styles.screen}>
-      <Progress number={number} count={steps.length} share={number / (steps.length + 1)} words={words} />
+      <Progress place={place} words={words} />
       {news && <p id="news"><strong>{news}</strong></p>}
       <h1
         id="question"
@@ -87,8 +89,10 @@ export function RequestQuestion({
               label={label}
               selected={value === chosen}
               onClick={() => {
-                if (value === chosen && !required) onClear({ [step]: null });
-                else if (step === "request") onAnswer(wayAnswered(value as Way));
+                if (value === given.current) return;
+                if (value === chosen && !required) return onClear({ [step]: null });
+                given.current = value;
+                if (step === "request") onAnswer(wayAnswered(value as Way));
                 else onAnswer({ [step]: value });
               }}
             />
@@ -116,6 +120,11 @@ export function RequestQuestion({
       </div>
     </div>
   );
+}
+
+/** The words for an answer to this step. Null if it was skipped. */
+export function answerShown(step: TapStep, details: Details, { contact }: Words, language: Language) {
+  return choicesFor(step, contact, language).find(([value]) => value === details[step])?.[1] ?? null;
 }
 
 /** One question asks for two saved answers: whether to visit, and the way to get in touch. */

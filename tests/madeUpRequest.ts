@@ -7,6 +7,7 @@ export function typedRequest({ details, ...changes }: Changes = {}): TypedReques
   return {
     zipCode: "92553",
     dealerId: "",
+    sentTo: null,
     carUse: "family",
     ad: {},
     agreed: true,
