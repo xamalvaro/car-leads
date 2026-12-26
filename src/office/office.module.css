@@ -45,6 +45,8 @@
 }
 
 .heading {
+  /* A link to it leaves the header in view on a computer. */
+  scroll-margin-top: calc(var(--header-height, 0px) + 28px);
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -130,6 +132,27 @@
   font-weight: var(--font-weight-body);
 }
 
+/* Long ones break where src/dealers says they may, and elsewhere only if they must. */
+.email {
+  display: block;
+  font-weight: var(--font-weight-body);
+}
+
+.email > span {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* What opened below a row: a form, a question or a message about it. */
+.table .opened {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.question {
+  display: grid;
+  gap: 10px;
+}
+
 .contact {
   display: flex;
   align-items: center;
@@ -211,6 +234,18 @@
     overflow-wrap: anywhere;
   }
 
+  .table thead th {
+    overflow-wrap: normal;
+  }
+
+  .email {
+    min-width: 11rem;
+  }
+
+  .table .opened td {
+    padding-block: 12px;
+  }
+
   .table td[data-label]::before {
     content: none;
   }
@@ -223,6 +258,17 @@
     padding-block: 10px;
     border-bottom: var(--border) solid var(--color-text);
     font-size: var(--font-size-small);
+  }
+}
+
+/* Room to keep most emails and the numbers of a dealer's leads on one line. */
+@container (min-width: 59rem) {
+  .email {
+    min-width: 15rem;
+  }
+
+  .numbers {
+    min-width: 11.5rem;
   }
 }
 

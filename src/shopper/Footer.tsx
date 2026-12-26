@@ -10,6 +10,8 @@ export function Footer({ language, words: { about, dealerships, footer } }: { la
     <footer className={styles.footer}>
       <Link href={`/${language}/about`}>{about.link}</Link>
       <Link href={`/${language}/dealerships`}>{dealerships.title}</Link>
+      {/* Not loaded ahead: hardly any shopper opens it */}
+      <Link href={`/${language}/dealer/sign-in`} prefetch={false}>{footer.signIn}</Link>
       <a href={MAKER.address}>
         {footer.builtBy} {MAKER.name}
       </a>

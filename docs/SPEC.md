@@ -29,7 +29,7 @@ Prove, with one pilot dealer in Riverside, that our leads get reached, visit and
 |---|---|---|
 | Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. A repeat request within 90 days from the same number or email goes to the same dealer, if it still matches. The shopper sees "a dealership near you", and names only in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent record keeps the name of the dealer who got the request. |
 | How does the dealer get a lead? | Email with a link that opens that lead. Text alerts once the sender registration is done. | Works on day one, no new habit to learn. |
-| How do dealers sign in? | A link sent to their email, no password. | Less friction, no passwords to protect. |
+| How do dealers sign in? | A link sent to their email, no password. Linked from the footer of every public page. | Less friction, no passwords to protect. |
 | Which area first? | Riverside, with Moreno Valley covered too (Alvaro, 2026-12-23). The ZIP codes are set for each dealer on the admin page. Others see a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
 | First ad test? | Cap of $1,500, split evenly between English and Spanish. | About 25 usable leads in the model. Enough to test contact and visits, too few to prove sales or name a winning language. |
 | Pilot price? | Free for the pilot. | No results to sell yet. |
@@ -79,7 +79,7 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 ## Results (Alvaro)
 - Ad spend typed in by hand, by week and language.
 - Requests, usable leads, reached, came in, sold, and cost of each, by language and dealer.
-- Add or pause a dealer. See opt-outs.
+- Add, edit or pause a dealer. Built: leads this week, still new and longest wait for each dealer. See opt-outs.
 
 ## Pilot targets (Claude's guesses, to compare against)
 Usable leads at $60 or less each, at least half reached, at least one in five coming in. Fewer than about 100 leads cannot give a reliable close rate.

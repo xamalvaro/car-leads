@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import type { Language } from "@/language/language";
-import { wordsFor } from "@/words/words";
+import { fill, wordsFor } from "@/words/words";
 import { expect, layoutProblems } from "./checks";
 import { signInLinks } from "./serverLog";
 
@@ -16,7 +16,7 @@ export async function expectGoodLayout(page: Page) {
   }
   // Between the phone and computer layouts, and on a large screen.
   const screen = page.viewportSize()!;
-  for (const width of [768, 900, 1100, 1920]) {
+  for (const width of [768, 900, 1100, 1280, 1920]) {
     await page.setViewportSize({ width, height: screen.height });
     expect(await layoutProblems(page), `${width} px wide`).toEqual([]);
   }
@@ -32,6 +32,9 @@ export async function askForLink(page: Page, language: Language, email: string) 
   await page.getByLabel(signIn.email).fill(email);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText(signIn.sentTitle);
+  // It shows what was typed and keeps it, so that a typing mistake is easy to see and correct.
+  await expect(page.getByRole("status")).toContainText(fill(signIn.sent, { email }));
+  await expect(page.getByLabel(signIn.email)).toHaveValue(email);
 }
 
 export async function signIn(page: Page, language: Language, email: string) {

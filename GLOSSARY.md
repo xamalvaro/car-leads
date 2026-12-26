@@ -13,10 +13,10 @@ Draft terms, to be confirmed with Alvaro. Use these exact words in specs, code, 
 - **Insurance** is **seguranza** in Spanish, the word our shoppers use. "Seguro" stays only in "Seguro Social".
 - **Dealership** stays **dealership** in Spanish ("el dealership"), Alvaro's choice (2026-12-23). Never "concesionario".
 - **Dealer user**: a person who signs in for one dealer. In the database, a user whose role is dealer.
-- **Admin**: Alvaro. Adds and pauses dealers. Has no way to open leads yet; tickets 5 and 6 decide what the results need.
+- **Admin**: Alvaro. Adds, edits and pauses dealers. Sees how many leads each dealer gets and how long new ones wait, never who the shoppers are.
 - **Paused dealer**: gets no new leads. Its people can still sign in and see the leads they have.
 - **Sign-in link**: the emailed link that signs a user in. Works once, for 15 minutes.
-- **Session**: a signed-in browser. Lasts 30 days, or until signing out.
+- **Session**: a signed-in browser. Lasts 30 days, or until signing out. It also ends when the admin takes the person's email off the dealer.
 - **Free list**: what to have ready at a dealership, made from the shopper's answers. In code, `list`. Never a score or a promise.
 - **Qualify**: what a dealership or lender decides about a loan. Our site only helps a shopper ask.
 - **Request**: how a shopper asks to be contacted: a call, a text, an email or a visit. A visit is never a booking, the dealer confirms the time. **Code:** `request` is "visit" for a visit and "call" for everything else; `contactMethod` says how.

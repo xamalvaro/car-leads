@@ -2,40 +2,70 @@ import { isLanguage, type Language } from "@/language/language";
 import { isSignInEmail } from "@/signIn/email";
 import type { Words } from "@/words/words";
 
-export type NewDealer = {
+/** What the admin types about a dealer, to add or to edit one. */
+export type DealerDetails = {
   name: string;
-  email: string;
+  /** Everyone who signs in for it. */
+  emails: string[];
   zipCodes: string[];
   languages: Language[];
 };
 
-export type Problem = keyof Words["admin"]["problems"];
+/** A problem, with the typed parts that are wrong when the message names them. */
+export type Problem = { name: keyof Words["admin"]["problems"]; wrong?: string[] };
 
 /** What was typed, kept so the form can show it again next to the problems. */
-export type Typed = { name: string; email: string; zipCodes: string; languages: string[] };
+export type Typed = { name: string; emails: string; zipCodes: string; languages: string[] };
 
 export function readForm(form: FormData): Typed {
   return {
     name: String(form.get("name") ?? "").trim(),
-    email: String(form.get("email") ?? "").trim().toLowerCase(),
+    emails: String(form.get("emails") ?? "").trim(),
     zipCodes: String(form.get("zipCodes") ?? "").trim(),
     languages: form.getAll("languages").map(String),
   };
 }
 
+/** Each thing once, in a text with spaces, commas or new lines between them. */
+const split = (typed: string) => [...new Set(typed.split(/[\s,;]+/).filter(Boolean))];
+
 /** Checks what was typed. There is a dealer only if there are no problems. */
-export function checkNewDealer(
+export function checkDealer(
   typed: Typed,
-): { dealer: NewDealer; problems: [] } | { dealer: null; problems: Problem[] } {
-  const zipCodes = [...new Set(typed.zipCodes.split(/[\s,]+/).filter(Boolean))];
+): { dealer: DealerDetails; problems: [] } | { dealer: null; problems: Problem[] } {
+  const emails = split(typed.emails.toLowerCase());
+  const zipCodes = split(typed.zipCodes);
   const languages = [...new Set(typed.languages.filter(isLanguage))];
+  const wrongEmails = emails.filter((email) => !isSignInEmail(email));
+  const wrongZipCodes = zipCodes.filter((zip) => !/^\d{5}$/.test(zip));
 
   const problems: Problem[] = [];
-  if (!typed.name || typed.name.length > 100) problems.push("name");
-  if (!isSignInEmail(typed.email)) problems.push("email");
-  if (!zipCodes.length || !zipCodes.every((zip) => /^\d{5}$/.test(zip))) problems.push("zipCodes");
-  if (!languages.length) problems.push("languages");
+  if (!typed.name || typed.name.length > 100) problems.push({ name: "name" });
+  if (!emails.length) problems.push({ name: "emails" });
+  if (wrongEmails.length) problems.push({ name: "emailsWrong", wrong: wrongEmails });
+  if (!zipCodes.length) problems.push({ name: "zipCodes" });
+  if (wrongZipCodes.length) problems.push({ name: "zipCodesWrong", wrong: wrongZipCodes });
+  if (!languages.length) problems.push({ name: "languages" });
 
   if (problems.length) return { dealer: null, problems };
-  return { dealer: { name: typed.name, email: typed.email, zipCodes, languages }, problems: [] };
+  return { dealer: { name: typed.name, emails, zipCodes, languages }, problems: [] };
+}
+
+export type Change<T> = { added: T[]; removed: T[] };
+
+/** Only what is different, so that a save leaves the rest alone. */
+export function changesTo(before: DealerDetails, after: DealerDetails) {
+  return {
+    name: before.name === after.name ? null : after.name,
+    emails: change(before.emails, after.emails),
+    zipCodes: change(before.zipCodes, after.zipCodes),
+    languages: change(before.languages, after.languages),
+  };
+}
+
+function change<T>(before: T[], after: T[]): Change<T> {
+  return {
+    added: after.filter((one) => !before.includes(one)),
+    removed: before.filter((one) => !after.includes(one)),
+  };
 }

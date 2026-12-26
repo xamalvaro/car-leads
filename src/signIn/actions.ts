@@ -12,16 +12,21 @@ function checkLanguage(language: Language) {
 }
 
 /**
- * Always answers the same, so nobody can find out which emails are dealers.
+ * Always answers with just the email that was typed, so nobody can find out which emails
+ * are dealers.
  */
-export async function requestSignInLink(language: Language, _: boolean, form: FormData) {
+export async function requestSignInLink(
+  language: Language,
+  _: string | null,
+  form: FormData,
+): Promise<string> {
   checkLanguage(language);
   // First, so that a missing setting also fails the same for every email.
   const send = signInLinkSender();
   const email = String(form.get("email"));
   const link = await createSignInLink(email);
   if (link) send(link.email, language, link.token);
-  return true;
+  return email.trim().slice(0, 254);
 }
 
 export async function signIn(language: Language, form: FormData) {

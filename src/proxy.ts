@@ -1,12 +1,15 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { isOn } from "@/database/settings";
+import { isLanguage, preferredLanguage } from "@/language/language";
 
 // No matcher, so nothing is left out: not a page, a form or a file.
 
 /** Keeps a hosted site behind a password until SITE_OPEN says that everyone may come in. */
 export function proxy(request: NextRequest) {
-  if (isOn("SITE_OPEN") || process.env.NODE_ENV === "development") return NextResponse.next();
+  if (isOn("SITE_OPEN") || process.env.NODE_ENV === "development") {
+    return addLanguage(request) ?? NextResponse.next();
+  }
 
   const password = process.env.SITE_PASSWORD;
   // Forgetting the password keeps everyone out, instead of letting everyone in.
@@ -17,7 +20,21 @@ export function proxy(request: NextRequest) {
       headers: { ...CLOSED, "WWW-Authenticate": 'Basic realm="Test site", charset="UTF-8"' },
     });
   }
-  return NextResponse.next({ headers: CLOSED });
+  return addLanguage(request) ?? NextResponse.next({ headers: CLOSED });
+}
+
+/**
+ * Sends an address without a language, such as "/login" or "/admin", to the same one in
+ * the browser's language. If there is no such page, the site says so in that language.
+ */
+function addLanguage({ method, nextUrl, headers }: NextRequest): Response | null {
+  const { pathname } = nextUrl;
+  const [, first] = pathname.split("/");
+  const isPage = first !== "" && !first.startsWith("_") && !pathname.includes(".");
+  if (!isPage || isLanguage(first) || method !== "GET") return null;
+  const page = nextUrl.clone();
+  page.pathname = `/${preferredLanguage(headers.get("accept-language"))}${pathname}`;
+  return NextResponse.redirect(page, { headers: { ...CLOSED, Vary: "Accept-Language" } });
 }
 
 /** Otherwise the host could keep a page and show it to someone without the password. */

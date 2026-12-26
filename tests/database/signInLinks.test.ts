@@ -2,7 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { expect, it } from "vitest";
 import { signInLinks } from "@/database/collections";
 import { hashToken } from "@/database/database";
-import { createSignInLink, startSession, userOf } from "@/signIn/signIn";
+import { createSignInLink, linkWorks, startSession, userOf } from "@/signIn/signIn";
 import { makeDealer } from "../madeUpPeople";
 
 async function linkFor(email: string) {
@@ -27,7 +27,11 @@ it("goes to the saved email, not to a look-alike that was typed", async () => {
 
 it("works once", async () => {
   const link = await linkFor((await makeDealer()).email);
+  // Looking does not use it up, because mail filters open links before people do.
+  expect(await linkWorks(link)).toBe(true);
+  expect(await linkWorks(link)).toBe(true);
   expect(await startSession(link)).not.toBeNull();
+  expect(await linkWorks(link)).toBe(false);
   expect(await startSession(link)).toBeNull();
 });
 
@@ -47,6 +51,7 @@ it("lasts 15 minutes, and stops working when they are over", async () => {
   expect(minutes).toBeLessThanOrEqual(15);
 
   await saved.update({ expiresAt: Timestamp.now() });
+  expect(await linkWorks(link)).toBe(false);
   expect(await startSession(link)).toBeNull();
 });
 
@@ -56,6 +61,7 @@ it.each(["nobody@example.com", "", "no-at-sign", "a/b@example.com", "people/x@ex
 );
 
 it("cannot be made up", async () => {
+  expect(await linkWorks("made-up")).toBe(false);
   expect(await startSession("made-up")).toBeNull();
 });
 
