@@ -1,0 +1,70 @@
+import type {
+  CollectionReference,
+  DocumentReference,
+  Timestamp,
+} from "firebase-admin/firestore";
+import type { Language } from "@/language/language";
+import type { NewLead } from "@/leads/newLead";
+import { database } from "./database";
+
+export type DealerDocument = {
+  name: string;
+  /** A paused dealer gets no new leads. Its people can still sign in. */
+  paused: boolean;
+  zipCodes: string[];
+  languages: Language[];
+  createdAt: Timestamp;
+  /** When it last got a lead, or was added. The dealer who has waited longest is next. */
+  waitingSince: Timestamp;
+};
+
+/** Everyone who can sign in: dealer users, and Alvaro as admin. The ID is the email. */
+export type PersonDocument =
+  | { role: "admin"; createdAt: Timestamp }
+  | { role: "dealer"; dealerId: string; createdAt: Timestamp };
+
+/** The dealer is not in here, because a lead is kept inside its dealer. */
+export type LeadDocument = Omit<NewLead, "dealerId" | "ad"> & {
+  status: "new" | "reached" | "came_in" | "sold";
+  language: Language;
+  /** This dealer already had a lead with the same mobile number. */
+  duplicateMobile: boolean;
+  /** Where the shopper came from, as written in the ad's link. */
+  ad: { source: string | null; campaign: string | null; content: string | null };
+  createdAt: Timestamp;
+};
+
+/** Proof of what the shopper agreed to. The ID is the lead's. Keep each one for five years. */
+export type ConsentDocument = {
+  dealerId: string;
+  /** Who got the request. The wording itself only says "a dealership near me". */
+  dealerName: string;
+  /** Exactly as it was on the shopper's screen. */
+  wording: string;
+  language: Language;
+  formVersion: string;
+  agreedAt: Timestamp;
+};
+
+/** A sign-in link or a session. The ID is its token's hash, which is not enough to sign in. */
+export type TokenDocument = { email: string; expiresAt: Timestamp };
+
+/** Recent requests, to hold back spam. The ID is a hash, so it names nobody. */
+export type AttemptsDocument = { madeAt: Timestamp[]; expiresAt: Timestamp };
+
+function collection<T>(name: string) {
+  return database().collection(name) as CollectionReference<T>;
+}
+
+export const dealers = () => collection<DealerDocument>("dealers");
+export const people = () => collection<PersonDocument>("people");
+export const consentRecords = () => collection<ConsentDocument>("consentRecords");
+// Firestore deletes these three by itself after expiresAt, once firestore.indexes.json is deployed.
+export const signInLinks = () => collection<TokenDocument>("signInLinks");
+export const sessions = () => collection<TokenDocument>("sessions");
+export const attempts = () => collection<AttemptsDocument>("attempts");
+
+/** One dealer's leads. There is no way here to ask for everyone's. */
+export function leadsOf(dealer: DocumentReference<DealerDocument>) {
+  return dealer.collection("leads") as CollectionReference<LeadDocument>;
+}

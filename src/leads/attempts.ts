@@ -1,10 +1,31 @@
 import { createHmac } from "node:crypto";
-import { asSession } from "@/database/database";
+import { Timestamp } from "firebase-admin/firestore";
+import { attempts } from "@/database/collections";
+import { inTransaction } from "@/database/database";
 import { requiredSetting } from "@/database/settings";
 
-/** Hides who it is. The database address holds a password, so it works as the secret. */
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+
+/** Hides who it is, also from someone who can read the database. */
 function hash(who: string) {
-  return createHmac("sha256", requiredSetting("DATABASE_URL")).update(who).digest("hex");
+  return createHmac("sha256", requiredSetting("LIMITS_SECRET")).update(who).digest("hex");
+}
+
+/** Counts one more attempt, and says whether it is within the limit. */
+async function allowAttempt(who: string, most: number, period: number): Promise<boolean> {
+  const document = attempts().doc(hash(who));
+  return inTransaction(async (transaction) => {
+    const saved = (await transaction.get(document)).data();
+    const now = Date.now();
+    const recent = (saved?.madeAt ?? []).filter((moment) => moment.toMillis() > now - period);
+    if (recent.length >= most) return false;
+    transaction.set(document, {
+      madeAt: [...recent, Timestamp.fromMillis(now)],
+      expiresAt: Timestamp.fromMillis(now + period),
+    });
+    return true;
+  });
 }
 
 /**
@@ -12,12 +33,8 @@ function hash(who: string) {
  * phone company address, so that limit is the wider one.
  */
 export async function allowRequest(sender: string, contact: string): Promise<boolean> {
-  const { rows } = await asSession(null, (database) =>
-    database.query<{ allowed: boolean }>(
-      `select case when app.allow_attempt($1, 20, '1 hour')
-         then app.allow_attempt($2, 5, '1 day') else false end as allowed`,
-      [hash(`sender ${sender}`), hash(`contact ${contact}`)],
-    ),
+  return (
+    (await allowAttempt(`sender ${sender}`, 20, HOUR)) &&
+    (await allowAttempt(`contact ${contact}`, 5, DAY))
   );
-  return rows[0].allowed;
 }

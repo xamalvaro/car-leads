@@ -1,0 +1,12 @@
+rules_version = "2";
+
+// Nobody reaches the database from a browser or an app, signed in or not. Only the
+// site's own server does. It skips these rules, and checks who is asking in
+// src/database/access.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

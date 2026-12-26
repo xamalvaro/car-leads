@@ -1,8 +1,12 @@
 import { defineConfig } from "@playwright/test";
-import { PORTS, siteAddress } from "./database/addresses.mts";
-import { INCOME_PORT, INCOME_SERVER_LOG, INCOME_SITE, SERVER_LOG } from "./tests/browser/serverLog";
+import { localDatabaseSettings, PORTS } from "./database/addresses.mts";
+import { INCOME_PORT, INCOME_SITE, SERVER_LOG } from "./tests/browser/serverLog";
 
 const PORT = 3100;
+const databaseSettings = localDatabaseSettings(PORTS.browserTests);
+// The tests add their own dealers, and look at what was saved.
+Object.assign(process.env, databaseSettings);
+
 const phone = { hasTouch: true, isMobile: true };
 
 // Runs against the real build: run `npm run build` first.
@@ -26,28 +30,26 @@ export default defineConfig({
     {
       command: `node database/start.mts ${PORTS.browserTests}`,
       wait: { stdout: /Local database ready/ },
-      // Time to stop Postgres and delete its files.
-      gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
+      // Time to stop the database and delete its files.
+      gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
     },
     {
       command: `npm run start -- --port ${PORT} > "${SERVER_LOG}"`,
       url: `http://localhost:${PORT}/en`,
       reuseExistingServer: false,
       env: {
-        DATABASE_URL: siteAddress(PORTS.browserTests),
+        ...databaseSettings,
         SITE_ADDRESS: `http://localhost:${PORT}`,
         SIGN_IN_LINKS: "log",
-        PHONE_CODES: "log",
       },
     },
     {
       // The same site with the income question switched on.
-      command: `npm run start -- --port ${INCOME_PORT} > "${INCOME_SERVER_LOG}"`,
+      command: `npm run start -- --port ${INCOME_PORT}`,
       url: `${INCOME_SITE}/en`,
       reuseExistingServer: false,
       env: {
-        DATABASE_URL: siteAddress(PORTS.browserTests),
-        PHONE_CODES: "log",
+        ...databaseSettings,
         INCOME_QUESTION: "on",
       },
     },

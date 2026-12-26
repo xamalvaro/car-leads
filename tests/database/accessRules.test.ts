@@ -1,11 +1,14 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { asSession } from "@/database/database";
+import { randomUUID } from "node:crypto";
+import { Timestamp } from "firebase-admin/firestore";
+import { beforeAll, describe, expect, it } from "vitest";
+import { dealers, people, sessions } from "@/database/collections";
+import { database, hashToken } from "@/database/database";
 import { addDealer, listDealers, ownDealer, setPaused } from "@/dealers/dealers";
 import { allowRequest } from "@/leads/attempts";
 import { listLeads } from "@/leads/leads";
-import { createSignInLink, endSession } from "@/signIn/signIn";
+import { createSignInLink, endSession, userOf } from "@/signIn/signIn";
 import { makeAdmin, makeDealer } from "../madeUpPeople";
-import { owner, signInAs } from "./people";
+import { signInAs } from "./people";
 
 type TestDealer = Awaited<ReturnType<typeof makeDealer>> & { session: string };
 
@@ -14,130 +17,66 @@ let dealerB: TestDealer;
 let admin: string;
 
 async function signedInDealer(): Promise<TestDealer> {
-  const dealer = await makeDealer(owner);
+  const dealer = await makeDealer();
   return { ...dealer, session: await signInAs(dealer.email) };
 }
+
+const newDealer = (email = `${randomUUID()}@example.com`) => ({
+  name: `New dealer ${randomUUID()}`,
+  email,
+  zipCodes: ["92555", "92553"],
+  languages: ["es" as const, "en" as const],
+});
+
+const pausedNow = async (id: string) => (await dealers().doc(id).get()).get("paused");
+
+const REFUSED = "Only for";
 
 beforeAll(async () => {
   dealerA = await signedInDealer();
   dealerB = await signedInDealer();
-  admin = await signInAs((await makeAdmin(owner)).email);
-  // One link that nobody uses and one counted request, so that no table is empty.
+  admin = await signInAs((await makeAdmin()).email);
+  // One link that nobody uses and one counted request, so that no collection is empty.
   await createSignInLink(dealerB.email);
   await allowRequest("192.0.2.1", "951-555-0100");
 });
 
-afterAll(() => owner.end());
-
-function run(session: string | null, sql: string, values: unknown[] = []) {
-  return asSession(session, (database) => database.query(sql, values));
-}
-
-const REFUSED = /permission denied|row-level security/;
-
-/** Every table there is, so that a table added later is covered too. */
-async function tables() {
-  const { rows } = await owner.query<{ name: string }>(
-    "select format('app.%I', tablename) as name from pg_tables where schemaname = 'app'",
-  );
-  return rows.map(({ name }) => name);
-}
-
-/** The rows someone can read, counting a refusal as none. */
-async function rowsRead(session: string | null, table: string) {
-  try {
-    return (await run(session, `select * from ${table}`)).rows.length;
-  } catch (error) {
-    expect(String(error)).toMatch(REFUSED);
-    return 0;
-  }
-}
-
 describe("a dealer", () => {
   it("reads its own lead and nobody else's", async () => {
-    const { rows } = await run(dealerA.session, "select id, dealer_id from app.leads");
-    expect(rows).toEqual([{ id: dealerA.leadId, dealer_id: dealerA.dealerId }]);
     expect((await listLeads(dealerA.session)).map(({ id }) => id)).toEqual([dealerA.leadId]);
+    expect((await listLeads(dealerB.session)).map(({ id }) => id)).toEqual([dealerB.leadId]);
   });
 
-  it("cannot read another dealer's lead by asking for it", async () => {
-    const { rows } = await run(dealerA.session, "select * from app.leads where id = $1", [
-      dealerB.leadId,
-    ]);
-    expect(rows).toEqual([]);
-  });
-
-  it("changes the status of its own lead, but not of another dealer's", async () => {
-    const change = "update app.leads set status = 'reached' where id = $1";
-    expect((await run(dealerA.session, change, [dealerA.leadId])).rowCount).toBe(1);
-    expect((await run(dealerA.session, change, [dealerB.leadId])).rowCount).toBe(0);
-    // Without naming a lead, it still only reaches its own.
-    const changeAll = "update app.leads set status = 'reached'";
-    expect((await run(dealerA.session, changeAll)).rowCount).toBe(1);
-
-    const { rows } = await owner.query("select id, status from app.leads where id = any($1)", [
-      [dealerA.leadId, dealerB.leadId],
-    ]);
-    expect(rows).toContainEqual({ id: dealerA.leadId, status: "reached" });
-    expect(rows).toContainEqual({ id: dealerB.leadId, status: "new" });
-  });
-
-  it.each([
-    ["give a lead away", "update app.leads set dealer_id = $1"],
-    ["rewrite a shopper's name", "update app.leads set name = $1::text"],
-    ["delete a lead", "delete from app.leads where dealer_id = $1"],
-    [
-      "add a lead",
-      `insert into app.leads (dealer_id, language, name, mobile, zip_code)
-       values ($1, 'en', 'Test Shopper', '951-555-0100', '92553')`,
-    ],
-    ["add a dealer", "insert into app.dealers (name) values ($1::text)"],
-    [
-      "add a person",
-      "insert into app.users (email, role, dealer_id) values ('new@example.com', 'dealer', $1)",
-    ],
-    ["become admin", "update app.users set role = 'admin' where dealer_id <> $1"],
-    ["serve another ZIP code", "insert into app.dealer_zip_codes values ($1, '92555')"],
-  ])("cannot %s", async (_, sql) => {
-    await expect(run(dealerA.session, sql, [dealerB.dealerId])).rejects.toThrow(REFUSED);
-  });
-
-  it("sees its own dealer, ZIP codes and languages, and nothing else", async () => {
-    // Each made-up dealer has exactly one of these.
-    const own = ["app.dealers", "app.dealer_zip_codes", "app.dealer_languages", "app.leads"];
-    for (const table of await tables()) {
-      expect(await rowsRead(dealerA.session, table), table).toBe(own.includes(table) ? 1 : 0);
-    }
-    expect((await run(dealerA.session, "select id from app.dealers")).rows).toEqual([
-      { id: dealerA.dealerId },
-    ]);
-    for (const table of ["app.dealer_zip_codes", "app.dealer_languages"]) {
-      const { rows } = await run(dealerA.session, `select dealer_id from ${table}`);
-      expect(rows, table).toEqual([{ dealer_id: dealerA.dealerId }]);
-    }
+  it("sees its own dealer", async () => {
+    await dealers().doc(dealerA.dealerId).update({ name: "Dealer A" });
     expect(await ownDealer(dealerA.session)).toEqual({
-      name: "Test dealer",
+      name: "Dealer A",
       paused: false,
       zipCodes: ["92553"],
       languages: ["en"],
     });
+    expect((await ownDealer(dealerB.session)).name).toBe("Test dealer");
+  });
+
+  it("cannot list or add dealers", async () => {
+    await expect(listDealers(dealerA.session)).rejects.toThrow(REFUSED);
+    const dealer = newDealer();
+    await expect(addDealer(dealerA.session, dealer)).rejects.toThrow(REFUSED);
+    expect((await people().doc(dealer.email).get()).exists).toBe(false);
   });
 
   it("cannot pause itself or another dealer", async () => {
     for (const { dealerId } of [dealerA, dealerB]) {
-      await expect(setPaused(dealerA.session, dealerId, true)).rejects.toThrow();
+      await expect(setPaused(dealerA.session, dealerId, true)).rejects.toThrow(REFUSED);
+      expect(await pausedNow(dealerId)).toBe(false);
     }
-    const { rows } = await owner.query("select paused from app.dealers where id = any($1)", [
-      [dealerA.dealerId, dealerB.dealerId],
-    ]);
-    expect(rows).toEqual([{ paused: false }, { paused: false }]);
   });
 });
 
 describe("a signed-out visitor", () => {
   it.each([
-    ["without a session", async () => null],
     ["with a made-up session", async () => "made-up"],
+    ["with an empty session", async () => ""],
     [
       "with a session that ended",
       async () => {
@@ -149,81 +88,119 @@ describe("a signed-out visitor", () => {
     [
       "with a session that is too old",
       async () => {
-        const { email } = await makeDealer(owner);
-        const session = await signInAs(email);
-        await owner.query(
-          `update app.sessions set expires_at = now()
-           where user_id = (select id from app.users where email = $1)`,
-          [email],
-        );
+        const session = await signInAs(dealerA.email);
+        await sessions().doc(hashToken(session)).update({ expiresAt: Timestamp.now() });
         return session;
       },
     ],
-  ])("%s, reads nothing from any table", async (_, getSession) => {
+    [
+      "whose access was taken away",
+      async () => {
+        const { email } = await makeDealer();
+        const session = await signInAs(email);
+        await people().doc(email).delete();
+        return session;
+      },
+    ],
+  ])("%s, reads and changes nothing", async (_, getSession) => {
     const session = await getSession();
-    const all = await tables();
-    expect(all).toContain("app.leads");
-    for (const table of all) {
-      expect((await owner.query(`select from ${table}`)).rowCount, table).toBeGreaterThan(0);
-      expect(await rowsRead(session, table), table).toBe(0);
-    }
-  });
-
-  it("changes nothing", async () => {
-    const { rowCount } = await run(null, "update app.leads set status = 'sold'");
-    expect(rowCount).toBe(0);
-    const dealer = { name: "X", email: "x@example.com", zipCodes: ["92553"], languages: [] };
-    await expect(addDealer(null as unknown as string, dealer)).rejects.toThrow(REFUSED);
+    expect(await userOf(session)).toBeNull();
+    await expect(listLeads(session)).rejects.toThrow(REFUSED);
+    await expect(ownDealer(session)).rejects.toThrow(REFUSED);
+    await expect(listDealers(session)).rejects.toThrow(REFUSED);
+    await expect(addDealer(session, newDealer())).rejects.toThrow(REFUSED);
+    await expect(setPaused(session, dealerA.dealerId, true)).rejects.toThrow(REFUSED);
+    expect(await pausedNow(dealerA.dealerId)).toBe(false);
   });
 });
 
 describe("the admin", () => {
   it("adds a dealer whose person can then sign in", async () => {
-    const dealer = {
-      name: "Brand New Dealer",
-      email: "brand-new@example.com",
-      zipCodes: ["92553", "92555"],
-      languages: ["en" as const, "es" as const],
-    };
+    const dealer = newDealer();
     expect(await addDealer(admin, dealer)).toBe("added");
     expect(await listDealers(admin)).toContainEqual({
       id: expect.any(String),
       name: dealer.name,
       paused: false,
-      zipCodes: dealer.zipCodes,
-      languages: dealer.languages,
+      zipCodes: ["92553", "92555"],
+      languages: ["en", "es"],
       emails: [dealer.email],
     });
     expect(await listLeads(await signInAs(dealer.email))).toEqual([]);
   });
 
   it("saves nothing of a dealer whose email is taken", async () => {
-    const dealer = {
-      name: "Half Saved Dealer",
-      email: dealerA.email,
-      zipCodes: ["92553"],
-      languages: ["en" as const],
-    };
+    const dealer = newDealer(dealerA.email);
     expect(await addDealer(admin, dealer)).toBe("emailTaken");
     const names = (await listDealers(admin)).map(({ name }) => name);
     expect(names).not.toContain(dealer.name);
+    expect((await listLeads(dealerA.session)).map(({ id }) => id)).toEqual([dealerA.leadId]);
+  });
+
+  it("gives an email to only one of two dealers added at the same moment", async () => {
+    const email = `${randomUUID()}@example.com`;
+    const results = await Promise.all([
+      addDealer(admin, newDealer(email)),
+      addDealer(admin, newDealer(email)),
+    ]);
+    expect(results.sort()).toEqual(["added", "emailTaken"]);
   });
 
   it("pauses and resumes a dealer", async () => {
-    const pausedNow = async () =>
-      (await listDealers(admin)).find(({ id }) => id === dealerB.dealerId)?.paused;
     await setPaused(admin, dealerB.dealerId, true);
-    expect(await pausedNow()).toBe(true);
+    expect(await pausedNow(dealerB.dealerId)).toBe(true);
     await setPaused(admin, dealerB.dealerId, false);
-    expect(await pausedNow()).toBe(false);
+    expect(await pausedNow(dealerB.dealerId)).toBe(false);
   });
 
-  it("cannot make another admin", async () => {
-    const sql = "insert into app.users (email, role) values ('second@example.com', 'admin')";
-    await expect(run(admin, sql)).rejects.toThrow(REFUSED);
+  it("cannot pause a dealer that does not exist", async () => {
+    await expect(setPaused(admin, "nobody", true)).rejects.toThrow();
+    expect((await dealers().doc("nobody").get()).exists).toBe(false);
   });
 
   it("does not see shoppers' details", async () => {
-    expect(await rowsRead(admin, "app.leads")).toBe(0);
+    await expect(listLeads(admin)).rejects.toThrow(REFUSED);
+    await expect(ownDealer(admin)).rejects.toThrow(REFUSED);
+  });
+});
+
+describe("someone who goes around the site, straight to the database,", () => {
+  const address = (path: string) =>
+    `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${process.env.GCLOUD_PROJECT}` +
+    `/databases/(default)/documents/${path}`;
+  /** Signed out, and signed in with an account that Firebase itself confirmed. */
+  const visitors = (): Record<string, string>[] => {
+    const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const account = { sub: "x", user_id: "x", email: dealerA.email, email_verified: true };
+    return [{}, { Authorization: `Bearer ${part({ alg: "none", typ: "JWT" })}.${part(account)}.` }];
+  };
+
+  it("reads nothing, from any collection", async () => {
+    // Every collection there is, so that one added later is covered too.
+    const all = [
+      ...(await database().listCollections()),
+      ...(await dealers().doc(dealerA.dealerId).listCollections()),
+    ].map(({ path }) => path);
+    expect(all).toContain("consentRecords");
+    expect(all).toContain(`dealers/${dealerA.dealerId}/leads`);
+    for (const path of all) {
+      const [document] = (await database().collection(path).limit(1).get()).docs;
+      for (const headers of visitors()) {
+        expect((await fetch(address(path), { headers })).status, path).toBe(403);
+        expect((await fetch(address(document.ref.path), { headers })).status, path).toBe(403);
+      }
+    }
+  });
+
+  it("writes nothing", async () => {
+    for (const headers of visitors()) {
+      const answer = await fetch(address("people/intruder@example.com"), {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ fields: { role: { stringValue: "admin" } } }),
+      });
+      expect(answer.status).toBe(403);
+    }
+    expect((await people().doc("intruder@example.com").get()).exists).toBe(false);
   });
 });

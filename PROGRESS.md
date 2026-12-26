@@ -8,6 +8,8 @@
 - Waiting on, before launch: GM's yes, lawyer, brand name, ad spend OK
 
 ## Decisions
+- What shoppers get: up to 3 cars that fit, with the price in writing, before a visit (Alvaro, 2026-12-23). The dealership picks and sends them. Not to go live before the GM agrees and a lawyer has checked it
+- Backend on Firebase (Alvaro, 2026-12-23): adr/0005, which replaces adr/0004
 - Look: interactive Parking lot (Alvaro, 2026-12-22): adr/0003, design-system.md
 - SPEC.md approved, start building (Alvaro, 2026-12-22)
 - No budget questions and no budget plan (Alvaro, 2026-12-22). Replaces the next line.
@@ -17,8 +19,8 @@
 - Own site plus a small lead tracker (Alvaro, 2026-12-22): adr/0002
 - Serves many dealerships, not one (Alvaro, 2026-12-22)
 - Flat monthly fee, limited data and written consent (Alvaro, 2026-12-22), which no longer names the dealer (Alvaro, 2026-12-22; a lawyer must confirm): adr/0001. Details: legal-ground-rules.md (only those three points are approved; the finer details, including collecting ZIP code, are proposed).
-- Launch area: Southern California (Alvaro, 2026-12-22)
-- Warm contact: Alvaro's brother knows the GM of a dealership in Moreno Valley. Possible first pilot dealer; the GM has not been asked yet as far as we know.
+- Launch area: Southern California (Alvaro, 2026-12-22), centered on Riverside, with Moreno Valley covered too (Alvaro, 2026-12-23)
+- Warm contact: Alvaro's brother knows the GM of a dealership, first noted as being in Moreno Valley. The dealership looked at on 2026-12-23, Raceway Nissan, is in Riverside, and Alvaro asked to center there. Possible first pilot dealer; the GM has not been asked yet as far as we know.
 
 ## What launching in California means (from the legal research, lawyer to confirm)
 - Flat monthly fee is the safest pricing, but no California rule expressly allows it. Gate: a California lawyer's written view before any dealer pays.
@@ -37,6 +39,24 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-23: The "up to 3 cars that fit" offer
+- Asked by Alvaro. The first page leads with the offer, and the last screen before sending repeats it. One new question, the price range, comes after how soon, is optional and is saved on the lead as `priceRange`
+- Claude's choices, easy to change: the wording, the four ranges, the place of the question, and "Taxes and government fees are extra" on the first page
+- The lowest range is "Less than $15,000", because the likely pilot dealership lists almost nothing under $10,000. The price question and the last screen say that fewer than 3 cars may fit. Claude's suggestion, not yet confirmed by Alvaro, easy to undo
+- The made-up dealers now serve Riverside and Moreno Valley
+- Taken out by Alvaro after trying it: the time of day for a visit. A visit asks only for a day, and the dealership confirms the time
+- Also asked by Alvaro: "dealership" instead of "concesionario" in Spanish, the consent wording included, and "Financiar con el dealership" and "En cash" as ways to pay. No page says "only one dealership" any more; the third promise on the first page is now "You choose how they contact you". Each request still goes to one dealer
+- Taken out by Alvaro: the texted code that confirmed a mobile number, with its screen, its settings and all Twilio code. It can be brought back from the history. Numbers are saved unconfirmed, so more wrong or made-up ones will reach dealers. The daily limit per number and the hourly limit per internet address still hold
+- Not changed: the English consent wording, and the confirmation, which still only says that the request was received
+- Notes for ticket 5: the lead list does not show the price range yet
+- Merge danger: easy to undo. The site must not open to the public with this promise before the GM and a lawyer have agreed (SPEC, "Before real shoppers see it")
+- Not checked: a real phone, screen readers, Spanish by a fluent speaker
+### 2026-12-23: Backend moved to Firebase
+- Asked by Alvaro. Dealers, people, leads, consent records, sign-in links, sessions and the spam limits are now in Firestore instead of Postgres. The screens did not change
+- The Firebase project is `car-leads-2b786` (Alvaro, 2026-12-25). Not set up yet: its database, and hosting. The steps are in the README, "Setting up Firebase"
+- Notes for ticket 5: start from `ownDealerOnly` to reach leads. Dealers cannot change a lead's status yet, not even in the database as before. The new lead details are listed in `LeadDocument`
+- Merge danger: easy to undo while there is no hosted database. Access to personal data now depends on our own code instead of the database (adr/0005), so review `src/database/access.ts` carefully
+- Not checked: a real Firebase project, because none exists yet. That includes the header with the visitor's address and the automatic deleting
 ### 2026-12-22: No budget steps, road trip on phones, 60 frames a second
 - Asked by Alvaro: take out the first six steps, 60 frames a second on phone and computer, and a better background on phones (picked "Road trip" from three mockups)
 - Done: picking a car leads straight to the ZIP code. The budget questions, the plan and their code are gone, and a new migration drops their columns. New words for the landing page and "About us"

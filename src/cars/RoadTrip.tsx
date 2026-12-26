@@ -9,10 +9,10 @@ const PLACE_OF: Record<Step, Place> = {
   carUse: "home",
   zipCode: "home",
   timing: "beach",
+  priceRange: "beach",
   request: "diner",
   callTime: "park",
   visitDay: "park",
-  visitTime: "park",
   contactMethod: "postOffice",
   tradeIn: "gasStation",
   downPayment: "bank",
@@ -22,7 +22,6 @@ const PLACE_OF: Record<Step, Place> = {
   incomeTime: "bank",
   details: "carLot",
   send: "carLot",
-  code: "carLot",
   sent: "carLot",
 };
 

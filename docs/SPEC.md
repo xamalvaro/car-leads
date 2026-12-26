@@ -3,21 +3,23 @@
 Status: approved by Alvaro 2026-12-22. Shopper flow updated the same day after two simulated shopper reviews. Look: [design-system.md](design-system.md). Words follow [GLOSSARY.md](../GLOSSARY.md). Legal limits: [legal-ground-rules.md](legal-ground-rules.md).
 
 ## Goal
-Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit and buy at a cost a dealer would pay for.
+Prove, with one pilot dealer in Riverside, that our leads get reached, visit and buy at a cost a dealer would pay for.
 
 ## Decided by Alvaro
 - Own lead site plus a small lead tracker, serving many dealers.
 - Shoppers in Southern California, English and Spanish. Each ad opens the site in its own language.
 - No budget questions and no budget plan: "there is no reason for them to figure out their budget before buying the car" (Alvaro, 2026-12-22). This replaces the plan that ticket 2 built. What the car is for stays as the start, and how soon and the down payment stay as questions they can skip (Alvaro, 2026-12-23).
+- The reason to fill out the form: **up to 3 cars that fit, with the price in writing, before a visit** (Alvaro, 2026-12-23). The dealership picks and sends them. Our site never shows a car or a price.
+- Shoppers' pages say "a dealership near you", never "only one dealership", so we don't seem to work with just one (Alvaro, 2026-12-23). Each request still goes to one dealer.
 - Same flat monthly fee for every dealer, limited data, written consent. The consent line says "a dealership near me", without the name (Alvaro, 2026-12-22).
 
-- Contact step lets the shopper ask for a call or a visit time (Alvaro, 2026-12-23).
+- Contact step lets the shopper ask for a call or a visit (Alvaro, 2026-12-23).
 - Contact step can ask an income range, instead of a driver's license question (Alvaro, 2026-12-23). Built switched off until the GM and a lawyer agree.
 - Contact step also asks about a car to trade in, how the shopper plans to pay, the best time to call, and where their income comes from and for how long (Alvaro, 2026-12-22). All optional. The income one is built switched off, together with the income range.
 - Alvaro's business, alvaroscustomsoftware.com, appears as a footer link, not as the site's brand (Alvaro, 2026-12-23).
 - Working name: **Lot Ready**. It may change, so it lives in one place in the code (Alvaro, 2026-12-23). Name and web address availability not checked.
 - The "about us" text and contact email are in [about-us.md](about-us.md) (Alvaro, 2026-12-23).
-- Mobile numbers are confirmed with a texted code, sent by Twilio Verify, about $0.06 per confirmed number (Alvaro, 2026-12-23). No Twilio account is set up yet.
+- Mobile numbers are not confirmed: no texted code (Alvaro, 2026-12-23). This replaces the earlier choice of Twilio Verify, which may refuse lead services. A wrong number is caught by the dealer, with "Bad lead".
 
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
@@ -25,7 +27,7 @@ Prove, with one pilot dealer in Moreno Valley, that our leads get reached, visit
 | Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. The shopper sees "a dealership near you", and names only in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent record keeps the name of the dealer who got the request. |
 | How does the dealer get a lead? | Email with a link that opens that lead. Text alerts once the sender registration is done. | Works on day one, no new habit to learn. |
 | How do dealers sign in? | A link sent to their email, no password. | Less friction, no passwords to protect. |
-| Which area first? | ZIP codes near Moreno Valley. Others see a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
+| Which area first? | Riverside, with Moreno Valley covered too (Alvaro, 2026-12-23). The ZIP codes are set for each dealer on the admin page. Others see a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
 | First ad test? | Cap of $1,500, split evenly between English and Spanish. | About 25 usable leads in the model. Enough to test contact and visits, too few to prove sales or name a winning language. |
 | Pilot price? | Free for the pilot. | No results to sell yet. |
 
@@ -33,14 +35,16 @@ No ad money is spent without Alvaro's separate OK.
 
 ## Shopper flow
 1. **Landing** at `/en` or `/es`. EN/ES switch always visible. `/` uses the browser language.
+   The first page leads with the offer, with the three privacy promises under it.
 2. **Car**: the shopper taps what the car is for, on the landing page.
 3. **ZIP code**, before anything else is asked. Outside the area there is no contact form.
-4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): how soon they need a car, a call or a visit, best time to call or the visit's day and time, preferred contact method, trade-in, down payment, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
-   - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven and morning, afternoon or evening. It is a request, not a booking: the page says the dealership will confirm the time.
-   - **Mobile number**: confirmed with a texted code before the request is sent. If the code doesn't arrive, the shopper can resend it, fix the number or switch to email. Someone who gives only an email skips this.
+4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): how soon they need a car, the price range they have in mind, a call or a visit, best time to call or the visit's day, preferred contact method, trade-in, down payment, way to pay, income questions (switched off for now), then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
+   - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven. The time of day is not asked: Alvaro found it redundant (2026-12-23). It is a request, not a booking: the page says the dealership will confirm the time.
+   - **Mobile number**: checked only for its form, ten digits. Someone who asks for a visit and chooses email gives no number.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
    - **Trade-in**: yes and paid off, yes and still owing, or no. We never set or suggest its price.
    - **How soon** and **down payment**: optional, so the dealership can get ready. We never judge or add up the numbers.
+   - **Price range**: optional, one tap, in four ranges, from "Less than $15,000" to "$30,000 or more". The page says that fewer than 3 cars may fit. A hint for the dealership when it picks the cars. It never changes the dealer match, and is not the old budget steps.
    - **Way to pay**: cash, a dealership loan, their own bank, or not sure. It is what they plan, not an application.
    - **Income range**: monthly income before tax, in tappable ranges, with "I'd rather not say". It never changes the dealer match or whether the shopper can send the request. While switched off it is neither shown nor saved.
    - **Income source**: a job, their own business or somewhere else, then for how long. Same switch and same rules as the range. "Somewhere else" on purpose does not ask about benefits or support payments.
@@ -49,8 +53,8 @@ No ad money is spent without Alvaro's separate OK.
 Language, every answer and the ad that brought them are saved on the lead. All text, consent included, exists in both languages. A fluent Spanish speaker checks it before launch.
 
 ## Lead tracker (dealer)
-- List of our leads for that dealer only, newest first, with language, what the car is for, how soon, down payment, contact details, call or visit request, best time to call, trade-in, way to pay, and the income answers if given.
-- Each lead opens with a one-line summary to read before calling (Alvaro, 2026-12-22), such as "Family car, $2,000 down, needs it this week, paid-off trade-in, call in the evening, speaks Spanish." It uses only what the shopper told us, and leaves out what they skipped.
+- List of our leads for that dealer only, newest first, with language, what the car is for, how soon, price range, down payment, contact details, call or visit request, best time to call, trade-in, way to pay, and the income answers if given.
+- Each lead opens with a one-line summary to read before calling (Alvaro, 2026-12-22), such as "Family car, $15,000 to $19,999, $2,000 down, needs it this week, paid-off trade-in, call in the evening, speaks Spanish." It uses only what the shopper told us, and leaves out what they skipped.
 - Lead status: new, reached, came in, sold. One tap to change, and to undo.
 - "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
 - "Asked us to stop" flags an opt-out, which reaches Alvaro.
@@ -64,10 +68,10 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 Usable leads at $60 or less each, at least half reached, at least one in five coming in. Fewer than about 100 leads cannot give a reliable close rate.
 
 ## Open: waiting for Alvaro
-- A stronger reason to share details. The line that the dealership will contact shoppers about cars that suit them also needs the GM's yes.
+- A shorter form. Suggested in the advertising plan, not decided.
 
 ## Not in version one
-Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers (other than the confirmation code), AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
+Vehicle listings, prices, loan or trade-in estimates, credit applications, Social Security numbers, payments and billing, automated texting to shoppers, AI calls, links to dealers' own systems, leads from other sources, other regions, a phone app.
 
 ## Module shape
 - **matching**: ZIP and language in, dealer out.
@@ -76,7 +80,7 @@ Vehicle listings, prices, loan or trade-in estimates, credit applications, Socia
 - **results**: counts and costs.
 - **words**: every phrase in English and Spanish; a missing translation fails the build.
 
-Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Costs and plan limits get checked in ticket 1.
+Proposed tools: TypeScript, Next.js, Firestore on Firebase (Alvaro, 2026-12-23), hosted on Firebase App Hosting. Costs and plan limits get checked in ticket 1.
 
 ## Rules the checks must enforce
 - A dealer can never open another dealer's lead (test at the database).
@@ -86,11 +90,12 @@ Proposed tools: TypeScript, Next.js, Postgres on Supabase, deployed on push. Cos
 - Spam protection on the form, and duplicate phone numbers flagged.
 
 ## Before real shoppers see it
-- [ ] The Moreno Valley GM agrees to the pilot
+- [ ] The Riverside GM agrees to the pilot
+- [ ] The GM agrees to the offer on the first page: up to 3 cars that fit, with the price in writing, before a visit, in the shopper's language. Also agreed: how fast, and what to tell the shopper when nothing fits
+- [ ] A California lawyer checks the offer's wording in both languages, including "Taxes and government fees are extra"
 - [ ] A California lawyer checks consent wording, the free pilot, the flat fee and data broker registration
-- [ ] The "only this dealer gets your details" and "may pay us" lines are true and checked by the lawyer
+- [ ] The "a dealership near you gets your details" and "may pay us" lines are true and checked by the lawyer
 - [ ] The GM and a lawyer agree to the income questions, or they stay switched off
-- [ ] Twilio account set up by Alvaro with a spending alert, and texted codes switched on and tested
 - [ ] Privacy policy published
 - [ ] Final brand name and web address chosen and checked as available (Lot Ready is only the working name)
 - [ ] A lawyer has confirmed the consent line may leave out the dealer's name and "sold to"

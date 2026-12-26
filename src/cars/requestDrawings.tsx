@@ -36,6 +36,26 @@ export function Phone({ shows }: { shows: Details["contactMethod"] }) {
   );
 }
 
+/** A price tag on a stand, for the price the shopper has in mind. */
+export function PriceTag({ priceRange, words }: { priceRange: Details["priceRange"]; words: Words }) {
+  return (
+    <>
+      <path d="M44 72v30M30 102h28" className={styles.post} />
+      <path d="M44 4 92 26v44a3 3 0 0 1-3 3H-1a3 3 0 0 1-3-3V26z" className={styles.priceTag} />
+      <circle cx="44" cy="17" r="4" className={text.tag} />
+      <text x="44" y="35" className={text.text} fontSize="9">
+        {words.onTheCar.myPrice}
+      </text>
+      <rect x="0" y="42" width="88" height="22" rx="2" className={text.tag} />
+      <Appearing shown={!!priceRange}>
+        <text x="44" y="56" className={text.text} fontSize="8.4">
+          {priceRange && words.contact.priceRanges[priceRange]}
+        </text>
+      </Appearing>
+    </>
+  );
+}
+
 const HOURS = { morning: 9, afternoon: 14, evening: 19 };
 
 /** A street clock. Its face shows day or night, its hands the time of day. */
