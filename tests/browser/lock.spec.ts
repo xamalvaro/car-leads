@@ -1,5 +1,6 @@
 import { wordsFor } from "@/words/words";
 import { expect, test } from "./checks";
+import { openRequest } from "./requests";
 import { LOCKED_SITE, SITE_PASSWORD } from "./serverLog";
 
 const PATHS = ["/", "/en", "/es/about", "/en/dealer/sign-in", "/en/admin"];
@@ -30,10 +31,8 @@ test.describe(() => {
       "cache-control": "private, no-store",
       "x-robots-tag": "noindex",
     });
-    await page.getByRole("button", { name: words.carUse.family }).click();
-    await page.getByLabel(words.zipCode.label).fill("99999");
-    // The answer comes from the server, so this also goes past the lock.
-    await page.getByRole("button", { name: words.zipCode.check }).click();
+    // The answer to the ZIP code comes from the server, so this also goes past the lock.
+    await openRequest(page, "en", "99999", LOCKED_SITE);
     await expect(page.getByText(words.zipCode.outsideTitle)).toBeVisible();
   });
 });

@@ -41,10 +41,10 @@ export async function askDealer(page: Page, { list, zipCode }: Words, typed: str
 }
 
 /** A free list without answers, then a ZIP code. */
-export async function openRequest(page: Page, language: Language, zipCode: string) {
+export async function openRequest(page: Page, language: Language, zipCode: string, site = "") {
   const words = wordsFor(language);
   const { steps, skip } = words.contact;
-  await openList(page, language);
+  await openList(page, language, site);
   for (const step of ["payment", "downPayment", "tradeIn"] as const) {
     await expect(heading(page)).toHaveText(steps[step].title);
     await button(page, skip).click();
