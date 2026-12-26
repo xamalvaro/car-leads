@@ -3,6 +3,7 @@
   "fieldOverrides": [
     { "collectionGroup": "signInLinks", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "sessions", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
-    { "collectionGroup": "attempts", "fieldPath": "expiresAt", "ttl": true, "indexes": [] }
+    { "collectionGroup": "attempts", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "lastDealers", "fieldPath": "expiresAt", "ttl": true, "indexes": [] }
   ]
 }

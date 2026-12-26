@@ -6,6 +6,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   useTransition,
   type ComponentProps,
   type ReactNode,
@@ -13,7 +14,7 @@ import {
 import { CarScene } from "@/cars/CarScene";
 import type { Language } from "@/language/language";
 import { asksIncome } from "@/leads/actions";
-import { mayNeedLoan, type Details } from "@/leads/newLead";
+import { readTapped, type Details } from "@/leads/newLead";
 import { motionTime } from "@/theme/motion";
 import { wordsFor } from "@/words/words";
 import { rememberAd } from "./ad";
@@ -68,27 +69,41 @@ function Steps({ language }: { language: Language }) {
   });
   const { advance, stay } = useStepChange(step);
   const [starting, startStarting] = useTransition();
+  // Correcting one answer from the last screen, and then straight back to it
+  const [fromSend, setFromSend] = useState(false);
   const forList = listSteps(details, askIncome);
   const forContact = contactSteps(details);
+  const correcting = fromSend && step !== "send" && forContact.some((name) => name === step);
 
   useEffect(() => rememberAd(new URLSearchParams(query)), [query]);
+
+  // The address says where they are, so that filling in what was missing, such as a name
+  // after a reload, does not jump ahead while they type. The ZIP code is the exception:
+  // after a change of language, it leads back to the question they were at.
+  useEffect(() => {
+    if (requested && requested !== step && step !== "zipCode") {
+      window.history.replaceState(null, "", addressOf(step));
+    }
+  }, [requested, step]);
+
+  // However they came back to the first page, the confirmation has done its work
+  useEffect(() => {
+    if (step === "start" && request.sent) changeDealerRequest({ sent: null });
+  }, [step, request.sent]);
 
   function start() {
     startStarting(async () => {
       // Without an answer from the server, the income questions stay out
       const askIncome = await asksIncome().catch(() => false);
-      // Once more, after an earlier request was sent
-      changeDealerRequest({ askIncome, sent: null });
+      changeDealerRequest({ askIncome });
       openStep("carUse");
     });
   }
 
   function changeDetails(changed: Partial<Details>) {
     const all = { ...currentDealerRequest().details, ...changed };
-    if (!mayNeedLoan(all)) Object.assign(all, { incomeRange: null, incomeSource: null });
-    // For how long means nothing without a source
-    if (!all.incomeSource) all.incomeTime = null;
-    changeDealerRequest({ details: all });
+    // Drops what no longer goes with the other answers
+    changeDealerRequest({ details: { ...all, ...readTapped(all) } });
   }
 
   /** The step after this one, or before it, which can depend on the answer just given. */
@@ -97,8 +112,28 @@ function Steps({ language }: { language: Language }) {
     return steps[steps.indexOf(step) + by];
   }
 
-  const goBack = () => openStep(besideStep(step, -1));
-  const goOn = () => openStep(besideStep(step, 1));
+  function nextStep(): Step {
+    if (!correcting) return besideStep(step, 1);
+    const { details } = currentDealerRequest();
+    const after = contactSteps(details);
+    const open = after.slice(after.indexOf(step as RequestStep) + 1).find((next) =>
+      isTapStep(next) ? details[next] === null : next === furthestRequestStep(details),
+    );
+    return open ?? "send";
+  }
+
+  function goBack() {
+    if (correcting) return window.history.back();
+    setFromSend(false);
+    openStep(besideStep(step, -1));
+  }
+
+  const goOn = () => openStep(nextStep());
+
+  function correct(step: RequestStep) {
+    setFromSend(true);
+    openStep(step);
+  }
 
   return (
     <Street
@@ -131,11 +166,12 @@ function Steps({ language }: { language: Language }) {
           step={step}
           steps={forList.includes(step) ? forList : forContact}
           details={details}
+          news={step === forContact[0] ? words.zipCode.inside : undefined}
           language={language}
           words={words}
           onAnswer={(changed) => {
             changeDetails(changed);
-            advance(motionTime("--motion-answer"), () => besideStep(step, 1));
+            advance(motionTime("--motion-answer"), nextStep);
           }}
           onClear={(changed) => {
             changeDetails(changed);
@@ -151,6 +187,7 @@ function Steps({ language }: { language: Language }) {
       {step === "zipCode" && (
         <ZipCodeScreen
           request={request}
+          questions={forContact.length - 1}
           language={language}
           words={words}
           // After a change of language, back to the question they were at
@@ -176,13 +213,17 @@ function Steps({ language }: { language: Language }) {
           found={found}
           language={language}
           words={words}
-          onSent={goOn}
+          onSent={() => {
+            setFromSend(false);
+            openStep("sent");
+          }}
           onSolve={openStep}
+          onCorrect={correct}
           onBack={goBack}
         />
       )}
       {step === "sent" && request.sent && (
-        <SentScreen sent={request.sent} words={words} onAgain={() => openStep("start")} />
+        <SentScreen sent={request.sent} language={language} words={words} onAgain={() => openStep("start")} />
       )}
     </Street>
   );
@@ -215,11 +256,15 @@ function isTapStep(step: Step): step is TapStep {
 
 /** Puts the step in the address, so the browser's Back button works. */
 function openStep(step: Step) {
+  window.history.pushState(null, "", addressOf(step));
+}
+
+function addressOf(step: Step) {
   const query = new URLSearchParams(window.location.search);
   if (step === "start") query.delete("step");
   else query.set("step", step);
   const search = query.size ? `?${query}` : "";
-  window.history.pushState(null, "", `${window.location.pathname}${search}`);
+  return `${window.location.pathname}${search}`;
 }
 
 /** Starts each new step at the top, with its heading read out. */

@@ -17,6 +17,10 @@ for (const [language, other] of [["en", "es"], ["es", "en"]] as const) {
     }
 
     await expect(page.getByRole("main").getByRole("listitem")).toHaveText(Object.values(words.landing.things));
+    // Only something to tap looks like something to tap: no empty boxes in front of these
+    const mark = await page.getByRole("main").getByRole("listitem").first()
+      .evaluate((item) => getComputedStyle(item, "::before").borderRadius);
+    expect(mark).toBe("50%");
     // The way in is there without scrolling
     await expect(page.getByRole("button", { name: words.landing.start })).toBeInViewport({ ratio: 1 });
 

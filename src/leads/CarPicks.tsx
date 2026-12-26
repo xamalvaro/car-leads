@@ -9,25 +9,28 @@ import { carName, formatMiles, listingLink } from "@/stock/car";
 import { MOST_CARS, type AskedNote, type Picked, type Suggestion } from "@/stock/pickCars";
 import { fill, type Words } from "@/words/words";
 import { CarChooser } from "./CarChooser";
+import { wantsCall } from "./askedFor";
 import styles from "./carPicks.module.css";
 import type { OpenLead } from "./leads";
 import { sendCars } from "./offerActions";
+import { chosen, saveDraft, useDraft, type Choice } from "./offerDraft";
 import { isPrice, messageLink, offerMessage, sendsBy } from "./offerMessage";
 import { OfferPreview } from "./OfferPreview";
 import { openMessage } from "./openMessage";
 
-type Props = { lead: OpenLead; dealerName: string; picked: Picked; words: Words };
-
-/** A car on its way to the shopper: the price as typed, and whether someone checked it. */
-type Choice = { id: string; price: string; checked: boolean };
+type Props = {
+  lead: OpenLead;
+  dealerName: string;
+  picked: Picked;
+  /** The last sending so far. Null before the first one. */
+  after: string | null;
+  words: Words;
+  onSent: () => void;
+  /** Someone else sent cars while this page was open. */
+  onAlreadySent: () => void;
+};
 
 type Problem = keyof Words["carPicks"]["problems"];
-
-const chosen = ({ car }: Suggestion): Choice => ({
-  id: car.id,
-  price: formatDollars(car.price),
-  checked: false,
-});
 
 /** Null if it is not whole dollars. */
 function readPrice(typed: string) {
@@ -47,9 +50,10 @@ function noteText(note: AskedNote, { askedNotes }: Words["carPicks"]) {
 }
 
 /** The bot's cars, for a salesperson to check, change and send. */
-export function CarPicks({ lead, dealerName, picked, words }: Props) {
+export function CarPicks({ lead, dealerName, picked, after, words, onSent, onAlreadySent }: Props) {
   const { carPicks } = words;
-  const [choices, setChoices] = useState(() => picked.picks.map(chosen));
+  const choices = useDraft(lead.id, after) ?? picked.picks.map(chosen);
+  const setChoices = (changed: Choice[]) => saveDraft(lead.id, after, changed);
   const [problem, setProblem] = useState<Problem | null>(null);
   /** What the open list of cars is for: replacing this car, or adding one. */
   const [choosing, setChoosing] = useState<{ replaces: string | null } | null>(null);
@@ -60,7 +64,9 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
   const suggestions = [...picked.picks, ...picked.others];
   const cards = choices.flatMap((choice) => {
     const suggestion = suggestions.find(({ car }) => car.id === choice.id);
-    return suggestion ? [{ choice, suggestion }] : [];
+    if (!suggestion) return [];
+    // Its price in the list changed since, so what was checked no longer holds.
+    return [{ choice: suggestion.car.price === choice.listed ? choice : chosen(suggestion), suggestion }];
   });
   const left = suggestions.filter(({ car }) => !cards.some(({ choice }) => choice.id === car.id));
 
@@ -77,7 +83,7 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
 
   function change(id: string, changes: Partial<Choice>) {
     setProblem(null);
-    setChoices(choices.map((choice) => (choice.id === id ? { ...choice, ...changes } : choice)));
+    setChoices(cards.map(({ choice }) => (choice.id === id ? { ...choice, ...changes } : choice)));
   }
 
   function choose(suggestion: Suggestion) {
@@ -85,7 +91,7 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
     setProblem(null);
     setChoices(
       replaces
-        ? choices.map((choice) => (choice.id === replaces ? chosen(suggestion) : choice))
+        ? cards.map(({ choice }) => (choice.id === replaces ? chosen(suggestion) : choice))
         : [...cards.map(({ choice }) => choice), chosen(suggestion)],
     );
     setChoosing(null);
@@ -93,7 +99,7 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
 
   function takeOut(id: string) {
     setProblem(null);
-    setChoices(choices.filter((choice) => choice.id !== id));
+    setChoices(cards.flatMap(({ choice }) => (choice.id === id ? [] : [choice])));
     // The button that was pressed is gone, so the keyboard needs somewhere to go on.
     requestAnimationFrame(() => addButton.current?.focus());
   }
@@ -107,9 +113,13 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
     setProblem(null);
     startSending(async () => {
       try {
-        const result = await sendCars(lead.id, priced);
+        const result = await sendCars(lead.id, priced, after);
         // First the record, then the message: never a text about a car that was just sold.
-        if (result === "saved") openMessage(messageLink(lead, message));
+        if (result === "saved") {
+          openMessage(messageLink(lead, message));
+          onSent();
+        }
+        if (result === "alreadySent") onAlreadySent();
         if (result === "carGone") setProblem("carGone");
       } catch {
         setProblem("failed");
@@ -117,13 +127,20 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
     });
   }
 
+  const few = after
+    ? { some: carPicks.fewNew, none: carPicks.noneNew }
+    : { some: carPicks.fewFit, none: carPicks.noneFit };
+  // The main button is for calling them.
+  const callsFirst = wantsCall(lead);
+
   return (
     <>
+      {!lead.priceRange && <p className={styles.few}>{carPicks.noPriceRange}</p>}
       {picked.notes.length > 0 && (
         <p className={styles.few}>{picked.notes.map((note) => noteText(note, carPicks)).join(" ")}</p>
       )}
       {cards.length < MOST_CARS && picked.picks.length < MOST_CARS && (
-        <p className={styles.few}>{picked.picks.length ? carPicks.fewFit : carPicks.noneFit}</p>
+        <p className={styles.few}>{picked.picks.length ? few.some : few.none}</p>
       )}
       <ul className={styles.cards}>
         {cards.map(({ choice, suggestion }) => (
@@ -161,11 +178,16 @@ export function CarPicks({ lead, dealerName, picked, words }: Props) {
         />
       )}
       <section className={forms.band}>
+        {callsFirst && <h2 className={forms.title}>{carPicks.orSend}</h2>}
         {cards.length > 0 && (
           <OfferPreview message={message.body} language={lead.language} words={words} />
         )}
         <div className={styles.send}>
-          <button className={forms.mainButton} onClick={send} disabled={sending}>
+          <button
+            className={callsFirst ? forms.quietButton : forms.mainButton}
+            onClick={send}
+            disabled={sending}
+          >
             {carPicks.send[sendsBy(lead)]}
           </button>
           <p role="status" className={forms.problem}>{problem && carPicks.problems[problem]}</p>
@@ -191,15 +213,17 @@ type CardProps = {
 function CarCard({
   choice, suggestion, carUse, words, bodyTypes, problem, onChange, onSwap, onTakeOut,
 }: CardProps) {
-  const { car, asked, suitsUse, price } = suggestion;
+  const { car, asked, suitsUse, price, alreadySent } = suggestion;
   const id = useId();
   const name = carName(car);
   const link = listingLink(car);
-  const reasons = [
-    asked && words.asked[asked],
-    suitsUse && words.suits[carUse],
-    price && words.price[price],
-  ].filter((reason) => typeof reason === "string");
+  // The second half of each: whether it speaks for the car.
+  const reasons: [string | false | null, boolean][] = [
+    [alreadySent && words.alreadySent, false],
+    [asked && words.asked[asked], true],
+    [suitsUse && words.suits[carUse], true],
+    [price && words.price[price], price === "within"],
+  ];
 
   return (
     <li className={styles.card}>
@@ -223,9 +247,9 @@ function CarCard({
         </a>
       )}
       <ul className={styles.reasons}>
-        {reasons.map((reason) => (
-          <li key={reason}>{reason}</li>
-        ))}
+        {reasons.map(([reason, good]) =>
+          reason ? <li key={reason} data-good={good}>{reason}</li> : null,
+        )}
       </ul>
       <div className={forms.field}>
         <label className={forms.label} htmlFor={`${id}-price`}>{words.totalPrice}</label>

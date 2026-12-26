@@ -5,6 +5,7 @@ import type {
 } from "firebase-admin/firestore";
 import type { Language } from "@/language/language";
 import type { NewLead } from "@/leads/newLead";
+import type { LeadEvent, LeadState } from "@/leads/status";
 import type { Car } from "@/stock/car";
 import { database } from "./database";
 
@@ -26,12 +27,18 @@ export type PersonDocument =
 
 /** The dealer is not in here, because a lead is kept inside its dealer. */
 export type LeadDocument = Omit<NewLead, "dealerId" | "ad"> & {
-  status: "new" | "reached" | "came_in" | "sold";
+  status: LeadState["status"];
+  /** Only a bad lead has one. Missing on leads from before 2026-12-26. */
+  badReason?: LeadState["badReason"];
+  /** Everything salespeople recorded, oldest first. Nothing leaves it: an undo is added too. */
+  history?: (Omit<LeadEvent, "at"> & { at: Timestamp })[];
   language: Language;
   /** This dealer already had a lead with the same mobile number. */
   duplicateMobile: boolean;
-  /** The cars a salesperson sent to the shopper. Null until then. */
-  offer: OfferDocument | null;
+  /** Every time a salesperson sent cars to the shopper, oldest first. */
+  offers?: OfferDocument[];
+  /** The one sending that leads from before 2026-12-26 could have. It comes before `offers`. */
+  offer?: Omit<OfferDocument, "id" | "confirmed"> | null;
   /** Where the shopper came from, as written in the ad's link. */
   ad: { source: string | null; campaign: string | null; content: string | null };
   createdAt: Timestamp;
@@ -39,11 +46,17 @@ export type LeadDocument = Omit<NewLead, "dealerId" | "ad"> & {
 
 /** The cars as they were when they were sent, because the stock changes every day. */
 export type OfferDocument = {
+  id: string;
   cars: Car[];
   by: "text" | "email";
   sentAt: Timestamp;
   /** The email of the person who sent them. */
   sentBy: string;
+  /**
+   * Who said that the message really left, and when. Null until someone answers: our site
+   * only opens their texting or email app.
+   */
+  confirmed: { by: string; at: Timestamp } | null;
 };
 
 /**
@@ -70,6 +83,9 @@ export type TokenDocument = { email: string; expiresAt: Timestamp };
 /** Recent requests, to hold back spam. The ID is a hash, so it names nobody. */
 export type AttemptsDocument = { madeAt: Timestamp[]; expiresAt: Timestamp };
 
+/** Who got a shopper's last request, so the next one goes there too. The ID is a hash of their contact. */
+export type LastDealerDocument = { dealerId: string; expiresAt: Timestamp };
+
 function collection<T>(name: string) {
   return database().collection(name) as CollectionReference<T>;
 }
@@ -77,10 +93,11 @@ function collection<T>(name: string) {
 export const dealers = () => collection<DealerDocument>("dealers");
 export const people = () => collection<PersonDocument>("people");
 export const consentRecords = () => collection<ConsentDocument>("consentRecords");
-// Firestore deletes these three by itself after expiresAt, once firestore.indexes.json is deployed.
+// Firestore deletes these four by itself after expiresAt, once firestore.indexes.json is deployed.
 export const signInLinks = () => collection<TokenDocument>("signInLinks");
 export const sessions = () => collection<TokenDocument>("sessions");
 export const attempts = () => collection<AttemptsDocument>("attempts");
+export const lastDealers = () => collection<LastDealerDocument>("lastDealers");
 
 /** One dealer's leads. There is no way here to ask for everyone's. */
 export function leadsOf(dealer: DocumentReference<DealerDocument>) {

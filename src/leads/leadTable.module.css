@@ -1,0 +1,64 @@
+.order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.order a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 4px 14px;
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+
+.order a[aria-current] {
+  border-color: var(--color-curb);
+  background: var(--color-curb);
+  font-weight: var(--font-weight-button);
+}
+
+@media (forced-colors: active) {
+  .order a[aria-current] {
+    text-decoration: underline;
+  }
+}
+
+/* A visit coming up. */
+.asked strong[data-coming="true"] {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: var(--color-curb);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Cards: the same columns in every one, so the eye can go straight down the list. */
+@container (min-width: 17rem) and (max-width: 47.99rem) {
+  .leads.leads tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 36rem) and (max-width: 47.99rem) {
+  .leads.leads tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 48rem) {
+  /* Words stay whole. A long email goes on after a dot or an @. */
+  .leads.leads th,
+  .leads.leads a {
+    overflow-wrap: break-word;
+  }
+
+  .leads.leads th,
+  .leads.leads td {
+    padding-inline: 10px;
+  }
+}

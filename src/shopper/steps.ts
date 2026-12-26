@@ -1,5 +1,5 @@
 import type { Details } from "@/leads/newLead";
-import { contactSteps, listSteps, type RequestStep } from "./requestSteps";
+import { contactSteps, DECIDED_BY, listSteps, type RequestStep } from "./requestSteps";
 
 /** One screen of the shopper's visit. The first one is the landing page. */
 export type Step = "start" | "carUse" | "list" | "zipCode" | RequestStep | "sent";
@@ -38,7 +38,10 @@ function furthestStep({ started, carChosen, dealersFound, furthest }: RequestPro
 /** The step an address asks for, unless something before it is still open. */
 export function stepToShow(requested: string | null, progress: RequestProgress): Step {
   const { steps } = progress;
-  const asked = steps.findIndex((step) => step === requested);
+  // The browser's Back button can lead to a question that no longer goes with the answers
+  const known = steps.some((step) => step === requested);
+  const wanted = known ? requested : DECIDED_BY[requested as RequestStep];
+  const asked = steps.findIndex((step) => step === wanted);
   // The Back button must not lead to sending the same request twice.
   if (progress.sent && asked > 0) return "sent";
   const reachable = steps.indexOf(furthestStep(progress));

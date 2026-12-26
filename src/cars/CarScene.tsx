@@ -105,7 +105,7 @@ export function CarScene({
           drawing: <PriceTag priceRange={details.priceRange} words={words} />,
         };
       case "request":
-        return details.request === "visit" ? calendar(null) : phone(details.request);
+        return details.request === "visit" ? calendar(null) : phone(details.contactMethod);
       case "visitDay":
         return calendar(details.visitDay);
       case "callTime":

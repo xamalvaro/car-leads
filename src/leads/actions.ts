@@ -6,6 +6,7 @@ import { isLanguage, type Language } from "@/language/language";
 import { matchDealers, type MatchedDealer } from "@/matching/matching";
 import { wordsFor } from "@/words/words";
 import { allowRequest } from "./attempts";
+import { pickDealer } from "./lastDealer";
 import { createLead } from "./leads";
 import { checkNewLead, FORM_VERSION, isZipCode, type Problem, type TypedRequest } from "./newLead";
 
@@ -51,8 +52,10 @@ export async function sendRequest(
     return refused("tooMany");
   }
 
+  // Someone who asks again is not handed to a second dealer
+  const dealerId = await pickDealer(lead, dealers);
   const consent = { wording, formVersion: FORM_VERSION };
-  const saved = await createLead(lead, language, consent);
+  const saved = await createLead({ ...lead, dealerId }, language, consent);
   return saved ? { status: "saved" } : refused("dealerGone");
 }
 

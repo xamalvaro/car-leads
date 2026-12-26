@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { attempts, dealers } from "@/database/collections";
+import { Timestamp } from "firebase-admin/firestore";
+import { attempts, dealers, lastDealers } from "@/database/collections";
 import type { Language } from "@/language/language";
 import { asksIncome, findDealers, sendRequest } from "@/leads/actions";
 import { visitDays } from "@/leads/californiaDay";
@@ -78,6 +79,78 @@ describe("matching", () => {
   });
 });
 
+describe("another request from the same shopper", () => {
+  /** Two dealers who both had a request, so that the first is next in turn again. */
+  async function askedSecond() {
+    const zipCode = newZipCode();
+    const first = await requestTo(zipCode, "First");
+    const mine = await requestTo(zipCode, "Second");
+    await sendRequest("en", mine);
+    // The form always asks for the dealer who has waited longest
+    const again = async (details = {}) => {
+      const [{ id }] = await matchDealers(zipCode, "en");
+      const typed = { ...mine, dealerId: id, details: { ...mine.details, ...details } };
+      return sendRequest("en", typed);
+    };
+    const counts = async () =>
+      Promise.all([first, mine].map(async ({ dealerId }) => (await savedLeads(dealerId)).length));
+    expect((await matchDealers(zipCode, "en"))[0].id).toBe(first.dealerId);
+    return { first, mine, again, counts };
+  }
+
+  it("goes to the dealer who got the last one, not to the next in turn", async () => {
+    const { mine, again, counts } = await askedSecond();
+    expect(await again()).toEqual({ status: "saved" });
+    expect(await counts()).toEqual([0, 2]);
+    const [, repeat] = await savedLeads(mine.dealerId);
+    expect(repeat.consent?.dealerName).toBe("Second");
+  });
+
+  it("is recognized by email too", async () => {
+    const { again, counts } = await askedSecond();
+    const byEmail = { contactMethod: "email", email: `${randomUUID()}@example.com` };
+    // Nobody has seen this email yet, so it is the first dealer's turn, and stays theirs
+    await again(byEmail);
+    await again({ ...byEmail, email: byEmail.email.toUpperCase() });
+    expect(await counts()).toEqual([2, 1]);
+  });
+
+  it("goes to the dealer who has waited longest when the last one is paused", async () => {
+    const { mine, again, counts } = await askedSecond();
+    await pause(mine.dealerId);
+    expect(await again()).toEqual({ status: "saved" });
+    expect(await counts()).toEqual([1, 1]);
+  });
+
+  it("does the same when the last one no longer serves the ZIP code or language", async () => {
+    for (const change of [{ zipCodes: ["99998"] }, { languages: ["es" as const] }]) {
+      const { mine, again, counts } = await askedSecond();
+      await dealers().doc(mine.dealerId).update(change);
+      await again();
+      expect(await counts()).toEqual([1, 1]);
+    }
+  });
+
+  it("does not change whose turn it is for a different shopper", async () => {
+    const { again, counts } = await askedSecond();
+    expect(await again({ mobile: newMobile() })).toEqual({ status: "saved" });
+    expect(await counts()).toEqual([1, 1]);
+  });
+
+  it("is remembered for 90 days, without saying who it was", async () => {
+    const { mine, again, counts } = await askedSecond();
+    const { docs } = await lastDealers().where("dealerId", "==", mine.dealerId).get();
+    expect(docs).toHaveLength(1);
+    expect(JSON.stringify([docs[0].id, docs[0].data()])).not.toContain(mine.details.mobile);
+    const days = (docs[0].data().expiresAt.toMillis() - Date.now()) / (24 * 60 * 60 * 1000);
+    expect(days).toBeCloseTo(90, 1);
+    // Still there, but too old
+    await docs[0].ref.update({ expiresAt: Timestamp.fromMillis(Date.now() - 1000) });
+    await again();
+    expect(await counts()).toEqual([1, 1]);
+  });
+});
+
 describe("a request", () => {
   it("is saved with everything the shopper told us, and their consent", async () => {
     const zipCode = newZipCode();
@@ -117,6 +190,13 @@ describe("a request", () => {
     expect(await savedLeads(typed.dealerId)).toMatchObject([
       { request: "visit", visitDay, mobile: null },
     ]);
+  });
+
+  it("for a visit is saved without a day for someone who is not sure yet", async () => {
+    const typed = await requestTo(newZipCode());
+    Object.assign(typed.details, { request: "visit", contactMethod: "text", visitDay: null });
+    expect(await sendRequest("en", typed)).toEqual({ status: "saved" });
+    expect(await savedLeads(typed.dealerId)).toMatchObject([{ request: "visit", visitDay: null }]);
   });
 
   it("from outside the area is refused, also when the form is skipped", async () => {
@@ -170,6 +250,7 @@ describe("a request", () => {
     await sendRequest("en", typed);
     await sendRequest("en", typed);
     const other = { ...(await requestTo(zipCode, "Other")), details: typed.details };
+    await pause(typed.dealerId);
     await sendRequest("en", other);
     const flags = async (id: string) => (await savedLeads(id)).map((lead) => lead.duplicateMobile);
     expect(await flags(typed.dealerId)).toEqual([false, true]);

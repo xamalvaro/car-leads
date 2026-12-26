@@ -9,7 +9,6 @@ import {
   INCOME_TIMES,
   PAYMENTS,
   PRICE_RANGES,
-  REQUESTS,
   TIMES_OF_DAY,
   TIMINGS,
   TRADE_INS,
@@ -19,6 +18,7 @@ import { formatDollars } from "@/money/dollars";
 import { fill, type Words } from "@/words/words";
 import { Choice, Choices } from "./Choice";
 import { PanelButton } from "./PanelButton";
+import { dayName } from "./dayName";
 import { Progress } from "./Progress";
 import styles from "./QuestionScreen.module.css";
 import type { RequestStep } from "./requestSteps";
@@ -26,7 +26,7 @@ import type { RequestStep } from "./requestSteps";
 /** The steps of a request that are answered with one tap. */
 export type TapStep = Exclude<RequestStep, "details" | "send">;
 
-const REQUIRED: readonly TapStep[] = ["request", "visitDay", "contactMethod"];
+const REQUIRED: readonly TapStep[] = ["request", "contactMethod"];
 const PRIVATE: readonly TapStep[] = ["incomeRange", "incomeSource", "incomeTime"];
 
 /** One question about the shopper's request, answered with one tap. */
@@ -34,6 +34,7 @@ export function RequestQuestion({
   step,
   steps,
   details,
+  news,
   language,
   words,
   onAnswer,
@@ -44,6 +45,8 @@ export function RequestQuestion({
   step: TapStep;
   steps: readonly RequestStep[];
   details: Details;
+  /** Something good to know before this question. */
+  news?: string;
   language: Language;
   words: Words;
   onAnswer: (changed: Partial<Details>) => void;
@@ -53,18 +56,26 @@ export function RequestQuestion({
   onNext: () => void;
 }) {
   const { contact, questions } = words;
-  const chosen = details[step];
+  const choices = choicesFor(step, contact, language);
+  const answer = step === "request" ? waySaved(details) : details[step];
+  // A day they picked before may have passed
+  const chosen = choices.some(([value]) => value === answer) ? answer : null;
   // Only for a shopper who comes back: a first answer moves on by itself
   const [answeredBefore] = useState(chosen !== null);
   const required = REQUIRED.includes(step);
   const number = steps.indexOf(step) + 1;
   const { title, help } = contact.steps[step];
-  const choices = choicesFor(step, contact, language);
 
   return (
     <div className={styles.screen}>
       <Progress number={number} count={steps.length} share={number / (steps.length + 1)} words={words} />
-      <h1 id="question" className={styles.question} tabIndex={-1} aria-describedby="progress help">
+      {news && <p id="news"><strong>{news}</strong></p>}
+      <h1
+        id="question"
+        className={styles.question}
+        tabIndex={-1}
+        aria-describedby={news ? "progress news help" : "progress help"}
+      >
         {title}
       </h1>
       <p id="help">{help}</p>
@@ -77,6 +88,7 @@ export function RequestQuestion({
               selected={value === chosen}
               onClick={() => {
                 if (value === chosen && !required) onClear({ [step]: null });
+                else if (step === "request") onAnswer(wayAnswered(value as Way));
                 else onAnswer({ [step]: value });
               }}
             />
@@ -97,13 +109,33 @@ export function RequestQuestion({
                 onNext();
               }}
             >
-              {PRIVATE.includes(step) ? contact.noIncome : contact.skip}
+              {skipWords(step, contact)}
             </PanelButton>
           )
         )}
       </div>
     </div>
   );
+}
+
+/** One question asks for two saved answers: whether to visit, and the way to get in touch. */
+const WAYS = [...CONTACT_METHODS, "visit"] as const;
+
+type Way = (typeof WAYS)[number];
+
+function waySaved({ request, contactMethod }: Details): Way | null {
+  return request === "visit" ? "visit" : contactMethod;
+}
+
+function wayAnswered(way: Way): Partial<Details> {
+  // How to agree on the time of a visit is a question of its own
+  if (way === "visit") return { request: "visit", contactMethod: null };
+  return { request: "call", contactMethod: way };
+}
+
+function skipWords(step: TapStep, words: Words["contact"]) {
+  if (step === "visitDay") return words.noVisitDay;
+  return PRIVATE.includes(step) ? words.noIncome : words.skip;
 }
 
 function choicesFor(
@@ -117,7 +149,7 @@ function choicesFor(
     case "priceRange":
       return PRICE_RANGES.map((value) => [value, words.priceRanges[value]]);
     case "request":
-      return REQUESTS.map((value) => [value, words.requests[value]]);
+      return WAYS.map((value) => [value, words.requests[value]]);
     case "visitDay":
       return visitDays().map((value) => [value, dayName(value, language)]);
     case "callTime":
@@ -142,13 +174,4 @@ function choicesFor(
     case "incomeTime":
       return INCOME_TIMES.map((value) => [value, words.incomeTimes[value]]);
   }
-}
-
-function dayName(day: string, language: Language) {
-  return new Intl.DateTimeFormat(`${language}-US`, {
-    timeZone: "UTC",
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(day));
 }

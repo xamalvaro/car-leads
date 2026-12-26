@@ -74,7 +74,7 @@ Hosting needs the Blaze plan, which needs a card. A site this small should stay 
 
 A test site comes first. It stays behind a password (`src/proxy.ts`), so no shopper reaches it:
 
-1. In this folder, run `npx firebase login`, then `npx firebase deploy --only firestore`. This puts our own access rules in place, and from then on, old sign-in links, sessions and counted requests are deleted by themselves. This needs Blaze too.
+1. In this folder, run `npx firebase login`, then `npx firebase deploy --only firestore`. This puts our own access rules in place, and from then on, old sign-in links, sessions, counted requests and last-dealer records are deleted by themselves. This needs Blaze too.
 2. Run `npx firebase apphosting:secrets:set LIMITS_SECRET` and give it a long random text. Do the same for `SITE_PASSWORD`, with the password for the test site.
 3. In the console, under App Hosting, create a backend named `car-leads` in `us-central1` from this repository. From then on, every merge to `main` goes online.
 4. If the site's address is not the `SITE_ADDRESS` in `apphosting.yaml`, correct it there. Sign-in links use it.

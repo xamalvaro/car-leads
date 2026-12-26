@@ -30,6 +30,10 @@
   letter-spacing: -0.01em;
 }
 
+.number {
+  white-space: nowrap;
+}
+
 .navigation {
   display: flex;
   flex-wrap: wrap;

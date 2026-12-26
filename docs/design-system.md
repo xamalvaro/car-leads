@@ -39,8 +39,8 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
   - How soon: this month's calendar. The days they have left turn yellow.
   - Price range: a yellow price tag on a stand, with the range they pick.
   - Down payment: cash on the curb, one bundle for every $500, up to six.
-  - Call or visit: a phone that rings, or the calendar, which then marks the day picked.
-  - Time of day: a street clock. Contact method: the phone shows a call, a text or an email.
+  - How to contact them first: a phone that shows a call, a text or an email, or the calendar for a visit, which then marks the day picked.
+  - Time of day: a street clock. How to confirm a visit: the phone again.
   - Trade-in: the camera moves back to a second car driving in, with its own window sticker.
   - Way to pay: bills, a dealership, a bank or a question mark. Income: a pay slip that fills in.
   - Name: a parking sign that spells the first name as it is typed.
@@ -57,7 +57,7 @@ Flat color, 6px corners, 2px borders. No soft shadows apart from the one under a
 - 900px and up: the parking lot fills the whole window, with no empty margins (Alvaro, 2026-12-22).
   - Landing page: a car in its street, with the headline and the one button on the sign (adr/0007).
   - Questions: the street fills the window. The question is a white sign on a post at the right, and the camera centers on the space left of it.
-- Free list: small tags above each question fill in curb yellow as its parts are answered. The list itself has one yellow box per thing to bring.
+- Free list: small tags above each question fill in curb yellow as its parts are answered. The list itself has a small yellow dot per thing to bring, never an empty box, which looks like something to tick.
 - The footer is the last strip of the street, inside the window when the page is short.
 - Side margin on a computer: `--window-edge`, 24 to 96px.
 - Works from 320px wide. Buttons at least 44px high.

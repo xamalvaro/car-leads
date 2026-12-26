@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from "react";
 import type { CarUse } from "@/cars/carUse";
 import type { FoundDealers } from "@/leads/actions";
-import type { Details, Problem } from "@/leads/newLead";
+import { mayNeedLoan, needs, readMobile, type Details, type Problem } from "@/leads/newLead";
 import type { Language } from "@/language/language";
+import { forgetAnswers, keepAnswers, keptAnswers } from "./keptAnswers";
 
 /** The shopper's request to a dealer, while they are working on it. */
 export type DealerRequest = {
@@ -16,7 +17,16 @@ export type DealerRequest = {
   details: Details;
   /** What the shopper still has to correct. */
   problems: Problem[];
-  sent: { request: "call" | "visit"; loan: boolean } | null;
+  /** What the confirmation shows, until they go back to the first page. */
+  sent: SentRequest | null;
+  /** Whether they sent one before, since this page was opened. */
+  sentBefore: boolean;
+};
+
+export type SentRequest = Pick<Details, "request" | "contactMethod" | "visitDay"> & {
+  /** The mobile number or email where the dealer reaches them. */
+  contact: string;
+  loan: boolean;
 };
 
 const NOTHING: DealerRequest = {
@@ -44,11 +54,13 @@ const NOTHING: DealerRequest = {
   },
   problems: [],
   sent: null,
+  sentBefore: false,
 };
 
-// In memory only: it survives a change of language, but nothing is ever
-// written to a phone or computer that others may use too.
-let current = NOTHING;
+// The tapped answers and the ZIP code are also kept for this tab (./keptAnswers), so a
+// reload does not lose them. Who the shopper is stays in memory only, and so does
+// everything after sending: others may use the same phone or computer.
+let current = typeof window === "undefined" ? NOTHING : restored();
 const listeners = new Set<() => void>();
 
 export function useDealerRequest() {
@@ -65,12 +77,31 @@ export function currentDealerRequest() {
 
 export function changeDealerRequest(change: Partial<DealerRequest>) {
   current = { ...current, ...change };
+  // Not started, or sent: then there is nothing to come back to
+  if (current.askIncome === null) forgetAnswers();
+  else keepAnswers(current);
   listeners.forEach((notify) => notify());
 }
 
-/** Forgets the contact details once they are with the dealer. */
-export function finishDealerRequest(sent: DealerRequest["sent"]) {
-  changeDealerRequest({ ...NOTHING, carUse: current.carUse, zipCode: current.zipCode, sent });
+/** Forgets the request once it is with the dealer, except what the confirmation shows. */
+export function finishDealerRequest() {
+  const { carUse, zipCode, details } = current;
+  const { request, contactMethod, visitDay } = details;
+  const sent = {
+    request, contactMethod, visitDay, contact: contactShown(details), loan: mayNeedLoan(details),
+  };
+  changeDealerRequest({ ...NOTHING, carUse, zipCode, sent, sentBefore: true });
+}
+
+/** The mobile number or email the dealer will use, written the way it is saved. */
+export function contactShown(details: Details) {
+  if (needs(details).email) return details.email.trim();
+  return readMobile(details.mobile) ?? details.mobile;
+}
+
+function restored(): DealerRequest {
+  const kept = keptAnswers();
+  return kept ? { ...NOTHING, ...kept, details: { ...NOTHING.details, ...kept.details } } : NOTHING;
 }
 
 function subscribe(listener: () => void) {

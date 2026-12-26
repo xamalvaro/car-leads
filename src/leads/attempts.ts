@@ -8,7 +8,7 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
 /** Hides who it is, also from someone who can read the database. */
-function hash(who: string) {
+export function hash(who: string) {
   return createHmac("sha256", requiredSetting("LIMITS_SECRET")).update(who).digest("hex");
 }
 

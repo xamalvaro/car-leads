@@ -48,7 +48,7 @@ export function CarChooser({ suggestions, words, onChoose, onClose }: Props) {
       </div>
       <ul className={styles.found}>
         {found.slice(0, SHOWN).map((suggestion) => {
-          const { car, price } = suggestion;
+          const { car, price, alreadySent } = suggestion;
           return (
             <li key={car.id}>
               <button onClick={() => onChoose(suggestion)}>
@@ -57,6 +57,7 @@ export function CarChooser({ suggestions, words, onChoose, onClose }: Props) {
                   {bodyTypes[car.bodyType]}, {fill(carPicks.miles, { miles: formatMiles(car.miles) })},{" "}
                   {formatDollars(car.price)}
                 </span>
+                {alreadySent && <span className={styles.quiet}>{carPicks.alreadySent}</span>}
                 {price && <span className={styles.quiet}>{carPicks.price[price]}</span>}
               </button>
             </li>

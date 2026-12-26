@@ -27,7 +27,7 @@ Prove, with one pilot dealer in Riverside, that our leads get reached, visit and
 ## Chosen by Claude because Alvaro asked for help (all can be changed)
 | Question | Choice | Why |
 |---|---|---|
-| Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. The shopper sees "a dealership near you", and names only in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent record keeps the name of the dealer who got the request. |
+| Who picks the dealer? | The site does: the matching dealer who has waited longest for a lead. A repeat request within 90 days from the same number or email goes to the same dealer, if it still matches. The shopper sees "a dealership near you", and names only in the footer's list of dealerships we work with (Alvaro, 2026-12-22). | Fair when every dealer pays the same, and the consent record keeps the name of the dealer who got the request. |
 | How does the dealer get a lead? | Email with a link that opens that lead. Text alerts once the sender registration is done. | Works on day one, no new habit to learn. |
 | How do dealers sign in? | A link sent to their email, no password. Linked from the footer of every public page. | Less friction, no passwords to protect. |
 | Which area first? | Riverside, with Moreno Valley covered too (Alvaro, 2026-12-23). The ZIP codes are set for each dealer on the admin page. Others see a "not in your area yet" message, and no contact form. | One pilot dealer can only serve nearby shoppers. |
@@ -40,11 +40,13 @@ No ad money is spent without Alvaro's separate OK.
 1. **Landing** at `/en` or `/es`. EN/ES switch always visible. `/` uses the browser language.
    "See if you qualify for a car", the free list, one button, what dealerships usually look at, and that we are not a lender.
 2. **Free list**, for everyone, wherever they live: what the car is for, then way to pay, income questions (switched off for now), down payment and trade-in, all optional except the first. Then the list: what to have ready, from their answers. It can be copied. It says what to bring and ask, never how likely a yes is, and that nobody has approved them or checked their credit.
-   - Someone who pays cash or uses their own bank is not asked about income, and none is kept for them. They see "Ask a dealership for cars" instead of "Ask a dealership if I qualify".
-3. **ZIP code**, before any contact details. Outside the area there is no contact form, and the list still stands.
+   - Someone who pays cash or uses their own bank is not asked about income, and none is kept for them. They see "Ask a dealership for cars" instead of "Ask a dealership if I qualify". Someone who pays cash for the whole price is not asked for a down payment either.
+3. **ZIP code**, before any contact details. Outside the area there is no contact form, and the list still stands. It says about how many questions come next.
 4. **Request**, one question per screen in the car scene, answered by tapping (Alvaro, 2026-12-22): the price range they have in mind, how soon they need a car, a call or a visit, best time to call or the visit's day, preferred contact method, then name and mobile or email to match the contact method, and the car they want (optional). The last screen says what happens next, that this is not a credit application and gives nobody permission to check their credit, and has the consent box, which starts unticked. No step names the dealer. Optional questions can be skipped.
-   - **Call or visit**: "Call me" or "I'd like to visit". A visit asks for a day in the next seven. The time of day is not asked: Alvaro found it redundant (2026-12-23). It is a request, not a booking: the page says the dealership will confirm the time.
-   - **Mobile number**: checked only for its form, ten digits. Someone who asks for a visit and chooses email gives no number.
+   - **How to contact them**, one question: call me, text me, email me, or I'd like to visit. A visit asks for a day in the next seven, or "not sure yet", and how to confirm it. The time of day is not asked: Alvaro found it redundant (2026-12-23). It is a request, not a booking.
+   - **Mobile number**: checked only for its form, ten digits. Someone who chooses email gives no number.
+   - **Summary**: the last screen shows name, number or email, and day or best time, each with "Change".
+   - **After a reload**: tapped answers and the ZIP code stay in that browser tab until sending. Name, number, email and the typed car are never kept.
    - **Best time to call**: morning, afternoon or evening, only after "Call me".
    - **Trade-in**: yes and paid off, yes and still owing, or no. We never set or suggest its price.
    - **How soon** and **down payment**: optional, so the dealership can get ready. We never judge or add up the numbers.
@@ -52,14 +54,14 @@ No ad money is spent without Alvaro's separate OK.
    - **Way to pay**: cash, a dealership loan, their own bank, or not sure. It is what they plan, not an application.
    - **Income range**: monthly income before tax, in tappable ranges, with "I'd rather not say". It never changes the dealer match or whether the shopper can send the request. While switched off it is neither shown nor saved.
    - **Income source**: a job, their own business or somewhere else, then for how long. Same switch and same rules as the range. "Somewhere else" on purpose does not ask about benefits or support payments.
-5. **Confirmation**: only says the request was received, that a dealership near them will be in touch, and that nothing is approved yet. No vehicle or price details.
+5. **Confirmation**: only says the request was received, that a dealership near them will be in touch, and that nothing is approved yet. It repeats how and where they will be contacted, and gives the email to change or cancel. No vehicle or price details.
 
 Language, every answer and the ad that brought them are saved on the lead. All text, consent included, exists in both languages. A fluent Spanish speaker checks it before launch.
 
 ## Lead tracker (dealer)
 - List of our leads for that dealer only, newest first, with language, what the car is for, how soon, price range, down payment, contact details, call or visit request, best time to call, trade-in, way to pay, and the income answers if given.
 - Each lead opens with a one-line summary to read before calling (Alvaro, 2026-12-22), such as "Family car, $15,000 to $19,999, $2,000 down, needs it this week, paid-off trade-in, call in the evening, speaks Spanish." It uses only what the shopper told us, and leaves out what they skipped.
-- Lead status: new, reached, came in, sold. One tap to change, and to undo.
+- Lead status: new, reached, came in, sold. One tap to change, and to undo. A change is refused if someone else changed the lead first. Calls are recorded, and other leads from the same number or email are linked. The list sorts by newest or most urgent.
 - "Bad lead" with a reason: wrong number, duplicate, not looking for a car.
 - "Asked us to stop" flags an opt-out, which reaches Alvaro.
 
@@ -71,7 +73,7 @@ Language, every answer and the ad that brought them are saved on the lead. All t
 - It never picks any other car outside the price range, or of an unsuitable kind, to fill up the three. When fewer fit, the page says so.
 - Each car links to its own page on the dealer's website, with the photos, for the salesperson and in the shopper's message (Alvaro, 2026-12-25). We don't copy the photos.
 - The salesperson ticks each car as here and priced right, corrects a price, swaps a car, takes one out or adds one from the whole stock.
-- "Send" records the cars, who sent them and when, then opens the salesperson's own texting or email app with the message written in the shopper's language. Our site sends nothing itself.
+- "Send" opens the salesperson's own texting or email app with the message written in the shopper's language, then asks "Did you send it?". Every sending is kept, and cars already sent are not picked again. Our site sends nothing itself.
 - The dealer's car list comes from them, and only with their written permission. How it arrives is not built yet.
 
 ## Results (Alvaro)

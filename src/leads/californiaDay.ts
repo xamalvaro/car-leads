@@ -25,6 +25,15 @@ export function momentFormat(language: Language) {
   });
 }
 
+/** The same without the time. */
+export function dayFormat(language: Language) {
+  return new Intl.DateTimeFormat(`${language}-US`, {
+    timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 /** The seven days a shopper can ask to visit on, starting tomorrow. */
 export function visitDays(now = new Date()) {
   const today = Date.parse(californiaDay(now));

@@ -6,19 +6,21 @@ import { sendRequest, type FoundDealers } from "@/leads/actions";
 import { mayNeedLoan, type TypedRequest } from "@/leads/newLead";
 import type { Words } from "@/words/words";
 import { rememberedAd } from "./ad";
+import { ContactEmail } from "./ContactEmail";
 import { changeDealerRequest, finishDealerRequest, type DealerRequest } from "./dealerRequest";
 import { PanelButton } from "./PanelButton";
 import { Progress } from "./Progress";
 import screen from "./QuestionScreen.module.css";
 import { stepToSolve, type RequestStep } from "./requestSteps";
 import styles from "./SendScreen.module.css";
+import { SendSummary } from "./SendSummary";
 
 /** Problems with the whole request, not with one answer. */
 const GENERAL_PROBLEMS = ["dealerGone", "formChanged", "tooMany"] as const;
 
 /** Asks for consent and sends the request. */
 export function SendScreen({
-  request: { carUse, zipCode, details, problems },
+  request: { carUse, zipCode, details, problems, sentBefore },
   steps,
   found: {
     dealers: [dealer],
@@ -27,6 +29,7 @@ export function SendScreen({
   words: allWords,
   onSent,
   onSolve,
+  onCorrect,
   onBack,
 }: {
   request: DealerRequest;
@@ -37,6 +40,8 @@ export function SendScreen({
   onSent: () => void;
   /** Opens the step where a problem can be solved. */
   onSolve: (step: RequestStep) => void;
+  /** Opens a step to change its answer. */
+  onCorrect: (step: RequestStep) => void;
   onBack: () => void;
 }) {
   const { contact: words, questions } = allWords;
@@ -72,7 +77,7 @@ export function SendScreen({
           if (step !== "send") onSolve(step);
           else if (result.problems.includes("consent")) box.current?.focus();
         } else {
-          finishDealerRequest({ request: details.request ?? "call", loan });
+          finishDealerRequest();
           onSent();
         }
       } catch {
@@ -96,19 +101,20 @@ export function SendScreen({
         share={steps.length / (steps.length + 1)}
         words={allWords}
       />
-      <h1 className={screen.question} tabIndex={-1} aria-describedby="progress">
+      <h1 className={screen.question} tabIndex={-1} aria-describedby={sentBefore ? "progress sent-before" : "progress"}>
         {loan ? words.qualify.title : words.title}
       </h1>
 
-      <ul className={styles.next}>
-        <li>{words.next.who}</li>
-        {loan && <li>{words.qualify.answer}</li>}
-        <li>{words.next.offer}</li>
-        <li>
-          {words.next.start} {words.next.stop}
-        </li>
-      </ul>
-      {loan && <p>{words.qualify.credit}</p>}
+      {sentBefore && (
+        <p id="sent-before" className={styles.before}>
+          <strong>{words.sentBefore}</strong> {words.changeFirst} <ContactEmail />
+        </p>
+      )}
+      <SendSummary details={details} language={language} words={allWords} onCorrect={onCorrect} />
+      <p className={styles.next}>
+        {loan ? words.qualify.who : words.next.who} {words.next.offer} {words.next.stop}
+        {loan && ` ${words.qualify.credit}`}
+      </p>
 
       {/* A program that fills in every field gives itself away here */}
       <div aria-hidden="true" className={styles.trap}>
