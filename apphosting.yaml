@@ -5,6 +5,21 @@ runConfig:
   maxInstances: 3
 
 env:
+  # "on" lets everyone in. Do "Before real shoppers see it" in docs/SPEC.md first, and
+  # change SIGN_IN_LINKS below, because links in the log are only for a test site.
+  - variable: SITE_OPEN
+    value: "off"
+    availability: [RUNTIME]
+  - variable: SITE_PASSWORD
+    secret: SITE_PASSWORD
+    availability: [RUNTIME]
+  # Works only if the backend is named "car-leads" and is in us-central1.
+  - variable: SITE_ADDRESS
+    value: https://car-leads--car-leads-2b786.us-central1.hosted.app
+    availability: [RUNTIME]
+  - variable: SIGN_IN_LINKS
+    value: log
+    availability: [RUNTIME]
   - variable: LIMITS_SECRET
     secret: LIMITS_SECRET
     availability: [RUNTIME]
