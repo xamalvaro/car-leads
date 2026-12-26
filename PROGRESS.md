@@ -61,7 +61,7 @@ All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices
 - Not checked: a real phone, screen readers, Spanish by a fluent speaker
 ### 2026-12-23: Backend moved to Firebase
 - Asked by Alvaro. Dealers, people, leads, consent records, sign-in links, sessions and the spam limits are now in Firestore instead of Postgres. The screens did not change
-- Not set up yet: the Firebase project itself, and hosting. The steps are in the README, "Setting up Firebase"
+- The Firebase project is `car-leads-2b786` (Alvaro, 2026-12-25). Not set up yet: its database, and hosting. The steps are in the README, "Setting up Firebase"
 - Notes for ticket 5: start from `ownDealerOnly` to reach leads. Dealers cannot change a lead's status yet, not even in the database as before. The new lead details are listed in `LeadDocument`
 - Merge danger: easy to undo while there is no hosted database. Access to personal data now depends on our own code instead of the database (adr/0005), so review `src/database/access.ts` carefully
 - Not checked: a real Firebase project, because none exists yet. That includes the header with the visitor's address and the automatic deleting

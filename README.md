@@ -1,6 +1,6 @@
 # Car leads
 
-A site where shoppers in Southern California ask a car dealer to contact them, in English or Spanish. Start with [PROGRESS.md](PROGRESS.md), then [the spec](docs/SPEC.md), [glossary](GLOSSARY.md) and [coding standards](coding-standards.md).
+A site where shoppers in Southern California ask a car dealer to contact them, in English or Spanish. Start with [PROGRESS.md](PROGRESS.md), then [the spec](docs/SPEC.md), [glossary](GLOSSARY.md), [shared standards](standards.md) and [coding standards](coding-standards.md).
 
 ## Run it
 
@@ -59,19 +59,19 @@ The first time, the browser tests need `npx playwright install chromium`. In a C
 
 ## Setting up Firebase
 
-Not done yet. The project's owner does this once.
+The project exists: `car-leads-2b786`, set in `.firebaserc`. Its database and hosting are not set up yet. The project's owner does the rest once.
 
-The database is free up to 50,000 reads and 20,000 writes a day, and needs no card:
+The site needs none of the web settings that the Firebase console offers to copy, `apiKey` included. Only our server talks to the database, and on Firebase it is recognized without a key. Never make or share a service account key for it.
 
-1. Create a project in the [Firebase console](https://console.firebase.google.com). Google Analytics is not needed.
-2. In it, create a Firestore database: Standard edition, location `us-central1`, production mode. The location cannot be changed later.
-3. In this folder, run `npx firebase login`, then `npx firebase deploy --only firestore:rules --project <project ID>`. This closes the database to everyone but the site.
-4. Add the admin: in the console, in Firestore, start a collection `people`. The document ID is the admin's email in small letters. Give it a text field `role` with the value `admin`.
+The database is free up to 50,000 reads and 20,000 writes a day, and needs no card. In the [Firebase console](https://console.firebase.google.com/project/car-leads-2b786/firestore):
+
+1. Create a Firestore database: Standard edition, ID `(default)`, location `us-central1`, production mode. The location cannot be changed later. Production mode closes the database to everyone but the site.
+2. Add the admin: start a collection `people`. The document ID is the admin's email in small letters. Give it a text field `role` with the value `admin`.
 
 Hosting needs the Blaze plan, which needs a card. A site this small should stay within its free amounts, but nothing stops the bill by itself, so set a budget alert. **Connecting it puts the site online**, contact form included, so do "Before real shoppers see it" in [the spec](docs/SPEC.md) first:
 
-1. Run `npx firebase deploy --only firestore:indexes --project <project ID>`. From then on, old sign-in links, sessions and counted requests are deleted by themselves. This needs Blaze too.
-2. Run `npx firebase apphosting:secrets:set LIMITS_SECRET --project <project ID>` and give it a long random text.
+1. In this folder, run `npx firebase login`, then `npx firebase deploy --only firestore`. This puts our own access rules in place, and from then on, old sign-in links, sessions and counted requests are deleted by themselves. This needs Blaze too.
+2. Run `npx firebase apphosting:secrets:set LIMITS_SECRET` and give it a long random text.
 3. In the console, under App Hosting, create a backend in `us-central1` from this repository. From then on, every merge to `main` goes online.
 4. Add `SITE_ADDRESS` to `apphosting.yaml`, with the site's address.
 5. Check that a request arrives, and that the site is told the visitor's address (`SENDER_HEADER`).
