@@ -1,5 +1,6 @@
 import { deleteApp, initializeApp } from "firebase-admin/app";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { MADE_UP_STOCK } from "./madeUpStock.mts";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -49,6 +50,9 @@ export async function addMadeUpData(host: string, project: string) {
     name: names[AUTOS], paused: false, createdAt, waitingSince: Timestamp.fromMillis(now - 2 * HOUR),
     zipCodes: ["92504", "92509"], languages: ["en"],
   });
+  batch.create(database.doc(`dealers/${SAMPLE}/stock/current`), {
+    cars: MADE_UP_STOCK, updatedAt: Timestamp.fromMillis(now - HOUR),
+  });
   batch.create(database.doc("people/admin@example.com"), { role: "admin", createdAt });
   batch.create(database.doc("people/sample@example.com"), { role: "dealer", dealerId: SAMPLE, createdAt });
   batch.create(database.doc("people/autos@example.com"), { role: "dealer", dealerId: AUTOS, createdAt });
@@ -65,7 +69,7 @@ export async function addMadeUpData(host: string, project: string) {
       callTime: null, tradeIn: null, payment: null, wantedCar: null,
       incomeRange: null, incomeSource: null, incomeTime: null,
       ad: { source: null, campaign: null, content: null },
-      duplicateMobile: false,
+      duplicateMobile: false, offer: null,
     });
     batch.create(database.doc(`consentRecords/${lead.id}`), {
       dealerId, dealerName: names[dealerId], wording: `Made-up consent for ${names[dealerId]}`,

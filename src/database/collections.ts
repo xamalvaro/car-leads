@@ -5,6 +5,7 @@ import type {
 } from "firebase-admin/firestore";
 import type { Language } from "@/language/language";
 import type { NewLead } from "@/leads/newLead";
+import type { Car } from "@/stock/car";
 import { database } from "./database";
 
 export type DealerDocument = {
@@ -29,10 +30,27 @@ export type LeadDocument = Omit<NewLead, "dealerId" | "ad"> & {
   language: Language;
   /** This dealer already had a lead with the same mobile number. */
   duplicateMobile: boolean;
+  /** The cars a salesperson sent to the shopper. Null until then. */
+  offer: OfferDocument | null;
   /** Where the shopper came from, as written in the ad's link. */
   ad: { source: string | null; campaign: string | null; content: string | null };
   createdAt: Timestamp;
 };
+
+/** The cars as they were when they were sent, because the stock changes every day. */
+export type OfferDocument = {
+  cars: Car[];
+  by: "text" | "email";
+  sentAt: Timestamp;
+  /** The email of the person who sent them. */
+  sentBy: string;
+};
+
+/**
+ * Every car a dealer has for sale, in one document: a dealer's list arrives whole and
+ * is replaced whole, and opening a lead costs one read instead of hundreds.
+ */
+export type StockDocument = { cars: Car[]; updatedAt: Timestamp };
 
 /** Proof of what the shopper agreed to. The ID is the lead's. Keep each one for five years. */
 export type ConsentDocument = {
@@ -67,4 +85,8 @@ export const attempts = () => collection<AttemptsDocument>("attempts");
 /** One dealer's leads. There is no way here to ask for everyone's. */
 export function leadsOf(dealer: DocumentReference<DealerDocument>) {
   return dealer.collection("leads") as CollectionReference<LeadDocument>;
+}
+
+export function stockOf(dealer: DocumentReference<DealerDocument>) {
+  return (dealer.collection("stock") as CollectionReference<StockDocument>).doc("current");
 }

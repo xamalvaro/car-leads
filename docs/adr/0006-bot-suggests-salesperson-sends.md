@@ -1,0 +1,5 @@
+# 0006: The bot suggests cars, and a salesperson sends them
+Status: proposed. Alvaro asked for the bot and agreed that it suggests to the salesperson, 2026-12-24
+Context: Shoppers are promised up to 3 cars that fit, with the price in writing. A car may be sold, or its listed price may leave out fees, and in California a dealer's first written reply about a car must show its total price. If our site chose and showed the cars, we would move closer to acting as a car seller.
+Decision: Fixed rules in `src/stock/pickCars.ts`, not an AI model, pick from the dealer's own stock, so the same shopper and stock always give the same cars and each pick can say why. A person must tick every car before it goes out, from their own phone or email. The stock is one document per dealer, replaced whole.
+Consequences: Car prices are now in our database, but only the dealer's pages show them. We know that someone pressed "Send", not that the message left. A lawyer still has to check this. Picks are worked out when the lead is opened, so they follow the stock, and are only saved once sent.

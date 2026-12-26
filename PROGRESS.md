@@ -39,6 +39,14 @@
 All answered. Alvaro asked Claude to choose the rest (2026-12-22); those choices are listed in SPEC.md and can be changed.
 
 ## Log
+### 2026-12-24: The car-matching bot
+- Asked by Alvaro, to show the dealership's manager. Each lead opens on its own page with up to 3 cars from the dealer's stock. A salesperson checks, swaps and sends them (SPEC, "Car picks", adr/0006)
+- Claude's choices, easy to change: which kinds of car suit each use and what counts more (`src/stock/pickCars.ts`), the wording of the message, and that sending uses the salesperson's own phone or email
+- Click-through demo, with the bot's real code: /mnt/project-files/mockups/bot-demo
+- Not built: getting a dealer's real car list in. It waits for the GM's written permission. Only made-up cars exist, in `database/madeUpStock.mts`
+- Notes for ticket 5: the lead page shows what helps to pick cars. The one-line summary, status changes, "Bad lead" and the other answers still have to be added
+- Merge danger: easy to undo while there is no hosted database. It opens shoppers' details on a new page, so review `openLead` and `saveOffer` in `src/leads/leads.ts` carefully
+- Not checked: opening the texting app on a real phone, screen readers, Spanish by a fluent speaker, the message by a lawyer
 ### 2026-12-23: The "up to 3 cars that fit" offer
 - Asked by Alvaro. The first page leads with the offer, and the last screen before sending repeats it. One new question, the price range, comes after how soon, is optional and is saved on the lead as `priceRange`
 - Claude's choices, easy to change: the wording, the four ranges, the place of the question, and "Taxes and government fees are extra" on the first page

@@ -1,51 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
 import { dealers, leadsOf } from "@/database/collections";
-import { LANGUAGES, type Language } from "@/language/language";
+import { LANGUAGES } from "@/language/language";
 import { wordsFor } from "@/words/words";
 import { makeAdmin, makeDealer, makePlainDealer } from "../madeUpPeople";
-import { expect, layoutProblems, test } from "./checks";
+import { expect, test } from "./checks";
+import { askForLink, expectGoodLayout, signIn } from "./dealerPages";
 import { signInLinks } from "./serverLog";
 
 const zipCodes = (first: number, count: number) =>
   Array.from({ length: count }, (_, index) => String(first + index));
-
-/** Nothing cut off, also with text at double size, and no accessibility problems. */
-async function expectGoodLayout(page: Page) {
-  // Moving between pages leaves no title for a moment.
-  await expect(page).toHaveTitle(/./);
-  expect(await layoutProblems(page)).toEqual([]);
-  for (const daylight of ["day", "night"]) {
-    await page.evaluate((now) => (document.documentElement.dataset.daylight = now), daylight);
-    expect((await new AxeBuilder({ page }).analyze()).violations, daylight).toEqual([]);
-  }
-  // Between the phone and computer layouts, and on a large screen.
-  const screen = page.viewportSize()!;
-  for (const width of [768, 900, 1100, 1920]) {
-    await page.setViewportSize({ width, height: screen.height });
-    expect(await layoutProblems(page), `${width} px wide`).toEqual([]);
-  }
-  await page.setViewportSize(screen);
-  const largeText = await page.addStyleTag({ content: "html { font-size: 200% }" });
-  expect(await layoutProblems(page)).toEqual([]);
-  await largeText.evaluate((style) => style.parentNode?.removeChild(style));
-}
-
-async function askForLink(page: Page, language: Language, email: string) {
-  const { signIn } = wordsFor(language);
-  await page.goto(`/${language}/dealer/sign-in`);
-  await page.getByLabel(signIn.email).fill(email);
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("status")).toContainText(signIn.sentTitle);
-}
-
-async function signIn(page: Page, language: Language, email: string) {
-  await askForLink(page, language, email);
-  const [link] = await signInLinks(email);
-  await page.goto(link);
-  await page.getByRole("button", { name: wordsFor(language).signIn.confirm }).click();
-  return link;
-}
 
 for (const language of LANGUAGES) {
   const words = wordsFor(language);
@@ -83,7 +45,7 @@ for (const language of LANGUAGES) {
     await expect(page.getByRole("link", { name: `${words.dealerHome.all} 1` })).toBeVisible();
     const lead = page.getByRole("row").filter({ hasText: "Test Shopper" });
     await expect(lead).toHaveCount(1);
-    await expect(lead.getByRole("link").first()).toHaveAttribute("href", "tel:9515550100");
+    await expect(lead.getByRole("link", { name: "951-555-0100" })).toHaveAttribute("href", "tel:9515550100");
     await expectGoodLayout(page);
 
     await expect(page.getByText(words.dealerHome.perWeek)).toBeVisible({
