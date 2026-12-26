@@ -414,7 +414,7 @@ export const en = {
   },
   dealerships: {
     title: "Dealerships we work with",
-    help: "If you ask for a call or a visit, your request goes to a dealership on this list, and only if you agree.",
+    help: "If you send a request, it goes to a dealership on this list, and only if you agree.",
     money: "Dealerships may pay us to be on this site and to get requests like yours. You never pay us.",
     none: "There are no dealerships on the list right now.",
   },

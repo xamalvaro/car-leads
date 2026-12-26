@@ -435,7 +435,7 @@ export const es: Words = {
   },
   dealerships: {
     title: "Dealerships con los que trabajamos",
-    help: "Si pides una llamada o una visita, tu solicitud le llega a un dealership de esta lista, y solo si estás de acuerdo.",
+    help: "Si envías una solicitud, le llega a un dealership de esta lista, y solo si estás de acuerdo.",
     money:
       "Los dealerships pueden pagarnos por estar en este sitio y por recibir solicitudes como la tuya. Tú nunca nos pagas.",
     none: "Ahora no hay dealerships en la lista.",
