@@ -211,9 +211,9 @@ export const es: Words = {
   list: {
     myList: "Mi lista hasta ahora",
     parts: { income: "Ingresos", downPayment: "Pago inicial", tradeIn: "Auto a cuenta" },
-    title: "Tu lista está lista",
+    title: "Ya tienes tu lista",
     help: "Lo que debes tener a la mano, según tus respuestas. Nadie te ha aprobado ni ha revisado tu crédito.",
-    cash: { title: "Pago en cash", text: "No hay préstamo para el que calificar." },
+    cash: { title: "Pago en cash", text: "Sin préstamo, no tienes que calificar." },
     ownBank: { title: "Tu banco", text: "Pregúntales si calificas antes de elegir un auto." },
     license: { title: "Tu licencia de manejar", text: "Revisa que no esté vencida." },
     income: {
@@ -247,6 +247,8 @@ export const es: Words = {
   zipCode: {
     title: "¿Dónde buscamos?",
     help: "Revisamos si participa un dealership cerca de ti.",
+    next: "Si hay uno, siguen unas {count} preguntas rápidas. Después decides si envías tu solicitud.",
+    inside: "Buenas noticias: un dealership cerca de ti participa.",
     label: "Código postal",
     check: "Revisar mi zona",
     problem: "Escribe un código postal de 5 números.",
@@ -257,10 +259,26 @@ export const es: Words = {
   contact: {
     title: "¿Enviamos tu solicitud?",
     next: {
-      offer: "Te mandan hasta 3 autos a tu medida, con el precio por escrito. Impuestos y cargos del gobierno aparte. Si hay menos a tu medida, te mandan menos.",
       who: "Un dealership cerca de ti recibe tus respuestas y tus datos de contacto.",
-      start: "Empiezan por el medio que elijas.",
+      offer: "Te mandan hasta 3 autos que te convengan, o menos si no hay tantos, con el precio por escrito. Impuestos y cargos del gobierno aparte.",
       stop: "Puedes pedirles que paren en cualquier momento.",
+    },
+    sentBefore: "Ya enviaste una solicitud. Esta sería otra más.",
+    changeFirst: "Para cambiar o cancelar la que enviaste, escribe a",
+    summary: {
+      title: "Lo que vas a enviar",
+      you: "Tú",
+      way: "Primer contacto",
+      visits: {
+        call: "Llamada para planear mi visita",
+        text: "Mensaje de texto para planear mi visita",
+        email: "Correo para planear mi visita",
+      },
+      visitDay: "Visita",
+      callTime: "Mejor hora",
+      anyTime: "A cualquier hora",
+      change: "Cambiar",
+      changeWhat: "Cambiar: {what}",
     },
     steps: {
       timing: {
@@ -269,11 +287,11 @@ export const es: Words = {
       },
       priceRange: {
         title: "¿Qué rango de precio tienes en mente?",
-        help: "Opcional. Les ayuda a elegir autos a tu medida. En algunos rangos puede haber menos de 3.",
+        help: "Opcional. Les ayuda a elegir autos que te convengan. En algunos rangos puede haber menos de 3.",
       },
       request: {
-        title: "¿Prefieres una llamada o una visita?",
-        help: "Enviamos tu solicitud a un dealership cerca de ti.",
+        title: "¿Cómo deben contactarte primero?",
+        help: "Puedes pedirles que paren en cualquier momento.",
       },
       callTime: { title: "¿A qué hora es mejor llamarte?", help: "Opcional. Así es más fácil encontrarte." },
       visitDay: {
@@ -281,8 +299,8 @@ export const es: Words = {
         help: "Es una solicitud, no una cita. El dealership confirmará la hora contigo.",
       },
       contactMethod: {
-        title: "¿Cómo deben contactarte primero?",
-        help: "Puedes pedirles que paren en cualquier momento.",
+        title: "¿Cómo deben confirmar tu visita?",
+        help: "Primero se comunican contigo así para acordar la hora.",
       },
       tradeIn: {
         title: "¿Tienes un auto para dejar a cuenta?",
@@ -292,7 +310,7 @@ export const es: Words = {
         title: "¿Cuánto podrías dar de pago inicial?",
         help: "Opcional. Es lo que pagarías el día que compras. Los dealerships también lo miran.",
       },
-      payment: { title: "¿Cómo piensas pagar?", help: "Opcional. Si pagas en cash, no hay préstamo para el que calificar." },
+      payment: { title: "¿Cómo piensas pagar?", help: "Opcional. Si pagas todo en cash, no hay préstamo, así que no tienes que calificar." },
       incomeRange: {
         title: "¿Cuánto ganas al mes antes de impuestos?",
         help: "Opcional. Los dealerships miran tus ingresos para ver si calificas para un préstamo.",
@@ -321,8 +339,14 @@ export const es: Words = {
     },
     noDownPayment: "Nada todavía",
     orMore: "{amount} o más",
-    requests: { call: "Que me llamen", visit: "Quiero ir a verlos" },
-    timesOfDay: { morning: "Mañana", afternoon: "Tarde", evening: "Noche" },
+    requests: {
+      call: "Que me llamen",
+      text: "Que me manden un texto",
+      email: "Que me escriban por correo",
+      visit: "Quiero ir a verlos",
+    },
+    noVisitDay: "Todavía no sé",
+    timesOfDay: { morning: "En la mañana", afternoon: "En la tarde", evening: "En la noche" },
     contactMethods: { call: "Llamada", text: "Mensaje de texto", email: "Correo" },
     name: "Tu nombre",
     mobile: "Teléfono celular",
@@ -334,7 +358,7 @@ export const es: Words = {
       none: "No tengo",
     },
     payments: {
-      cash: "En cash",
+      cash: "Todo en cash",
       dealerFinancing: "Financiar con el dealership",
       ownBank: "Con mi propio banco",
       notSure: "Todavía no sé",
@@ -361,15 +385,15 @@ export const es: Words = {
       "Acepto que un dealership cerca de mí me llame, me mande mensajes de texto y me escriba por correo sobre mi solicitud, y que mis respuestas y mis datos de contacto se compartan con ellos. No es necesario aceptar para comprar un auto.",
     qualify: {
       title: "¿Preguntamos si calificas?",
-      answer: "Miran tus respuestas y te dicen si calificas.",
-      credit: "Esto no es una solicitud de crédito, y no le da permiso a nadie de revisar tu crédito.",
+      who: "Un dealership cerca de ti recibe tus respuestas y tus datos de contacto, y te dice si calificas.",
+      credit: "Esto no es una solicitud de crédito ni un permiso para revisar tu crédito.",
       send: "Preguntar si califico",
     },
     send: "Enviar mi solicitud",
     problems: {
-      request: "Elige una llamada o una visita.",
+      request: "Elige cómo deben contactarte.",
       visitDay: "Elige uno de estos días.",
-      contactMethod: "Elige cómo deben contactarte.",
+      contactMethod: "Elige cómo deben confirmar tu visita.",
       name: "Escribe tu nombre, de hasta 100 letras.",
       mobile: "Escribe un número de celular de 10 números.",
       email: "Escribe un correo, como nombre@example.com.",
@@ -384,11 +408,14 @@ export const es: Words = {
   },
   sent: {
     title: "Recibimos tu solicitud",
-    call: "Un dealership cerca de ti te llamará.",
-    visit: "Un dealership cerca de ti te contactará para confirmar la hora de tu visita.",
+    call: "Un dealership cerca de ti te llamará al {contact}.",
+    text: "Un dealership cerca de ti te mandará un mensaje de texto al {contact}.",
+    email: "Un dealership cerca de ti te escribirá a {contact}.",
+    visitDay: "Confirmarán contigo la hora de tu visita. Pediste este día: {day}. Todavía no es una cita.",
+    visit: "Acordarán contigo el día y la hora de tu visita.",
+    change: "¿Necesitas cambiar o cancelar tu solicitud? Escribe a",
     qualify: {
-      call: "Un dealership cerca de ti te llamará para hablar de si calificas.",
-      visit: "Un dealership cerca de ti te contactará para confirmar la hora de tu visita y hablar de si calificas.",
+      talk: "Hablarán contigo sobre si calificas.",
       notYet: "Todavía no hay nada aprobado. Solo un dealership o quien presta el dinero puede decirte si calificas.",
     },
     again: "Volver al inicio",

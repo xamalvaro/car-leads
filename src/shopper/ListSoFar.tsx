@@ -15,9 +15,11 @@ export function ListSoFar({
   const { list } = words;
   const income = (details.incomeRange ?? details.incomeSource) !== null;
   const parts: [name: string, done: boolean][] = [
-    [list.parts.downPayment, details.downPayment !== null],
     [list.parts.tradeIn, details.tradeIn !== null],
   ];
+  if (details.payment !== "cash") {
+    parts.unshift([list.parts.downPayment, details.downPayment !== null]);
+  }
   if (askIncome && mayNeedLoan(details)) parts.unshift([list.parts.income, income]);
 
   return (

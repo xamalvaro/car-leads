@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import type { Page, Route } from "@playwright/test";
 import { LANGUAGES } from "@/language/language";
 import { visitDays } from "@/leads/californiaDay";
 import { CONTACT_EMAIL, MAKER } from "@/words/names";
@@ -13,6 +14,15 @@ import { button, expectGoodScreen, heading } from "./shopperPages";
 test.beforeEach(({ context }) => context.setExtraHTTPHeaders({ "x-forwarded-for": randomUUID() }));
 
 const newMobile = () => `951-55${randomInt(5, 8)}-${String(randomInt(10_000)).padStart(4, "0")}`;
+
+const summary = (page: Page, { contact }: ReturnType<typeof wordsFor>) =>
+  page.getByRole("list", { name: contact.summary.title }).getByRole("listitem");
+
+/** Our own address, right after the words that say what it is for. */
+async function expectContactEmail(page: Page, before: string) {
+  const link = page.getByText(before).getByRole("link", { name: CONTACT_EMAIL });
+  await expect(link).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`);
+}
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 // A whole visit, with every screen checked twice, takes a while on a busy machine
@@ -48,10 +58,11 @@ for (const language of LANGUAGES) {
       await button(page, words.questions.back).click();
       await expect(heading(page)).toHaveText(contact.steps[step].title);
     }
-    // Paying cash, there is no loan to qualify for
+    // Paying the whole price in cash, there is no loan to qualify for and nothing to put down
     await button(page, contact.payments.cash).click();
-    await expect(button(page, "$1,000")).toHaveAttribute("aria-pressed", "true");
-    await button(page, words.questions.next).click();
+    await expect(heading(page)).toHaveText(contact.steps.tradeIn.title);
+    await expect(page.getByText(fill(words.questions.progress, { number: "2", count: "2" }))).toBeVisible();
+    await expect(page.getByRole("list", { name: list.myList })).not.toContainText(list.parts.downPayment);
     const paidOff = button(page, contact.tradeIns.paidOff);
     await expect(paidOff).toHaveAttribute("aria-pressed", "true");
     await paidOff.click();
@@ -61,12 +72,12 @@ for (const language of LANGUAGES) {
     await expect(page.getByText(list.income.title)).toHaveCount(0);
     await expect(page.getByText(list.tradeIn.title)).toHaveCount(0);
     await askDealer(page, words, zipCode, list.askCars);
+    await expect(page.getByText(words.zipCode.inside)).toBeVisible();
     await tapThrough(page, words, [
       ["priceRange", contact.priceRanges.from15000],
       ["timing", contact.timings.thisWeek],
       ["request", contact.requests.call],
       ["callTime", contact.timesOfDay.evening],
-      ["contactMethod", contact.contactMethods.text],
     ]);
     await expectGoodScreen(page);
 
@@ -87,6 +98,12 @@ for (const language of LANGUAGES) {
     await expect(box).not.toBeChecked();
     await expect(box).toHaveAccessibleName(contact.consent);
     await expect(page.getByText(contact.next.offer)).toBeVisible();
+    await expect(page.getByText(contact.sentBefore)).toHaveCount(0);
+    await expect(summary(page, words)).toHaveText([
+      `${contact.summary.you}: Test Shopper, ${mobile}`,
+      `${contact.summary.way}: ${contact.requests.call}`,
+      `${contact.summary.callTime}: ${contact.timesOfDay.evening}`,
+    ].map((line) => line + contact.summary.change));
     for (const name of names) await expect(page.getByText(name)).toHaveCount(0);
     await button(page, contact.send).click();
     await expect(page.getByText(consent)).toBeVisible();
@@ -95,13 +112,14 @@ for (const language of LANGUAGES) {
     await button(page, contact.send).click();
 
     await expect(heading(page)).toHaveText(sent.title);
-    await expect(page.getByText(sent.call)).toBeVisible();
+    await expect(page.getByText(fill(sent.call, { contact: mobile }), { exact: true })).toBeVisible();
+    await expectContactEmail(page, sent.change);
     await expectGoodScreen(page);
     expect(await savedLeads(ids[1])).toEqual([]);
     expect(await savedLeads(ids[0])).toMatchObject([
       {
-        language, mobile, request: "call", callTime: "evening", contactMethod: "text",
-        tradeIn: null, payment: "cash", carUse: "family", timing: "thisWeek", priceRange: "from15000", downPayment: 1000,
+        language, mobile, request: "call", callTime: "evening", contactMethod: "call",
+        tradeIn: null, payment: "cash", carUse: "family", timing: "thisWeek", priceRange: "from15000", downPayment: null,
         ad: { source: "ad" }, consent: { wording: contact.consent },
       },
     ]);
@@ -114,6 +132,148 @@ for (const language of LANGUAGES) {
     // Another request starts from nothing.
     await button(page, words.landing.start).click();
     await button(page, words.carUse.work).click();
+    await expect(heading(page)).toHaveText(contact.steps.payment.title);
+    await expect(page.locator("[aria-pressed=true]")).toHaveCount(0);
+
+    // Before a second request goes out, it says that this one is extra. It does not stop them.
+    await button(page, contact.skip).click();
+    await button(page, contact.skip).click();
+    await button(page, contact.skip).click();
+    await askDealer(page, words, zipCode);
+    await button(page, contact.skip).click();
+    await button(page, contact.skip).click();
+    await button(page, contact.requests.text).click();
+    await page.getByLabel(contact.name).fill("Test Shopper");
+    await page.getByLabel(contact.mobile).fill(mobile);
+    await button(page, words.questions.next).click();
+    await expect(page.getByText(contact.sentBefore)).toBeVisible();
+    await expectContactEmail(page, contact.changeFirst);
+    await expectGoodScreen(page);
+    await page.getByRole("checkbox").check();
+    await button(page, contact.qualify.send).click();
+    // They asked for a text, so it does not say call
+    await expect(page.getByText(fill(sent.text, { contact: mobile }))).toBeVisible();
+    // The same dealer again, though it was the other one's turn
+    expect(await savedLeads(ids[1])).toEqual([]);
+    expect(await savedLeads(ids[0])).toHaveLength(2);
+  });
+
+  test(`a shopper corrects what they are about to send in ${language}`, async ({ page }) => {
+    const { summary: labels } = contact;
+    const { zipCode, ids } = await twoDealers();
+    const mobile = newMobile();
+    const email = `${randomUUID()}@example.com`;
+    const correct = (what: string) => button(page, fill(labels.changeWhat, { what })).click();
+    const line = (label: string, value: string) => `${label}: ${value}${labels.change}`;
+    const atSend = () => expect(heading(page)).toHaveText(contact.qualify.title);
+    await openRequest(page, language, zipCode);
+    await tapThrough(page, words, [
+      ["priceRange", contact.skip],
+      ["timing", contact.skip],
+      ["request", contact.requests.text],
+    ]);
+    await page.getByLabel(contact.name).fill("Tset");
+    await page.getByLabel(contact.mobile).fill(mobile);
+    await button(page, words.questions.next).click();
+    await atSend();
+
+    await correct(labels.you);
+    await page.getByLabel(contact.name).fill("Test Shopper");
+    await button(page, words.questions.next).click();
+    await atSend();
+
+    // Back without a change
+    await correct(labels.way);
+    await expect(button(page, contact.requests.text)).toHaveAttribute("aria-pressed", "true");
+    await button(page, words.questions.back).click();
+    await atSend();
+
+    // An email needs an address, and no mobile number
+    await correct(labels.way);
+    await button(page, contact.requests.email).click();
+    await expect(heading(page)).toHaveText(contact.steps.details.title);
+    await expect(page.getByLabel(contact.name)).toHaveValue("Test Shopper");
+    await expect(page.getByLabel(contact.mobile)).toHaveCount(0);
+    await page.getByLabel(contact.email, { exact: true }).fill(email);
+    await button(page, words.questions.next).click();
+    await expect(summary(page, words)).toHaveText([
+      line(labels.you, `Test Shopper, ${email}`),
+      line(labels.way, contact.requests.email),
+    ]);
+
+    // A visit asks what it still needs to know, and nothing else
+    await correct(labels.way);
+    await button(page, contact.requests.visit).click();
+    await expect(heading(page)).toHaveText(contact.steps.visitDay.title);
+    await button(page, contact.noVisitDay).click();
+    await expect(heading(page)).toHaveText(contact.steps.contactMethod.title);
+    await button(page, contact.contactMethods.text).click();
+    await atSend();
+    await expect(summary(page, words)).toHaveText([
+      line(labels.you, `Test Shopper, ${mobile}`),
+      line(labels.way, labels.visits.text),
+      line(labels.visitDay, contact.noVisitDay),
+    ]);
+    await expectGoodScreen(page);
+    await page.getByRole("checkbox").check();
+    await button(page, contact.qualify.send).click();
+    const next = `${fill(sent.text, { contact: mobile })} ${sent.visit} ${sent.qualify.talk}`;
+    await expect(page.getByText(next, { exact: true })).toBeVisible();
+    expect(await savedLeads(ids[0])).toMatchObject([
+      { name: "Test Shopper", mobile, email: null, request: "visit", visitDay: null, contactMethod: "text", callTime: null },
+    ]);
+  });
+
+  test(`a reload keeps the taps but nothing about who they are in ${language}`, async ({ page }) => {
+    const { zipCode } = await twoDealers();
+    const mobile = newMobile();
+    const kept = () => page.evaluate(() => JSON.stringify({ ...sessionStorage }));
+    await openRequest(page, language, zipCode);
+    await button(page, contact.priceRanges.from15000).click();
+    await expect(heading(page)).toHaveText(contact.steps.timing.title);
+    await page.reload();
+    await expect(heading(page)).toHaveText(contact.steps.timing.title);
+    await button(page, words.questions.back).click();
+    await expect(button(page, contact.priceRanges.from15000)).toHaveAttribute("aria-pressed", "true");
+    await button(page, words.questions.next).click();
+    await tapThrough(page, words, [
+      ["timing", contact.timings.thisWeek],
+      ["request", contact.requests.text],
+    ]);
+    const typed = { name: "Test Shopper", mobile, wantedCar: "Honda Civic" };
+    const typeAll = async () => {
+      for (const [field, value] of Object.entries(typed)) {
+        await page.getByLabel(contact[field as keyof typeof typed]).fill(value);
+      }
+      await button(page, words.questions.next).click();
+      await expect(heading(page)).toHaveText(contact.qualify.title);
+    };
+    await typeAll();
+    expect(await kept()).toContain("from15000");
+    for (const value of Object.values(typed)) expect(await kept()).not.toContain(value);
+
+    // What they typed is gone, so it asks for that again, and nothing else
+    await page.reload();
+    await expect(heading(page)).toHaveText(contact.steps.details.title);
+    await expect(page.getByLabel(contact.name)).toHaveValue("");
+    await expect(page).toHaveURL(/step=details/);
+    await typeAll();
+    await page.getByRole("checkbox").check();
+    await button(page, contact.qualify.send).click();
+    await expect(heading(page)).toHaveText(sent.title);
+    for (const value of ["from15000", zipCode, mobile]) expect(await kept()).not.toContain(value);
+    await page.reload();
+    await expect(heading(page)).toHaveText(words.landing.headline);
+
+    // Damaged or half-right storage never breaks the page
+    for (const damaged of ["{", "[]", '{"askIncome":true,"found":{"language":"en"}}']) {
+      await page.evaluate((text) => sessionStorage.setItem("answers", text), damaged);
+      await page.reload();
+      await expect(heading(page)).toHaveText(words.landing.headline);
+    }
+    const odd = { askIncome: false, carUse: "work", zipCode: 5, details: { payment: "gold", tradeIn: "none" } };
+    await page.evaluate((text) => sessionStorage.setItem("answers", text), JSON.stringify(odd));
+    await page.goto(`/${language}?step=payment`);
     await expect(heading(page)).toHaveText(contact.steps.payment.title);
     await expect(page.locator("[aria-pressed=true]")).toHaveCount(0);
   });
@@ -129,8 +289,9 @@ for (const language of LANGUAGES) {
     await expect(heading(page)).toHaveText(contact.steps.visitDay.title);
     await expect(page.getByRole("group").getByRole("button")).toHaveCount(7);
     await expectGoodScreen(page);
-    // A visit needs a day, whatever the address says.
+    // They need not know the day yet, and it says so instead of "Skip"
     await expect(button(page, contact.skip)).toHaveCount(0);
+    await expect(button(page, contact.noVisitDay)).toBeVisible();
     await page.getByRole("group").getByRole("button").last().click();
     await tapThrough(page, words, [
       ["contactMethod", contact.contactMethods.email],
@@ -164,7 +325,11 @@ for (const language of LANGUAGES) {
 
     // Nobody has checked anything, and it says so.
     await expect(heading(page)).toHaveText(sent.title);
-    await expect(page.getByText(sent.qualify.visit)).toBeVisible();
+    const day = new Intl.DateTimeFormat(`${language}-US`, {
+      timeZone: "UTC", weekday: "short", month: "short", day: "numeric",
+    }).format(new Date(visitDays()[6]));
+    const next = `${fill(sent.email, { contact: address })} ${fill(sent.visitDay, { day })} ${sent.qualify.talk}`;
+    await expect(page.getByText(next, { exact: true })).toBeVisible();
     await expect(page.getByText(sent.qualify.notYet)).toBeVisible();
     await expectGoodScreen(page);
     expect(await savedLeads(ids[0])).toMatchObject([
@@ -177,16 +342,26 @@ for (const language of LANGUAGES) {
     await expect(page.getByText(words.zipCode.problem)).toBeVisible();
     await expectGoodScreen(page);
     await page.getByLabel(words.zipCode.label).fill("99999");
+    // The signal drops during the first try. The next one takes that message away.
+    const lost = (route: Route) => route.fulfill({ contentType: "text/plain", body: "" });
+    await page.route("**/*step=zipCode*", lost);
+    await button(page, words.zipCode.check).click();
+    await expect(page.getByText(contact.failed)).toBeVisible();
+    await page.unroute("**/*step=zipCode*", lost);
     await button(page, words.zipCode.check).click();
     await expect(page.getByText(words.zipCode.outsideTitle)).toBeVisible();
+    await expect(page.getByText(contact.failed)).toHaveCount(0);
     await expect(page.getByRole("checkbox")).toHaveCount(0);
     await expectGoodScreen(page);
     // The list is theirs all the same.
     await button(page, words.questions.back).click();
     await expect(heading(page)).toHaveText(list.title);
-    // An address never opens the form by itself.
+    // An address never opens the form by itself, here or in a new tab.
     await page.goto(`/${language}?step=details`);
-    await expect(heading(page)).toHaveText(words.landing.headline);
+    await expect(heading(page)).toHaveText(words.zipCode.title);
+    const newTab = await page.context().newPage();
+    await newTab.goto(`/${language}?step=details`);
+    await expect(heading(newTab)).toHaveText(words.landing.headline);
   });
 
   test(`the income questions can be switched on and skipped in ${language}`, async ({ page }) => {
@@ -238,7 +413,6 @@ for (const language of LANGUAGES) {
       ["timing", contact.timings.thisWeek],
       ["request", contact.requests.call],
       ["callTime", contact.skip],
-      ["contactMethod", contact.contactMethods.call],
     ]);
     await page.getByLabel(contact.name).fill("Test Shopper");
     await page.getByLabel(contact.mobile).fill(mobile);
@@ -283,6 +457,21 @@ for (const language of LANGUAGES) {
   });
 }
 
+test("without storage the questions still work, until a reload", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+  });
+  const { landing } = wordsFor("en");
+  await openList(page, "en");
+  await expect(heading(page)).toHaveText(wordsFor("en").contact.steps.payment.title);
+  await page.reload();
+  await expect(heading(page)).toHaveText(landing.headline);
+});
+
 test.describe(() => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
@@ -293,9 +482,7 @@ test.describe(() => {
     await tapThrough(page, wordsFor("en"), [
       ["priceRange", contact.skip],
       ["timing", contact.timings.thisWeek],
-      ["request", contact.requests.call],
-      ["callTime", contact.skip],
-      ["contactMethod", contact.contactMethods.text],
+      ["request", contact.requests.text],
     ]);
     const mobile = newMobile();
     await page.getByLabel(contact.name).fill("Test Shopper");

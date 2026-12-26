@@ -41,15 +41,19 @@ describe("checkNewLead", () => {
   it("names everything that is missing", () => {
     const empty = { request: null, contactMethod: null, name: " ", mobile: "" };
     expect(check(empty, { agreed: false }).problems).toEqual([
-      "request", "contactMethod", "name", "consent",
+      "request", "name", "consent",
     ]);
+    expect(check({ ...empty, request: "visit" }).problems).toEqual(["contactMethod", "name"]);
   });
 
-  it("needs a mobile number for a call, even when email comes first", () => {
-    const byEmail = { contactMethod: "email", email: "shopper@example.com" } as const;
-    expect(check({ ...byEmail, request: "call", mobile: "" }).problems).toEqual(["mobile"]);
+  it("asks only for the mobile number or the email it will use", () => {
     const visit = { request: "visit", visitDay: "2026-12-24" } as const;
-    expect(check({ ...byEmail, ...visit, mobile: "" }).problems).toEqual([]);
+    for (const request of [{ request: "call" } as const, visit]) {
+      const byEmail = { ...request, contactMethod: "email", mobile: "" } as const;
+      expect(check(byEmail).problems).toEqual(["email"]);
+      expect(check({ ...byEmail, email: "shopper@example.com" }).problems).toEqual([]);
+      expect(check({ ...request, contactMethod: "text", mobile: "" }).problems).toEqual(["mobile"]);
+    }
   });
 
   it("leaves out what the form was not showing", () => {
@@ -60,7 +64,7 @@ describe("checkNewLead", () => {
   });
 
   it.each([
-    [{ visitDay: null }, ["visitDay"]],
+    [{ visitDay: null }, []],
     [{ visitDay: "2026-12-23" }, ["visitDay"]],
     [{ visitDay: "2026-12-31" }, ["visitDay"]],
     [{ visitDay: "2026-12-30" }, []],
@@ -93,6 +97,7 @@ describe("checkNewLead", () => {
 
   it("keeps the best time to call only for a call", () => {
     expect(check({ callTime: "evening" }).lead?.callTime).toBe("evening");
+    expect(check({ callTime: "evening", contactMethod: "text" }).lead?.callTime).toBeNull();
     const visit = { request: "visit", visitDay: "2026-12-30" } as const;
     expect(check({ ...visit, callTime: "evening" }).lead?.callTime).toBeNull();
   });
@@ -109,6 +114,8 @@ describe("checkNewLead", () => {
     expect(check(answers).lead).toMatchObject(answers);
     expect(check({}).lead).toMatchObject({ timing: null, downPayment: null });
     expect(check({ downPayment: 750 as never }).lead?.downPayment).toBeNull();
+    // Someone who pays the whole price puts nothing "down"
+    expect(check({ ...answers, payment: "cash" }).lead?.downPayment).toBeNull();
   });
 
   it("keeps a price range, and does not need one", () => {

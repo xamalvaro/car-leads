@@ -6,6 +6,10 @@ import { visitDays } from "./californiaDay";
 export const TIMINGS = ["thisWeek", "thisMonth", "justLooking"] as const;
 /** The price the shopper has in mind. A hint for the dealer, who picks the cars. */
 export const PRICE_RANGES = ["under15000", "from15000", "from20000", "from30000"] as const;
+/**
+ * A visit, or only to be contacted. "call" is the older name for the second one: how the
+ * dealer should get in touch, which can be a text or an email, is in `contactMethod`.
+ */
 export const REQUESTS = ["call", "visit"] as const;
 export const TIMES_OF_DAY = ["morning", "afternoon", "evening"] as const;
 export const CONTACT_METHODS = ["call", "text", "email"] as const;
@@ -21,7 +25,7 @@ export const INCOME_SOURCES = ["job", "ownBusiness", "other"] as const;
 export const INCOME_TIMES = ["under6months", "from6months", "from2years"] as const;
 
 /** Change it with every change to the contact form. It is saved with each consent. */
-export const FORM_VERSION = "2026-12-24.1";
+export const FORM_VERSION = "2026-12-26.1";
 
 export type Timing = (typeof TIMINGS)[number];
 
@@ -30,9 +34,11 @@ export type Details = {
   timing: Timing | null;
   priceRange: (typeof PRICE_RANGES)[number] | null;
   request: (typeof REQUESTS)[number] | null;
+  /** Null for a visit means they are not sure yet. */
   visitDay: string | null;
   /** The best time to call, for a shopper who asks for a call. */
   callTime: (typeof TIMES_OF_DAY)[number] | null;
+  /** How to contact them first. For a visit, how to agree on the time. */
   contactMethod: (typeof CONTACT_METHODS)[number] | null;
   name: string;
   mobile: string;
@@ -65,6 +71,9 @@ export type TypedRequest = {
   website: string;
 };
 
+/** The answers given with a tap. They say nothing about who the shopper is. */
+export type TappedAnswers = Omit<Details, "name" | "mobile" | "email" | "wantedCar">;
+
 export type Problem = keyof Words["contact"]["problems"];
 
 /** A request that passed every check, in the form it is saved. */
@@ -94,11 +103,16 @@ export type NewLead = {
 >;
 
 /** Whether this request needs a mobile number, and whether it needs an email. */
-export function needs({ request, contactMethod }: Pick<Details, "request" | "contactMethod">) {
+export function needs({ contactMethod }: Pick<Details, "contactMethod">) {
   return {
-    mobile: request === "call" || contactMethod === "call" || contactMethod === "text",
+    mobile: contactMethod === "call" || contactMethod === "text",
     email: contactMethod === "email",
   };
+}
+
+/** Whether the shopper asked for a call, not for a visit, a text or an email. */
+export function asksCall({ request, contactMethod }: Pick<Details, "request" | "contactMethod">) {
+  return request === "call" && contactMethod === "call";
 }
 
 /** Whether there may be a dealership loan to qualify for. Cash and the shopper's own bank need none. */
@@ -127,18 +141,44 @@ function adText(value: unknown) {
   return text(value).slice(0, 100) || undefined;
 }
 
+/**
+ * Reads the tapped answers, from the browser's storage or the internet, so they can be
+ * anything. What is missing, wrong or does not go with the other answers is null.
+ */
+export function readTapped(typed: Partial<TappedAnswers>, now?: Date): TappedAnswers {
+  const request = oneOf(REQUESTS, typed.request);
+  const contactMethod = oneOf(CONTACT_METHODS, typed.contactMethod);
+  const payment = oneOf(PAYMENTS, typed.payment);
+  // Only a loan makes income matter, so nobody else's is kept
+  const loan = mayNeedLoan({ payment });
+  const incomeSource = loan ? oneOf(INCOME_SOURCES, typed.incomeSource) : null;
+  return {
+    timing: oneOf(TIMINGS, typed.timing),
+    priceRange: oneOf(PRICE_RANGES, typed.priceRange),
+    request,
+    visitDay: request === "visit" ? oneOf(visitDays(now), typed.visitDay) : null,
+    callTime: asksCall({ request, contactMethod }) ? oneOf(TIMES_OF_DAY, typed.callTime) : null,
+    contactMethod,
+    tradeIn: oneOf(TRADE_INS, typed.tradeIn),
+    // Someone who pays the whole price pays nothing "down"
+    downPayment: payment === "cash" ? null : oneOf(DOWN_PAYMENTS, typed.downPayment),
+    payment,
+    incomeRange: loan ? oneOf(INCOME_RANGES, typed.incomeRange) : null,
+    incomeSource,
+    // For how long means nothing without a source
+    incomeTime: incomeSource && oneOf(INCOME_TIMES, typed.incomeTime),
+  };
+}
+
 /** Reads what was filled in. Anything that is missing or wrong is null. */
 function readDetails(details: Details, now?: Date) {
-  const request = oneOf(REQUESTS, details.request);
-  const contactMethod = oneOf(CONTACT_METHODS, details.contactMethod);
-  const needed = needs({ request, contactMethod });
+  const tapped = readTapped(details, now);
+  const needed = needs(tapped);
   const email = text(details.email).toLowerCase();
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
   return {
-    request,
-    contactMethod,
+    tapped,
     needed,
-    visitDay: request === "visit" ? oneOf(visitDays(now), details.visitDay) : null,
     name: text(details.name),
     mobile: needed.mobile ? readMobile(text(details.mobile)) : null,
     email: needed.email && validEmail ? email : null,
@@ -149,10 +189,12 @@ function readDetails(details: Details, now?: Date) {
 /** What is still missing or wrong, in the order the shopper is asked for it. */
 export function detailProblems(details: Details, now?: Date): Problem[] {
   const read = readDetails(details, now);
+  const { request, visitDay, contactMethod } = read.tapped;
   const problems: Problem[] = [];
-  if (!read.request) problems.push("request");
-  if (read.request === "visit" && !read.visitDay) problems.push("visitDay");
-  if (!read.contactMethod) problems.push("contactMethod");
+  if (!request || (request === "call" && !contactMethod)) problems.push("request");
+  // No day is an answer too, but a day that has passed is not
+  if (request === "visit" && details.visitDay && !visitDay) problems.push("visitDay");
+  if (request === "visit" && !contactMethod) problems.push("contactMethod");
   if (!read.name || read.name.length > 100) problems.push("name");
   if (read.needed.mobile && !read.mobile) problems.push("mobile");
   if (read.needed.email && !read.email) problems.push("email");
@@ -173,11 +215,8 @@ export function checkNewLead(
   // The form cannot send these, so there is nobody to explain it to.
   if (!carUse || !isZipCode(typed.zipCode)) throw new Error("Not from the form");
 
-  const { request, contactMethod, visitDay, name, mobile, email, wantedCar } =
-    readDetails(details, now);
-  // Only a loan makes income matter, so nobody else's is kept
-  const keepIncome = askIncome && mayNeedLoan(details);
-  const incomeSource = keepIncome ? oneOf(INCOME_SOURCES, details.incomeSource) : null;
+  const { tapped, name, mobile, email, wantedCar } = readDetails(details, now);
+  const { request, contactMethod } = tapped;
   const problems = detailProblems(details, now);
   if (typed.agreed !== true) problems.push("consent");
 
@@ -193,21 +232,13 @@ export function checkNewLead(
         content: adText(typed.ad?.content),
       },
       name,
-      contactMethod,
       mobile,
       email,
       wantedCar: wantedCar || null,
+      ...tapped,
+      ...(askIncome ? {} : { incomeRange: null, incomeSource: null, incomeTime: null }),
       request,
-      visitDay,
-      timing: oneOf(TIMINGS, details.timing),
-      priceRange: oneOf(PRICE_RANGES, details.priceRange),
-      callTime: request === "call" ? oneOf(TIMES_OF_DAY, details.callTime) : null,
-      tradeIn: oneOf(TRADE_INS, details.tradeIn),
-      downPayment: oneOf(DOWN_PAYMENTS, details.downPayment),
-      payment: oneOf(PAYMENTS, details.payment),
-      incomeRange: keepIncome ? oneOf(INCOME_RANGES, details.incomeRange) : null,
-      incomeSource,
-      incomeTime: incomeSource && oneOf(INCOME_TIMES, details.incomeTime),
+      contactMethod,
     },
     problems: [],
   };
