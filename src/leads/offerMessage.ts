@@ -1,6 +1,6 @@
 import type { Language } from "@/language/language";
 import { formatDollars } from "@/money/dollars";
-import { carName, formatMiles, type Car } from "@/stock/car";
+import { carName, formatMiles, listingLink, type Car } from "@/stock/car";
 import { fill, wordsFor } from "@/words/words";
 import type { NewLead } from "./newLead";
 
@@ -29,14 +29,15 @@ export function offerMessage({
   cars: Car[];
 }) {
   const words = wordsFor(language).offerMessage;
-  const list = cars.map((car, index) =>
-    fill(words.car, {
+  const list = cars.flatMap((car, index) => {
+    const line = fill(words.car, {
       number: String(index + 1),
       car: carName(car),
       miles: formatMiles(car.miles),
       price: formatDollars(car.price),
-    }),
-  );
+    });
+    return [line, listingLink(car) ?? []].flat();
+  });
   return {
     subject: fill(words.subject, { dealer: dealerName }),
     body: [

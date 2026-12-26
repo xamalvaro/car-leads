@@ -84,6 +84,8 @@ export const es: Words = {
     },
     miles: "{miles} millas",
     stockNumber: "Número de inventario {number}",
+    listing: "Ver fotos en tu sitio web",
+    listingOf: "Ver fotos en tu sitio web: {car}",
     totalPrice: "Precio total con tus cargos",
     confirm: "Está aquí y este precio es correcto",
     swap: "Cambiar",

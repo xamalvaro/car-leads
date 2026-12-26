@@ -12,7 +12,7 @@ const wish = (changes: Partial<Wish> = {}): Wish => ({
 let nextId = 0;
 const car = (changes: Partial<Car> = {}): Car => ({
   id: `C${(nextId += 1)}`, year: 2020, make: "Honda", model: `Model ${nextId}`, trim: null,
-  bodyType: "suv", miles: 40000, price: 17000, ...changes,
+  bodyType: "suv", miles: 40000, price: 17000, listing: null, ...changes,
 });
 
 const ids = (suggestions: Suggestion[]) => suggestions.map(({ car: { id } }) => id);

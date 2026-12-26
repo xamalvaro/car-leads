@@ -82,6 +82,8 @@ export const en = {
     },
     miles: "{miles} miles",
     stockNumber: "Stock number {number}",
+    listing: "See photos on your website",
+    listingOf: "See photos on your website: {car}",
     totalPrice: "Total price with your fees",
     confirm: "It’s here, and this price is right",
     swap: "Swap",

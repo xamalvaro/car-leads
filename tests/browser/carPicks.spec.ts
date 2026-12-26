@@ -18,7 +18,8 @@ for (const language of LANGUAGES) {
 
   test(`a salesperson checks, swaps and sends the bot's cars in ${language}`, async ({ page }) => {
     const { email, dealerId, leadId } = await makeDealer();
-    await setStock(dealerId);
+    const listing = "https://dealer.example/cars/first";
+    await setStock(dealerId, MADE_UP_STOCK.map((car) => (car.id === picks[0].car.id ? { ...car, listing } : car)));
     // The shopper reads the other language than the salesperson.
     await leadsOf(dealers().doc(dealerId)).doc(leadId).update({ ...wish, language: other });
     await signIn(page, language, email);
@@ -27,6 +28,10 @@ for (const language of LANGUAGES) {
     const names = page.getByRole("main").getByRole("listitem").getByRole("heading");
     await expect(names).toHaveText(picks.map(({ car }) => carName(car)));
     await expect(page.getByText(carPicks.asked.model, { exact: true })).toHaveCount(1);
+    await expect(
+      page.getByRole("link", { name: fill(carPicks.listingOf, { car: carName(picks[0].car) }) }),
+    ).toHaveAttribute("href", listing);
+    await expect(page.getByRole("main").getByText(carPicks.listing)).toHaveCount(1);
     await expectGoodLayout(page);
 
     // Nothing goes out before a person has checked every car.
@@ -65,7 +70,7 @@ for (const language of LANGUAGES) {
     expect(link).toMatch(/^sms:\+19515550100\?&body=/);
     const message = decodeURIComponent(link!);
     expect(message).toContain(wordsFor(other).offerMessage.price);
-    expect(message).toContain("$26,999");
+    expect(message).toContain(`$26,999\n${listing}`);
     expect(message).toContain(carName(swapped));
     expect((await savedLeads(dealerId))[0].offer).toMatchObject({
       cars: [{ id: picks[0].car.id, price: 26999 }, { id: swapped.id }], by: "text", sentBy: email,
